@@ -149,6 +149,10 @@ main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 
 .playbtn{min-height:44px;border-radius:12px;border:1px solid rgba(255,212,121,.35);background:rgba(255,212,121,.12);
   color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .playbtn:active{background:rgba(255,212,121,.2)}
+.plateplay{display:none;flex-direction:column;gap:6px}
+.plateplay.show{display:flex}
+.playbtn.plate{border-color:rgba(126,224,192,.45);background:rgba(126,224,192,.14);color:#bff3e4}
+.platehelp{font-size:11.5px;line-height:1.4;color:#9fb6d4;font-weight:600}
 
 /* site card */
 #siteBack{display:none;align-self:flex-start;min-height:38px;padding:0 12px;border-radius:999px;
@@ -186,24 +190,17 @@ main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 
   background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:13px;padding:0 11px}
 #cbSearch::placeholder{color:rgba(166,182,209,.7)}
 #cbSearch:focus{outline:none;border-color:rgba(143,214,255,.6);background:rgba(255,255,255,.1)}
-.cb-regions{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.cb-regions::-webkit-scrollbar{display:none}
+.cb-regions{display:flex;flex-wrap:wrap;gap:4px}
 .cb-region{flex:0 0 auto;min-height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line);
   background:rgba(16,23,40,.7);color:var(--dim);font-size:11.5px;font-weight:700;white-space:nowrap}
 .cb-region[aria-pressed="true"]{color:#08131f;background:#8fd6ff;border-color:#8fd6ff}
 .cb-foot{display:flex;gap:6px;align-items:center}
-#cbCountry{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--line);
+#cbCountry{flex:1 1 44%;min-width:0;min-height:36px;border-radius:10px;border:1px solid var(--line);
   background:rgba(16,23,40,.85);color:var(--ink);font:inherit;font-size:12px;padding:0 8px}
-#cbGo{min-height:34px;padding:0 11px;border-radius:10px;border:1px solid rgba(143,214,255,.4);
-  background:rgba(143,214,255,.16);color:#d9edff;font-size:12px;font-weight:800;white-space:nowrap}
-.cb-list{display:flex;flex-wrap:wrap;gap:5px;max-height:158px;overflow-y:auto;padding:2px 0}
-.cbitem{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 9px;border-radius:999px;
-  border:1px solid rgba(143,214,255,.28);background:rgba(143,214,255,.09);color:#dbe9fb;
-  font-size:11.5px;font-weight:700;white-space:nowrap}
-.cbitem b{font-weight:800;color:#bfe3ff;font-size:10px}
-.cbitem.sel{background:#ffd479;border-color:#ffd479;color:#241000}
-.cbitem.sel b{color:#241000}
-.cb-empty{font-size:12px;color:var(--dim);padding:6px 2px}
+#cbCity{flex:1 1 56%;min-width:0;min-height:36px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(16,23,40,.85);color:var(--ink);font:inherit;font-size:12px;padding:0 8px}
+#cbGo{width:100%;min-height:38px;border-radius:10px;border:1px solid rgba(143,214,255,.4);
+  background:rgba(143,214,255,.16);color:#d9edff;font-size:12.5px;font-weight:800}
 
 /* ---------- this era's places ---------- */
 .pinlist{display:none;flex-direction:column;gap:7px}
@@ -291,7 +288,6 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   #stage{flex:1 1 auto;min-height:34vh}
   #card{max-height:42%}
   #card.site{max-height:52%}
-  .cb-list{max-height:110px}
   .cb-foot{gap:4px}
   #cbCountry{font-size:11.5px;min-height:32px}
   #cbGo{min-height:32px;font-size:11.5px;padding:0 8px}
@@ -379,6 +375,10 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
           <div class="stepper" id="stepper"></div>
           <button class="playbtn" id="impactPlay">▶ 네 단계 이어 보기</button>
         </div>
+        <div id="platePlay" class="plateplay" hidden>
+          <button class="playbtn plate" id="platePlayBtn">▶ 판 이동 보기</button>
+          <span class="platehelp">5억 년 전부터 오늘까지 대륙이 움직인 길을 이어서 봐요</span>
+        </div>
         <div class="pinlist" id="pinList">
           <div class="pinhead"><span id="pinHeadLab">📍 이 시대, 눌러서 찾아가요</span><span id="pinCount"></span></div>
           <div class="pinchips" id="pinChips"></div>
@@ -417,9 +417,9 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
           <div class="cb-regions" id="cbRegions"></div>
           <div class="cb-foot">
             <select id="cbCountry" aria-label="나라 고르기"></select>
-            <button id="cbGo" type="button">지구본에서 보기</button>
+            <select id="cbCity" aria-label="도시 고르기"></select>
           </div>
-          <div class="cb-list" id="cbList"></div>
+          <button id="cbGo" type="button">지구본에서 보기</button>
         </div>
     </div>
     <button class="read" id="readBtn">🔊 읽어 주기</button>
@@ -505,7 +505,7 @@ var MODES = {
         fact:'적도에서 극지방으로 갈수록 기온이 낮아지는 까닭은 햇빛이 비스듬히 들어오기 때문이에요.',
         ask:'우리 집 근처는 어느 기후대에 속할까요?',
         legend:[{c:'#96beff', t:'극지'},{c:'#6edcb4', t:'온대'},{c:'#ffcd6e', t:'열대'}],
-        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:1, night:0 }) },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:1, night:0, moon:0 }) },
 
       { short:'낮과 밤', time:'오늘의 지구', title:'지구가 돌아서 낮과 밤이 생겨요',
         text:'지구는 하루에 한 번씩 스스로 돌아요. 태양을 향한 쪽은 낮이 되고, 반대쪽은 밤이 돼요. 지구가 돌지 않으면 한쪽은 계속 낮, 다른 쪽은 계속 밤이에요.',
@@ -513,13 +513,13 @@ var MODES = {
         ask:'지구가 반대로 돌면 어떻게 될까요?',
         stats:[{k:'하루', v:'24시간'},{k:'지구 한 바퀴', v:'약 4만 km'}],
         legend:[{c:'#ffd479', t:'해가 비치는 낮'},{c:'#2b3f6b', t:'밤'}],
-        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:1 }) },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:1, moon:0 }) },
 
       { short:'세계 여행', time:'오늘의 지구', title:'지구 곳곳을 눌러 보세요',
         text:'지구본 위의 점을 누르면 그곳이 어떤 곳인지 알려 줘요. 같은 지구인데도 사는 모습이 이렇게 달라요.',
         fact:'지구에는 사막, 숲, 초원, 얼음, 바다가 모두 있어요.',
         ask:'가 보고 싶은 곳은 어디인가요?',
-        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:0, markers:2 }) }
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:0, markers:2, moon:0 }) }
     ]
   }
 };
@@ -2664,232 +2664,87 @@ function animalPin(id){
 }
 
 /* =========================================================
-   DATA — 시대별 추정 고대 대륙 (고지리 재구성)
-   현대 해안선을 옮겨 붙이지 않고, 그 시대에 실제로 있었던
-   초대륙·분열 대륙의 윤곽을 손으로 그린 다각형입니다.
-   · land : 땅 (여러 덩어리를 겹쳐 그리면 하나로 합쳐진 윤곽이 됩니다)
-   · sea  : 대륙 안쪽의 얕은 바다·내륙해
-   · arrows: 판이 움직이는 방향 (지구본 위 화살표)
-   좌표는 [위도, 경도]. 경도는 ±180을 넘어가도 이어집니다.
+   DATA — 판 이동 모델 (실제 지각판 단위의 구면 회전)
+   =========================================================
+   오늘의 해안선을 지각판별로 나눈 조각(PLATE_LAND, geo 데이터에서 생성)을
+   시대마다 각 판의 중심 위경도와 회전각만큼 구면 위에서 통째로 돌려 놓습니다.
+   판의 모양은 늘어나지 않고(강체 회전), 판끼리 미끄러지며 모이고 갈라집니다.
+
+   · rot[판] = [중심 위도, 중심 경도, 회전각(도)]
+     중심 위경도는 그 시대에 판의 무게중심이 놓이는 자리입니다.
+     (오늘 자리에서 그 자리로 가는 가장 짧은 호를 따라 움직이고,
+      회전각은 그 자리에서 판을 비트는 각도입니다.)
+   · 판 키: na(북미·로렌시아) sa(남미) africa(아프리카) arabia(아라비아)
+            baltica(유럽·발티카) siberia(시베리아) china(동아시아·중국)
+            india(인도) australia(호주) antarctica(남극) pacific(태평양)
    ========================================================= */
-var PALEO = {
+var PLATE_ERAS = {
 
-  /* ---------- 캄브리아기 5억 4천만 년 전 : 곤드와나 ---------- */
-  cambrian: {
-    land: [
-      /* 남극을 감싸고 아프리카 북쪽이 적도까지 올라온 거대한 남쪽 대륙.
-         인도·호주·남극이 이미 한 덩어리로 붙어 있었습니다. */
-      { k:'gondwana', pts:[
-        [15,-64],[22,-50],[21,-36],[16,-30],[10,-33],[15,-24],[8,-16],[2,-6],[-4,6],[-10,18],
-        [-14,28],[-17,38],[-20,48],[-24,58],[-28,70],[-32,82],[-36,94],
-        [-40,106],[-46,116],[-56,124],[-66,120],[-73,106],[-78,90],[-81,72],
-        [-82,52],[-80,34],[-77,16],[-73,-2],[-68,-20],[-60,-36],[-50,-48],
-        [-38,-56],[-24,-60],[-10,-62],[2,-64]
-      ]},
-      /* 로렌시아(지금의 북아메리카) — 적도에 누워 있었어요 */
-      { k:'laurentia', pts:[
-        [18,-106],[21,-94],[18,-84],[11,-76],[3,-72],[-5,-74],[-12,-82],
-        [-16,-94],[-14,-106],[-8,-114],[1,-116],[10,-114],[16,-110]
-      ]},
-      /* 발트 대륙(북유럽) */
-      { k:'baltica', pts:[
-        [46,-20],[48,-8],[45,4],[38,12],[29,15],[21,11],[18,1],[22,-10],
-        [29,-18],[37,-23]
-      ]},
-      /* 시베리아 */
-      { k:'siberia', pts:[
-        [44,50],[47,64],[44,78],[36,90],[26,97],[17,91],[12,78],[16,64],
-        [24,52],[34,46]
-      ]},
-      /* 중국 덩어리 — 지금의 한반도가 붙어 있던 땅 */
-      { k:'china', pts:[
-        [20,96],[24,110],[19,124],[9,133],[-1,129],[-8,117],[-3,103],
-        [7,95],[15,92]
-      ]}
-    ],
-    /* 곤드와나 안쪽의 얕고 따뜻한 내륙해 */
-    sea: [
-      { k:'gondwanasea', pts:[[-8,10],[-6,20],[-12,30],[-20,28],[-23,16],[-16,7]] }
-    ],
-    arrows: [
-      { lat:-24, lon:30, dlat:-9, dlon:2 },
-      { lat:8, lon:-92, dlat:8, dlon:1 },
-      { lat:33, lon:-8, dlat:2, dlon:9 }
-    ]
-  },
+  /* 캄브리아기 5억 4천만 년 전 — 곤드와나가 남극을 감싸고, 로렌시아는 적도에 */
+  cambrian: { rot:{
+    africa:[-50,10,0],      sa:[-55,-45,25],     india:[-45,55,0],
+    australia:[-55,95,0],   antarctica:[-80,40,0], arabia:[-25,40,0],
+    na:[5,-95,60],          baltica:[-30,-20,20], siberia:[15,65,-30],
+    china:[5,105,-20]
+  }},
 
-  /* ---------- 고생대 4억~3.2억 년 전 : 로렌시아+발트 = 로루시아 ---------- */
-  paleozoic: {
-    land: [
-      /* 북아메리카와 북유럽이 부딪혀 하나가 된 대륙 (적도 부근) */
-      { k:'laurussia', pts:[
-        [8,-82],[18,-76],[28,-66],[36,-52],[41,-38],[43,-24],[39,-10],[31,1],
-        [22,9],[11,13],[1,9],[-6,-1],[-9,-13],[-6,-26],[0,-40],[2,-56],[2,-70]
-      ]},
-      /* 곤드와나 — 남쪽에 크게 자리 잡고 아프리카 북쪽이 적도까지 올라옴 */
-      { k:'gondwana', pts:[
-        [6,-56],[12,-42],[6,-36],[2,-41],[10,-28],[3,-14],[-4,0],[-10,12],[-15,24],[-19,36],
-        [-23,48],[-27,60],[-32,74],[-38,88],[-44,102],[-52,114],[-62,120],
-        [-71,110],[-77,92],[-80,72],[-79,50],[-75,28],[-71,6],[-66,-14],
-        [-60,-32],[-52,-46],[-40,-54],[-26,-58],[-12,-58],[0,-58]
-      ]},
-      /* 시베리아 */
-      { k:'siberia', pts:[
-        [46,58],[49,72],[45,86],[36,96],[25,101],[15,93],[11,78],[17,64],
-        [26,54],[36,50]
-      ]},
-      /* 중국 덩어리 */
-      { k:'china', pts:[
-        [22,100],[26,114],[20,128],[9,135],[-1,129],[-7,115],[1,103],
-        [11,97],[18,96]
-      ]}
-    ],
-    sea: [
-      { k:'laurussiasea', pts:[[24,-40],[27,-28],[20,-20],[13,-24],[14,-34],[19,-42]] }
-    ],
-    arrows: [
-      { lat:22, lon:-58, dlat:8, dlon:1 },
-      { lat:-8, lon:10, dlat:7, dlon:0 },
-      { lat:30, lon:78, dlat:-4, dlon:-8 }
-    ]
-  },
+  /* 고생대 3억 6천만 년 전 — 로렌시아+발티카가 로루시아로, 곤드와나는 남쪽에 */
+  paleozoic: { rot:{
+    africa:[-45,15,10],     sa:[-55,-40,25],     india:[-35,60,0],
+    australia:[-50,100,0],  antarctica:[-82,40,0], arabia:[-20,45,0],
+    na:[20,-55,20],         baltica:[35,-15,-25], siberia:[25,70,-25],
+    china:[5,105,-10]
+  }},
 
-  /* ---------- 페름기~트라이아스기 2.5억~2.2억 년 전 : 판게아 ---------- */
-  pangaea: {
-    land: [
-      /* 북쪽 로라시아 — 북아메리카에서 유럽까지. 남쪽 가장자리가 아프리카와
-         맞닿아 하나의 거대한 땅이 됩니다. */
-      { k:'laurasia', pts:[
-        [20,-98],[34,-92],[46,-84],[50,-78],[45,-70],[54,-66],[60,-58],[63,-44],[62,-28],
-        [58,-12],[50,2],[40,14],[30,22],[20,26],[10,20],[4,8],[6,-8],
-        [8,-26],[6,-46],[4,-64],[8,-82]
-      ]},
-      /* 아프리카 — 판게아의 허리. 서쪽에 기니 만이 움푹 들어가고 동쪽에 뿔이 있음 */
-      { k:'africa', pts:[
-        [26,-18],[29,-4],[27,10],[22,22],[14,32],[4,40],[-6,42],[-15,38],
-        [-21,30],[-24,20],[-20,12],[-11,8],[-5,2],[-8,-4],[-15,-8],[-22,-14],
-        [-20,-22],[-12,-26],[-2,-26],[8,-24],[18,-22]
-      ]},
-      /* 남아메리카 — 아프리카 서쪽에 딱 붙어 있었어요 */
-      { k:'southamerica', pts:[
-        [4,-56],[11,-46],[9,-34],[2,-26],[-6,-20],[-14,-16],[-24,-18],
-        [-34,-22],[-44,-28],[-52,-38],[-56,-48],[-54,-58],[-46,-64],
-        [-34,-66],[-22,-64],[-12,-60],[-4,-56]
-      ]},
-      /* 남극 */
-      { k:'antarctica', pts:[
-        [-58,-30],[-57,-8],[-58,14],[-60,36],[-62,58],[-65,80],[-72,78],
-        [-79,58],[-83,34],[-84,8],[-80,-16],[-70,-32]
-      ]},
-      /* 인도 */
-      { k:'india', pts:[
-        [-14,56],[-11,68],[-16,80],[-25,82],[-33,72],[-32,60],[-23,52]
-      ]},
-      /* 호주 */
-      { k:'australia', pts:[
-        [-26,96],[-22,112],[-26,128],[-34,138],[-44,136],[-52,124],
-        [-50,108],[-38,96]
-      ]},
-      /* 시베리아 — 유럽 쪽에 이어 붙은 북동쪽 땅 */
-      { k:'siberia', pts:[
-        [26,40],[40,46],[52,56],[60,72],[60,90],[52,106],[40,112],[30,104],
-        [24,88],[22,68],[22,50]
-      ]}
-    ],
-    /* 유럽 안쪽의 얕은 내륙해(체히슈타인 해) */
-    sea: [
-      { k:'zechstein', pts:[[56,-18],[58,-4],[52,8],[43,10],[38,0],[41,-14],[49,-20]] }
-    ],
-    arrows: [
-      { lat:-24, lon:68, dlat:9, dlon:0 },
-      { lat:52, lon:-74, dlat:3, dlon:-7 },
-      { lat:2, lon:8, dlat:5, dlon:1 }
-    ]
-  },
+  /* 페름기~트라이아스기 2억 4천만 년 전 — 판게아 */
+  pangaea: { rot:{
+    africa:[0,0,0],         sa:[-22,-31,-20],     india:[-25,55,0],
+    australia:[-45,100,0],  antarctica:[-78,60,0], arabia:[10,35,0],
+    na:[35,-55,20],         baltica:[50,-12,-10], siberia:[62,70,-20],
+    china:[30,92,0]
+  }},
 
-  /* ---------- 쥐라기 1억 5천만 년 전 : 판게아가 갈라짐 ---------- */
-  jurassic: {
-    land: [
-      /* 북아메리카 — 대서양이 열리며 서쪽으로 */
-      { k:'namerica', pts:[
-        [26,-118],[44,-114],[58,-106],[66,-92],[68,-74],[62,-58],[52,-50],
-        [40,-46],[30,-52],[22,-64],[20,-80],[20,-98],[20,-110]
-      ]},
-      /* 유라시아 — 동쪽으로 넓게 */
-      { k:'eurasia', pts:[
-        [26,-30],[36,-34],[31,-24],[40,-20],[54,-26],[66,-14],[74,2],[77,24],[74,48],[70,72],
-        [66,96],[62,120],[58,144],[52,158],[44,146],[38,124],[32,100],
-        [26,76],[20,52],[16,28],[18,4],[20,-14]
-      ]},
-      /* 아프리카 + 남아메리카 — 아직 붙어 있었어요 */
-      { k:'westgondwana', pts:[
-        [14,-44],[18,-28],[14,-12],[6,2],[-4,14],[-14,24],[-24,30],[-34,30],
-        [-44,24],[-52,14],[-57,2],[-56,-12],[-50,-26],[-40,-38],[-28,-46],
-        [-14,-48],[-2,-46],[6,-44]
-      ]},
-      /* 인도 + 남극 + 호주 — 동쪽에 길게 이어진 땅 */
-      { k:'eastgondwana', pts:[
-        [-24,56],[-19,72],[-21,90],[-26,108],[-32,126],[-40,140],[-52,148],
-        [-64,146],[-74,134],[-80,114],[-82,92],[-79,70],[-72,54],[-60,46],
-        [-46,44],[-34,48]
-      ]}
-    ],
-    sea: [],
-    arrows: [
-      { lat:42, lon:-76, dlat:0, dlon:-8 },
-      { lat:-10, lon:0, dlat:0, dlon:7 },
-      { lat:-32, lon:84, dlat:-3, dlon:5 }
-    ]
-  },
+  /* 쥐라기 1억 5천만 년 전 — 판게아가 갈라지고 대서양이 열림 */
+  jurassic: { rot:{
+    africa:[-5,10,-8],    sa:[-22,-35,10],     india:[-30,60,0],
+    australia:[-50,105,0],  antarctica:[-80,70,0], arabia:[-4,44,0],
+    na:[45,-85,10],         baltica:[50,6,-10],  siberia:[60,80,-20],
+    china:[30,105,0]
+  }},
 
-  /* ---------- 백악기 끝 6,600만 년 전 : 대륙이 지금 자리로 ---------- */
-  cretaceous: {
-    land: [
-      { k:'namerica', pts:[
-        [28,-122],[42,-120],[56,-112],[68,-96],[72,-78],[64,-62],[52,-54],
-        [42,-52],[34,-60],[28,-72],[24,-86],[23,-102],[24,-114]
-      ]},
-      { k:'samerica', pts:[
-        [10,-78],[8,-64],[-2,-54],[-12,-48],[-22,-46],[-32,-48],[-42,-54],
-        [-52,-62],[-55,-72],[-48,-78],[-38,-80],[-26,-80],[-14,-82],[-4,-82],
-        [4,-80]
-      ]},
-      { k:'africa', pts:[
-        [32,-16],[35,0],[33,16],[27,30],[18,40],[7,48],[-4,50],[-14,46],
-        [-22,38],[-28,28],[-31,18],[-28,8],[-20,0],[-12,-6],[-18,-12],
-        [-24,-20],[-20,-28],[-12,-32],[-2,-32],[10,-30],[20,-26],[28,-22]
-      ]},
-      { k:'eurasia', pts:[
-        [28,-12],[44,-14],[58,-8],[68,4],[74,22],[76,44],[72,68],[68,94],
-        [62,120],[56,144],[48,158],[40,146],[34,126],[28,104],[22,82],
-        [16,58],[14,34],[16,12],[20,-4]
-      ]},
-      /* 인도 — 아직 남쪽에 있지만 빠르게 북쪽으로 */
-      { k:'india', pts:[
-        [-4,62],[2,74],[-3,86],[-13,88],[-20,76],[-17,64],[-10,58]
-      ]},
-      { k:'australia', pts:[
-        [-26,110],[-22,128],[-28,144],[-40,150],[-50,140],[-50,124],
-        [-44,112],[-34,106]
-      ]},
-      { k:'antarctica', pts:[
-        [-66,-28],[-65,-4],[-66,20],[-67,44],[-68,68],[-72,92],[-78,116],
-        [-84,96],[-87,64],[-86,32],[-84,4],[-76,-26]
-      ]}
-    ],
-    /* 북아메리카를 가르던 서내해 */
-    sea: [
-      { k:'westerninterior', pts:[
-        [66,-82],[60,-78],[52,-85],[42,-93],[33,-101],[26,-108],[28,-113],
-        [37,-107],[47,-99],[57,-90],[64,-85]
-      ]}
-    ],
-    arrows: [
-      { lat:-8, lon:74, dlat:9, dlon:0 },
-      { lat:0, lon:14, dlat:4, dlon:0 },
-      { lat:-22, lon:-58, dlat:0, dlon:-7 }
-    ]
-  }
+  /* 백악기 끝 6,600만 년 전 — 대서양이 넓어지고 인도가 북상 */
+  cretaceous: { rot:{
+    africa:[0,15,0],        sa:[-20,-55,15],     india:[-12,72,15],
+    australia:[-45,120,10], antarctica:[-78,55,-10], arabia:[10,42,-5],
+    na:[50,-100,0],         baltica:[52,15,0],   siberia:[60,95,0],
+    china:[30,110,0]
+  }},
+
+  /* 신생대 3,000만 년 전 — 인도가 아시아와 충돌해 히말라야가 솟음 */
+  cenozoic: { rot:{
+    africa:[8,18,0],        sa:[-13,-60,0],     india:[14,78,5],
+    australia:[-32,133,0],  antarctica:[-84,82,0], arabia:[20,48,0],
+    na:[56,-95,0],          baltica:[53,16,0],   siberia:[62,102,0],
+    china:[30,106,0]
+  }},
+
+  /* 오늘 — 모두 제자리 (목록에 없으면 회전 없음) */
+  today: { rot:{} }
+};
+
+/* 시대 순서 (판 이동 보기 재생에 쓴다) */
+var PLATE_ORDER = ['cambrian','paleozoic','pangaea','jurassic','cretaceous','cenozoic','today'];
+
+/* 지구의 역사 단계(0부터) → 그 시대의 판 배치 */
+var PLATE_STEP_ERA = {
+  3:'cambrian', 4:'paleozoic', 5:'pangaea', 6:'jurassic', 7:'cretaceous',
+  8:'cenozoic', 9:'today', 10:'today'
+};
+
+/* 판 이동 화살표를 그릴 때 쓰는 '이 다음 시대' */
+var PLATE_NEXT = {
+  cambrian:'paleozoic', paleozoic:'pangaea', pangaea:'jurassic',
+  jurassic:'cretaceous', cretaceous:'cenozoic', cenozoic:'today', today:null
 };
 
 /* ---------- 빙하기에 드러난 육지 (지금은 바다 밑) ---------- */
@@ -2942,21 +2797,23 @@ var GEO_BY_NAME = {};
 })();
 
 /* 그 시대의 자리(pos = [위도, 경도])를 덮어쓴 지형 핀 */
-function geoPin(name, pos){
+function geoPin(name, pos, pl){
   var src = GEO_BY_NAME[name] || { name:name };
   var o = {};
   for (var k in src) o[k] = src[k];
   if (pos){ o.lat = pos[0]; o.lon = pos[1]; }
+  if (pl) o.pl = pl;
   o.kind = o.kind || '지형';
   return o;
 }
 
 /* 그 시대의 자리를 덮어쓴 동물 핀 */
-function beastPin(id, pos){
+function beastPin(id, pos, pl){
   var a = ANIMALS[id];
   if (!a) return null;
   var p = animalPin(id);
   if (pos){ p.lat = pos[0]; p.lon = pos[1]; }
+  if (pl) p.pl = pl;
   return p;
 }
 
@@ -3017,14 +2874,14 @@ function beastPin(id, pos){
       ask:'동물에게 눈이 생기면 무엇이 달라질까요?',
       stats:[{k:'큰 대륙', v:'곤드와나'},{k:'바다 생물', v:'한꺼번에 등장'}],
       legend:[{c:'#9fe8c8', t:'그 시절 대륙'},{c:'#8fd6ff', t:'얕은 바다·내륙해'}],
-      map:{ kind:'paleo', key:'cambrian' },
+      map:{ kind:'plates', era:'cambrian' },
       pins:[
-        beastPin('trilobite', [-15, 18]),
-        beastPin('anomalocaris', [5, -96]),
-        beastPin('hallucigenia', [9, -100]),
-        beastPin('pikaia', [1, -101]),
-        geoPin('울루루 (에어즈 록)', [-46, 108]),
-        geoPin('태백 구문소', [6, 108])
+        beastPin('trilobite', [-8, 8], 'africa'),
+        beastPin('anomalocaris', [51.4, -116.5], 'na'),
+        beastPin('hallucigenia', [50.0, -118.2], 'na'),
+        beastPin('pikaia', [52.8, -115.0], 'na'),
+        geoPin('울루루 (에어즈 록)', null, 'australia'),
+        geoPin('태백 구문소', null, 'china')
       ],
       cam:{ lat:-2, lon:-34, zoom:1.0 },
       g:G({ seaT:[48,132,186], seaB:[4,24,50], land:[104,132,88], atm:[130,205,250],
@@ -3040,13 +2897,13 @@ function beastPin(id, pos){
       ask:'땅으로 올라온 물고기는 무엇이 달라져야 했을까요?',
       stats:[{k:'큰 멸종', v:'약 2.5억 년 전'},{k:'산소', v:'지금보다 많음'}],
       legend:[{c:'#9fe8c8', t:'그 시절 대륙'},{c:'#8fd6ff', t:'얕은 바다·내륙해'}],
-      map:{ kind:'paleo', key:'paleozoic' },
+      map:{ kind:'plates', era:'paleozoic' },
       pins:[
-        beastPin('cameroceras', [24, -14]),
-        beastPin('dunkleosteus', [2, -64]),
-        beastPin('tiktaalik', [28, -64]),
-        beastPin('meganeura', [14, -6]),
-        beastPin('arthropleura', [8, -44])
+        beastPin('cameroceras', [58, 20], 'baltica'),
+        beastPin('dunkleosteus', [41.5, -81.5], 'na'),
+        beastPin('tiktaalik', [78.5, -82], 'na'),
+        beastPin('meganeura', [45, 3], 'baltica'),
+        beastPin('arthropleura', [40, -80], 'na')
       ],
       cam:{ lat:6, lon:-30, zoom:1.0 },
       g:G({ seaT:[46,132,188], seaB:[4,26,52], land:[86,132,80], atm:[130,205,250],
@@ -3062,14 +2919,14 @@ function beastPin(id, pos){
       ask:'하나로 붙은 대륙은 어떻게 다시 갈라졌을까요?',
       stats:[{k:'대륙', v:'하나'},{k:'열린 바다', v:'테티스 해'}],
       legend:[{c:'#9fe8c8', t:'그 시절 대륙'},{c:'#8fd6ff', t:'얕은 바다·내륙해'}],
-      map:{ kind:'paleo', key:'pangaea' },
+      map:{ kind:'plates', era:'pangaea' },
       pins:[
-        beastPin('dimetrodon', [16, -78]),
-        geoPin('그랜드 캐니언', [20, -88]),
-        geoPin('페트리파이드 포레스트', [24, -84]),
-        geoPin('윈난 석림', [14, 94]),
-        geoPin('구이린', [6, 104]),
-        geoPin('장자제', [18, 100])
+        beastPin('dimetrodon', [30, -98], 'na'),
+        geoPin('그랜드 캐니언', null, 'na'),
+        geoPin('페트리파이드 포레스트', null, 'na'),
+        geoPin('윈난 석림', null, 'china'),
+        geoPin('구이린', null, 'china'),
+        geoPin('장자제', null, 'china')
       ],
       cam:{ lat:2, lon:-14, zoom:0.98 },
       g:G({ seaT:[40,122,176], seaB:[4,24,48], land:[150,126,84], atm:[132,204,248],
@@ -3085,14 +2942,14 @@ function beastPin(id, pos){
       ask:'1억 5천만 년 뒤에는 대륙이 어떻게 변해 있을까요?',
       stats:[{k:'하루 길이', v:'23시간 30분'},{k:'대서양', v:'막 열림'}],
       legend:[{c:'#9fe8c8', t:'그 시절 대륙'},{c:'#8fd6ff', t:'얕은 바다·내륙해'}],
-      map:{ kind:'paleo', key:'jurassic' },
+      map:{ kind:'plates', era:'jurassic' },
       pins:[
-        beastPin('brachiosaurus', [-10, 4]),
-        beastPin('stegosaurus', [36, -90]),
-        beastPin('pteranodon', [32, 4]),
-        beastPin('ammonite', [10, 40]),
-        geoPin('아치스 · 모뉴먼트 밸리', [30, -104]),
-        geoPin('요세미티', [36, -108])
+        beastPin('brachiosaurus', [39, -108], 'na'),
+        beastPin('stegosaurus', [41, -107], 'na'),
+        beastPin('pteranodon', [38.5, -98], 'na'),
+        beastPin('ammonite', [48.5, 9.5], 'baltica'),
+        geoPin('아치스 · 모뉴먼트 밸리', null, 'na'),
+        geoPin('요세미티', null, 'na')
       ],
       cam:{ lat:4, lon:-40, zoom:0.98 },
       g:G({ seaT:[44,130,190], seaB:[4,24,50], land:[104,140,86], atm:[134,206,250],
@@ -3108,17 +2965,17 @@ function beastPin(id, pos){
       ask:'공룡이 없었다면 지금 지구에는 누가 살고 있을까요?',
       stats:[{k:'공룡 시대', v:'1억 6천만 년'},{k:'끝난 때', v:'6,600만 년 전'}],
       legend:[{c:'#9fe8c8', t:'그 시절 대륙'},{c:'#8fd6ff', t:'얕은 바다·내륙해'},{c:'#ffd479', t:'소행성 충돌 자리', dot:1}],
-      map:{ kind:'paleo', key:'cretaceous' },
+      map:{ kind:'plates', era:'cretaceous' },
       meteor:{ lat:20, lon:-88 },
       pins:[
-        beastPin('tyrannosaurus', [44, -96]),
-        beastPin('triceratops', [40, -104]),
-        beastPin('velociraptor', [30, 100]),
-        beastPin('mosasaurus', [40, -28]),
-        geoPin('유카탄 반도', [20, -88]),
-        geoPin('앨버타 공룡 주립공원', [54, -102]),
-        geoPin('고성 상족암', [36, 124]),
-        geoPin('장예 단샤', [30, 96])
+        beastPin('tyrannosaurus', [47, -108], 'na'),
+        beastPin('triceratops', [43, -106], 'na'),
+        beastPin('velociraptor', [44, 103], 'china'),
+        beastPin('mosasaurus', [52, 5], 'baltica'),
+        geoPin('유카탄 반도', null, 'na'),
+        geoPin('앨버타 공룡 주립공원', null, 'na'),
+        geoPin('고성 상족암', null, 'china'),
+        geoPin('장예 단샤', null, 'china')
       ],
       cam:{ lat:12, lon:-62, zoom:0.96 },
       g:G({ seaT:[44,128,186], seaB:[4,24,50], land:[96,140,90], atm:[134,206,250],
@@ -3133,19 +2990,19 @@ function beastPin(id, pos){
       fact:'히말라야 꼭대기에서 바다 생물 화석이 나와요. 이 산은 한때 바다 밑이었어요. 인도는 지금도 1년에 5cm씩 밀어 올려요.',
       ask:'산이 높아지면 그 주변 날씨는 어떻게 달라질까요?',
       stats:[{k:'인도 충돌', v:'약 5,000만 년 전'},{k:'포유류의 시대', v:'시작'}],
-      map:{ kind:'geo' },
+      map:{ kind:'plates', era:'cenozoic' },
       pins:[
-        beastPin('megalodon', [25, -70]),
-        beastPin('mammoth', [70, 130]),
-        beastPin('smilodon', [34, -118]),
-        geoPin('히말라야'),
-        geoPin('로키 산맥 (밴프)'),
-        geoPin('옐로스톤'),
-        geoPin('하와이 화산'),
-        geoPin('주자이거우'),
-        geoPin('황산'),
-        geoPin('제주도'),
-        geoPin('한탄강')
+        beastPin('megalodon', [25, -70], 'na'),
+        beastPin('mammoth', [70, 130], 'siberia'),
+        beastPin('smilodon', [34, -118], 'na'),
+        geoPin('히말라야', null, 'india'),
+        geoPin('로키 산맥 (밴프)', null, 'na'),
+        geoPin('옐로스톤', null, 'na'),
+        geoPin('하와이 화산', null, 'pacific'),
+        geoPin('주자이거우', null, 'china'),
+        geoPin('황산', null, 'china'),
+        geoPin('제주도', null, 'china'),
+        geoPin('한탄강', null, 'china')
       ],
       cam:{ lat:24, lon:66, zoom:0.88 },
       g:G({ seaT:[46,132,192], seaB:[4,26,54], land:[92,132,88], atm:[136,206,250],
@@ -3162,7 +3019,7 @@ function beastPin(id, pos){
       stats:[{k:'낮아진 바다', v:'120m'},{k:'인류의 이동', v:'30만 년 전부터'}],
       legend:[{c:'#ffb46e', t:'호모 에렉투스의 길'},{c:'#7ee0c0', t:'호모 사피엔스의 길'},{c:'#ffd479', t:'빙하기 육지 다리'}],
       anim:{ kind:'routes', stages:['아프리카에서 출발','유라시아·호주로','베링 육교','아메리카까지'] },
-      map:{ kind:'geo', iceage:true },
+      map:{ kind:'plates', era:'today', iceage:true },
       compare:{ lab:'🏛 이때 한반도는', text:'한반도에도 사람이 살기 시작했어요. 강가에서 뗀석기를 만들고, 뒤에는 곡식을 심고 움집에 모여 살았어요. 한국사·세계사의 첫 시대와 이어집니다.', go:'korea' },
       pins: SITES_HUMAN.map(function(s){
         return { name:s.name, lat:s.lat, lon:s.lon, kind:'인류 유적', tags:s.tags, text:s.text,
@@ -3184,7 +3041,7 @@ function beastPin(id, pos){
       fact:'대륙은 손톱이 자라는 속도로 움직여요. 하와이 섬들도 판이 열점 위를 지나며 만들어졌어요.',
       ask:'1억 년 뒤 지구는 어떤 모습일까요?',
       stats:[{k:'대륙', v:'7개'},{k:'움직이는 속도', v:'1년에 몇 cm'}],
-      map:{ kind:'geo' },
+      map:{ kind:'plates', era:'today' },
       pins:[
         geoPin('독도 · 울릉도'),
         geoPin('싱벨리르'),
@@ -4385,6 +4242,34 @@ var GEO_LAND_C = [
 ["gqQrpF9EinBtCvLbx5BjBkDWkWjC8S8BkMnCmFzD7GqC+PuCqelB4S1CwDtEvZtBvDhB/TJwOxEpHhE/E9GGhEwHJ5J9BnKpDyLpFuBR1GrFkIP7NvCoHnChCd5IA3InE8H5CC0CrM1BlDxBuI5DmIhFsClBlLgGvMnEkCnDnHTiZtF3Q9E/QjCnSB9GrCtGzG1IrEtNHpE/CpR7DrFrEBjElD/ElK7EwCnL/FL5IiFlJCvMuDhGiGlE6H5KiElD0Fb4FzI0EoCmClEqHmGqCsJ0CwC8EqBjDxKdzFiCzHoENqDuCE6F1B4MkGpQbnGwBlF8F+GqC5D+KtMuC/H0CC0D3QQnNX9fgCnH+D7K+BsQM0M0B3awCjOuCcgGyuBqCuCoC7QwCuFqE0VWkJ6CzC0B6OgBmTCoT9B6GuDyQrC+ON4IhCgNsD7O2Cc4D+UJ+VqCgIUiWZ+xB"]
 ];
 
+/* 판 — 오늘 해안선을 지각판 단위로 나눈 것 (빌드 시 한 번) */
+var PLATE_LAND = {
+  africa:{ c:[6.5,18.7], fill:["1yvBruCnBAgBxCOiCFQ","0qsBppC8B3EoCCFrBUdiCVMlB4BVNiBqBoBJ5B0BFIeWpBkBAyBhBYxBuCAHZyBtBWrC8BjBsBEPRwBTIVhBXkCHVhBaAMhBgBIGZSKUoCSfNjBgBRmB0CjBrFeEDrBalBmBSHnB2BjCckCWfRhBuEJSOKQjBWFeCsBUGSyEXpGuDhCceHhBgErCSjBPTWRgBuCiF0DuFW+FsCkCK+GjBoC7BeoBHZgCgB4CO0CrBMTVFGL8CzBJXtBJKJwGiBqEyDmDeqE0CXlBiBQwFoGoEWqFsCiDmF4FwCyBuBwC4I2E0GgC6ByEqDkCE2BtBsEOmE8CgDUoE0EwEiKiFuDqG2CWgEdLbSvC8DJ8BYgEN8BoB0C3BaH6F0DmGmBiDFsCiCoCoC+FQqIkBsCEuDU0BAkGxBsDqB4EuB2ChB4CK+BYHFuBnBgDc2FmBgCeuDFehBBWKHgC1CSJYiCsDCUnBQ7D/DnCUzByCtCYvD1C9C9DdBhC0BHwCjBCYwB/B8BLLf6DtB+CL+CWqDnBwFnBmCXmEtBkBjDctBqBhByCJkE3ByG/D+GAmCY8BuC0CwCa8DpBwCmBoCkDoB4CEoCcsBDuD7B0F5BEXkBJmDdiCF2E5CmCSkEdwFpCwHJsDrBwDUoC8BkDG6BoBkBWoDdnCI4CcQb4CQqCnByBcxBlBXNwBZSWkBSLrBsCUqDRMKgDmBqDvLsEpBf5HjCzBjB6B7CoDlDyCXsDxC6CdjCpBTIpBoBhCGzC2BlEiE5BA1C8BpDWxN2HrD2DDvBbHlFoBpBqBVgCpD4DlDU/CiCNAMVXBzCS3CHjI4BzB6C9B4BIQrB6B/DkCtJuCtCqBxC4BmCObkB/BgBtCkG/DgDtC2DrCeCYnC4BJiBSGPQ5C2BjBMfN5BrDjBfCXNEO8DrB4BxDyC9B2CFkEwCwFR2E0CmFL+BqBsFJiD0ByG6CoEd8ChDhBnEMrBVWgBZoBP7C1FV1HvEvBxBhDjBpE3C5DjBtK1GzMhMlEhH9FvHtL7KzF1DdjDhBGnBV7B1DvDThCzBzFpClBzB3I1CzBOpEoEjDzB1BADcnBC1CbjDexBmBvEcRJlCkE9BsBVXLWjDnBlEahDHdSjCbAajHGRYhCNYa7BMvCrBbGhGlELlBdKpD3E1B7FhC9DzCxD7ErDKbbDZtCjFzFW7BXWhEJjC2BnF6B1EKJMiCQjBQnCJ7BSnFpBDiBlCT/C5C5DnKrCvDnCnB1B0BmBU1ELxInC7BdvFvGpItF5DjDjIvJzFxIvBhEE7DVffBI/DnBhBkBhHR1COvEL7B7B7CA/ER7ChClDiBvEaGctBB1B4BPFxBvBHgBVyBAKYiBHyFzDYYHeyBqB4EXkIrF+I5DqCzBmE3E0DrC4DpB4BCmBhB2DXsEBmFjC2HTgBYoCLyJpG0E3B6HtE8CzC+CzBqDLiGUmENgC2B+MqDyCmCyBQ0B4CwC2B2GgB0CZ+DtC+FhCoCoCgCEkHnD4BHmFrD0B+Eb7DmBpBkBP+BE2EvC4J9IiD1DF8BkB3C+C/BLkBOAMpBoDtB/B4BOkBInBoBKLdQbuEnCXYEakCmCqEKjBYXiCeoBW5CyBtBWkBPY+CDSpB+E0CmHc8C3BQUBZmBPKkBYTWGBlBdJiB1C8CPYzBXGDXsBAAbiBjBnCIFhEaVTNBjBiBnBpBOXtBiCdlCSFtBcJbFF5BYCbLAZoChDmBTkDXakBNfalBQ0BUZNrBuCxBgC1CQjGiB2BP5BXRNxGjBjGTnBvBfJpEnGjOmC5HEuBOdeErBnBiBpGLxBByDRrFOrCLRD+BXpF9DvJBtBoElJuGlHuBlDgBLsB3C0BzBcjB","1o/Ct0EQI9B2BRnByBbOG","1+jDzuEMbmBINuBZDJV","1urD98ETablBBbeFUuB","1wCupBfYlBlBkBRWKMW","1kUs2BItBmBBGY0BUEuBZIhClBPL","18yGgjCeGAiBTYN3BEH","1t+D2mLwB2BjCYjBzBMlBWGWG","170C+4JlHiBjEwBxD1BgBlBkCZLtBhGkBhCNVhB9BdjEG3CX5ZhJ3IlC3FrCnC5CPxD7BvDHtCwBvCU7CuB9BgElC8DHqBO6Cd6BpB0ERqEuBkB8B8H4DiDKmCpBsJ7BwFgD8CEO+CsB+BRYK0BkBUO8CjBwBqBNoBe6B8CtBSEO4BBsC0BMW7BEqC6BFmBadiBHyCuBuBTacXsB6CsD2CYqCZGcoC4BlCiC/DwCnBG9BU","1hsCs0IS0BvBKOdQf","1hnC0uIHShDQevBoCKEE","11nBs2HkBvB6CalE0BFXOF","19hBm4HkDHEoBlCDjBTCH","1shD87HG/BSFDYMZeEJcnBQMOXeAT"], coast:[[1,"o4Fk6G3KnEiFhG4InE3ChB/FkDlEiE5HyCxN2HrD2Df3BlFoBpFiHlG2ClGNjI4B1E8G7P8FxC4BmCO7CkCtCkGhOyNjCBpD/EO8D7GgHFkEwCwFR2E0CmFoC+Q6CoEd8C1IrBDoCP7C1FV5e3RzMhMjKxOhRxOdjDpCP7B1DvDT7IxF3I1C9F2EjDzBhDe1Cb3J2CjEwFlEpBlIkBjCb3JqBYa7BM1E3BhGvEpD3E3D5JvH9GvGhJW7B7QmE4BcjBQ1LT/C5ClG3NnCnB1B0BmBUnGTzJvD3E9FjMxI5KlNjE5HF/E1BhBI/DnBhBgBnOnC3ER7HhClD2CtH4BPFxBvBHgBV+CQyFzDiCgD4EXkIrF+I5DkK3I2GpCiIZmFjC+KH6b3QyNFgC2B+MqDoIkH2GgBwMpFoEsCiO7G0B+Eb7DmBpB4H7C6MzMF8BkB3C0GzD/B4BOkB0B3CuEnCTyBkCmCqEK7B6CeoBoCnEG8B+CDSpB+E0CmHcwEtC0BabzBiB1C8CPDlCuC/BnCIBpGiBnBpBOXtBiCdlCSP7EuD1DkDXakBMlCQ0BGlCuEnEQjGiB2B5ChPjCnCJpEnGjOmC5HEuBsBZrBnBiBpGR3FPsB3EnQoElJuGlHmI5NoCCOpC6DzCoBsCJ5B8BYkE9DuCAgCzEoDfoB7BhBXkCHVhBmBhB4BHUoCkB1CmB0CjBrF0BtCmBSuBrDckCEhCgFEfkCoBkGXpGuDhCcewE3FgBuCiF0DwNsD+GjBoC7BeoBwEUsFlEtBrBwGiBqEyD6H8CwFoGyJiDiDmFqH+DwC4I2GuIyEqD6DpBsEOmHwDoE0EwEiKsLkGWgE5BGvC8DA4HoB0C3BaH6F+I6TsC4PAkGxBsD4CuHtB8IgDkLnBcOqC/CqBiCsDlBkB7D/DpG+DtGzG/CyBHwCjBCYwBrCwBtC4GKoGnD8L/FqDjDoN/D+GYiEuC0CwCa8DpBwCmBwEwJ/BiJxCoBtB+J5CmCL0J/DsO6EyMLiFnByBcxBlBXnBiCoBYrBsCyBgK"]] },
+  antarctica:{ c:[-84.9,82.3], fill:["1xmQv+fanBDoGhBoHVjEe5HEJ","1j/PlhfxB4GPxBiC1FAQ","1t8PxggBImJdwJZ+CoB3VIE","19yPtteMQrBoKH/BkBrHErB","13vPtigBOJyBe4BqGNgGpD4NlBsD1ByCLhI6C9WOzB","1tjP3rdQlHKiDXoDBc","1nhPjudUmCC4DtBwDI1HQ3B","1jhP3/cB/EOLEMJyEFO","1ngP91cVuELjFETeBAsB","1ngPhidE1CMtBIcD+FL5BHb","1v+O/1cNSPXS5COyCBO","1t7Or5cF+Cd0BgBxEEA","193O/ucPkCRiBHTe/EOyBBc","1xwO5gZdkGfpCiBzDcF","1lxO/5ZWwCR8EVCPpBctFGV","1nwOv0XX5HUhEMDEoBYXa0BaxEiBkCRqPtB6BhBvETLDC","19tO91WzB1DC7DQDkBsHBK","1xuOhsXoBVG0DTkCtBlEB1BIRKWEW","13rOrwYZsBRzDJuFSqCRiDJSRRViCdHFTQlH6BlHsBjCJ9DaDcnBegBBwHtBmDDM","17nOhwUtB2CHXQtCgBFGW","17lO98ROqCLiDXGRXFYbAlBrCDlC6BegBlBaX","1hlO1uSXQHnFiByEBG","1ziO7hTRuBkCgDCiDL0BdjBhBnEH0BmB+GjBQfJHjDZGArFGrJ4BlLSrLIvBWFoB+MpB4C4BoHL2CRUpBPAyBoBUIwBXWTV","1v5P14LN9BYhNM1BkBnBL5FTnB+B9LYtDMKGsCdgCImbQ4CajDWCI2CSRe4EHuETgBrBPT+CbxCtCTV5BHd","11yP1iNiBxEOREYRwKrB+CVIZ5EWbUtDQF","1vvPtqNOoDLgEtBnCM/GcuBES","17wPzgOyBWYsBuBkFsD2TD2ElF3PtB3CPMTTJ5Ha3EIH","19oOttOB6BjBjBN/BKVUUWsB","19qOtxOFUdnBoCnJUJMQI0EiB5CMmCZ8GJMtB3BJhBRYLQ","1n7N56LPSLZS7BMiBBiB","1x8Nj8OIvBePiBiIkB0BnBoCqBmBP6BQAEefyC5B7HXxI","190N1wN9FyFtFW1C9B1B5DTLZpIBtLSxCiB9BamCR2LckEO/BRhHavBSuFYqBSnGmBnD5B1DOpFhBwBd7CW9EuB1DkBISwBPuEkBHOmBlB4EKUavBQeD8He7EMNMmCPmGiBqDGiFjBmDyBBSvGa1BYakByEHuEwBtEH9EmBpEUNiDcwBvCqBekB6JhB+BlCGBqClCoCvBY","114Nt6LFUVHLxBQrBWQCiC","1n4N//NeXEUFmCbnBAZ","1p2N1yOGzGYPuBuDE2BZ4CRWJbZR","15xNxmOPwCpBkCHpBSzDYjBUUEa","1lwN3mMF4BnB0CZCDTlBRBRuD/CGK","1tmNrlNL2BXnBCjCUJMkBCc","1lnNlsNFtCgBrBaB4DuEsBuEPGZxBlBHX4BrBtDP2BVxCTLJN","198MtgNZGVrBoBIIe","1t6M98McwBDmBTFHbdHFhCaaOD","1n0M/qMdrDapD2C0EJ8BdKTTA4CHlBNhB","19yMloMsByBaVWgBZuCtBZbtCGnBCG","1juMv6LhBRDnBIXCgBiBUFe","17yP16FR0BThFYpHgBxCUgClBqEiBqBPYR+E","1vxP3nGL7DaoBH6CFF","11tPxvI1DmD9BZVlETyBRH5CrjBbzDRtbWlBmBA8CgGNkCW2DNgB+D8LQWSRMlCkBqBeEY0BKbiBgBwDkH0B6MRsJpBuHxBwDzBhBL/GZ3BFmKPkBRS","11uP1/GM0BZkHLwCHMHXOlPCXOGGoDG0B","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","17kOnmDrB0BDNK3BYNMMCU","1/7N5OZxCmBDapBevDCkFZkEjBnBHP","1j4NplBZQL1BgB3BKqCDU","1/3NmUdLN9CYNWwDBI","1p3NxRRaZLFrEKLeqBMkCBc","151NuGCsCTKvBxB6BzBIQ","13yMlmLW0CvBlCGlBUMAM","1hwMvnLR2BXGPlBNYBTS9BXpBSLJvBMRO4BGXWBFxBMDeeWkCLenBFWiCJH","15sMn8KRvBW3BKgDNI","17rMt7KIvBbtDWZUYUgFN2CXQFPC1C","15pM7+KNQR5BYzBOYFmC","19nM/4LSLLnESRWmCRsBHyEbpCIT","1/jMnqLElBVFG5BTRG3CoBgCUsEF8BPIChBNd","1j+L91KV1DcbIKJwEDH","1r7Lp6IU7EOECqBdqDFE","1lpPougBiBVTqFqBgEdcPXR3HIf","1vlPo9gBGhHnBjEiClDcyCarBS+BtB0ELsLNOZ3DFtB","1hzO0hgBTzBYTU+CXV","1nqO8khBlBsBRXMnCmBmBGO","1tjOkuNNxCoB0BNiBLD","1z3N6/NQe9B8BJzBkBnBUC","1/2N0aJiClBLGlCkBNGe","1j3NmiFoBgDJ0BrBkBRPF/BQ7CQJGB","1t0NwhDU+BDwER9BtBfqB3DGI","15kNkmgBXUVtB8BBNc","1hhN22QfuCR5Ba5BaDBqB","1h+Mu2ftB8BHTYpBcACC","179Mu6SGPWSIqBDgCPSLRDrD","1l5MyzTS+CRkCREXzBD1CKzBaGKS","133MuiUUCJkCbKXqBArBgBZKzB","1jrK6pOZ2DNpCmBrBCA","1hzJ6yNJfP0BoBiEDgBXQtBhBSvCVvBZwBK0BJMXlBiBhGhBfAjB0BMqBNOQSVyCuBnBcrBRF0Bc4BdKBN"], coast:[] },
+  arabia:{ c:[23.6,45.9], fill:["1uoDynIbBWzBiBXeQLSlBAHYSBRW","06mDurI6BRsC/B+BR8CrD+EnD4G9CmDnEYlC0D5CkClBqBMoCfuEOgH3DgDrDUrCqDnCcSiCXkRpMU7CNTsJmCPNwLrE0DgD2OiG8BiCuFPeb4BQOKR0BiBoBiBGM0BuBTkCYdyCBqC0B2EpB0DB2D0CuIBiFmB2ErBQ7CvDRpCZX9BJ1CUlCZnDFjCnBzG7NvF6BDPfMIqBVIXbjB0HrF0K5LyQRqL4CsC8CwBUiDXkCxCgBKhBtBxBFiCjJ4EjBBtB4CJLzBuBnD0EEbpCoBpBJCZ3HsEPOUKmDT0DyBiB0BxB4BrCJ9CYrCjBLfPelBVR8CjBEPYCkCewCN4HoBmDqDmCkGuH0CsBcyBrEV9DOtD2B/B2BtB+B7B8GE0BXmBrFkEduCRE3F9CtC9CrE1CCzBkBIBPlC9BvDdjEU1BjGfhBzCVjBhBdzFxBrB1BE3BrBP5BKrExB7C5BtG7BjClDD1CzF1DpM1DnEAnEtCzDlB7DZhHnD7DAzCpB5DarCHbyDzB0CKgClB6FdmBPUnBUcgCPsCYkCHQB","1uuC20KlBrCDpDmB3BaWA4EVgC","1ohEgwLfO/B5BcDgBekBS","1y6F2sJaO5BgBPfmBTKG"], coast:[[1,"4jG41G0DgD2OiG8BiCsGrBmCa"],[1,"s7F8rJxCgBjBzCFiCnK2EzGuIEbpCoBnBjB3HsE+G2BiB0BxB4BpFO3CjC1BIpCiFoB2M0NkOpIHtD2BtD0DvC2JxHyG7LtIkB7BlC9BzHJ1BjG3E5CdzF/EzCFlGrDpJ7BjClDD/B7DrEhO1DnEAnEzDvHZhHnD7DpBtGSnDyDzBuK5B6B3B0HakGjD0D9D+KzF+DtG0D5C2F5BuEOgH3D0D3FqDnC+CFkRpMGvD8I4B"]] },
+  australia:{ c:[-25.3,136.0], fill:["1xxIjviB3BiBNlBQVmBOG5BU4BDuCZnBWFBR","1j4HojcYOLcrCETpBsCHIE","1lgHw9anBtCSvBJ5CcrBcUgBqEFyBXED6CROLVIhB","1rhF8iW1BM+BnBqBJKO7BY","1vtCq/b7CqBzDa7BH5DqBVoBuBmDzBkB5CgErDDzDmBlCF9CgCFgBxEsB9DT3B8B5BFbQxC4EC4BtCgCnDsGlBYCdVJtDoD5CyBrFyBKYfewBFcQtCoDmBQpBcvFQ/B+BjCoE/C8BnBiCvCmBtB0BzBC1BwBjCPxFIxG8C1CIjBD3CxB3DPlEvBtFR7DrCtCRvBhCPEblC7DrCLblCBPfDW9CnClDNnBtB7DpCrGvBnEFvB5CLzHTrCxErGN/DfYKatBCPP4BvBFrBuBdatCeceLAlBzBhCgBvBAmByBqBmBtBvBhDN2B5DhH2C3GYzEXZGhB4BxCKrCavBiE5DmBHwCY6BZoCzB2CjDMqBRWuBBzB3EGjC2DiC0BD2DvChGvCThFgCaCsC2EU0D4CsCPWcmDpBvBCpClC3CnBvChF9DrD/BQYjBPb8BhCKnBUURuB8DtBiChCqChBSzC0CnBEakBAkCvDG7CsB5CJtD+BhDoBzDTnCTtLvDlKH3IzDnHbnDzDpC/BnCN7BU1CT9DYRIhEb3JZpB1BlBVtDlD3EL3BMrImBpDqCzCa5BHdQXqBHqDEXmBAkBWgBkCgBoDL2BWuEFiH7D8IrB0GpEyEbqHpFLcgBI/CsBHeUWiBCuBzBuClBWKtB0B7BCYa9BcNUUa4CB6I9EyDO6C2BmDI2BX4EkCKUPExDAcwBoDiCiC2E8CuDsCsENsEkC+EYuD0BmCHiDoBoFwByD4BkCoFiDqCoDwDnByCWmC8CmCyB3G2DiDGRwBoBI2CrCOcoBDGYlBaYkBZ0BB+CUpCiBEEgBwBOKHdVqBX2BMBYuBahBqCaCAfeNgBoBXgCUEQbuBLaUU8BsBKFOvBHMgBdOaasCSaLDafQccbiBoBqBiBAKY5BwDvE0EzDZUSNS0BN2BwCVgD3BgB6BKLmBpBiB6BCEqBkBxBSUiB/ByCiCyCa2B0CeZmBIQemBQIsBsBAZyBmBAGeaAGoBWOpBeA8DSmBVgBiBUCoBQPuCIgBlBExCiBxBYcZoBSiB5BmCU4B7BuBXuErBoDO+BpB8BFmBuCsErCrBE+BtBOBkBYOcPsBmBBU1BkBBkBVK1CxCrBKtBZShBfnC9DErBN5D9CfI/C4EhBQXyCnBQCsBlCsEhDuDjB4E1CwBpC+EQ+CqBgC+F8C4IkC2DVgCOmCXsDkBgCHoBgCgBPShBcCqCkBNS8GqBwB6BHeXLbiB7BYlDGZ+B3BPZSHM","1toD2lbwBcO8BVWtBrDGB","1t2C23avBfVoBVLQtDQS2BBcgBIYhBMMaHE","17pCqtZGRWGEakBJcc/CgCK5BJlB","19lCu0ZxB2BdPjClD+B3C2CZlBqCc+CKK","1p/Hqtc9BmFQwCRaWCOaB8CgBiBFyBSUhBgC9HKFJmBVSG5BlBvCVjDOLlBoBbSeQtBjBXwBdbK5BTMxBXQjCxBW3BHlDiBJMsBQxCsEpD+BNzB2BcKoBlBJTkBC4D7C4CZ+BOlBuECM","178Hq+cMlBIIK2BXcNXOFFV","1h7H++cRnBuCjCWuBtB8BVJHOFB","1v0EsxduBtBOGNkBlBMHH","1v/B8wdOrBsCjB9B8BUkB1BFGJ","1t8BivdK5CQOePFoCrBWFB","1t6B4rdhBFgBrBeUJWRI","0pxBkxbkGAiBXuCYsXBDsBxDwItBgGrCwDDyCnD6DHwB1C4CzDDjEsLzBuBjCKLxEVhBtDwBjDqDrByC5CYboBnCaE8D9CMlB2EXxBnBWjBiDJiDTpBGlBpBoBZhCO7BuB1B4BrMoE1EcRmBGFTctBoFtDgBlCe3EiBVMlCVPP5B8BhD/C6BATRBG9BnBSX5GehBFbAYhBcEiCX+B5B2BnBBpCvEgBzCJ7GUduGAoBA","1piBi8cfuBjBRoBpBcCAM","15gBi4cZCLTaVYYLQ","1vcs4dhBErBbX3B5BgBTLTpBClCpC5BnC/EB7EqB1BH3B6C3EoBSV6FM+COa4CaLQvBTpBWCuDSsB8CsCQkCoEPXsCWeZ6BdJNE","1tPopdS2BRoBlBCDnBmBxBEF","17Mw5cXtBFjEQDgBaEoBL0DJA","1z9J8sgB4BoBCa/BCG1BAN","19lJ07gBtBzEmC4BqBDCkBhBkBNTJoBJE","19/H8+hBGUlCnBoBsBQDF8BrBzBciChC7BZSVPNoB3HzG5B3DPWVnBEgBjBYL0BfEA1DOQITbjBiBzBnBcnC7FHO5DfAdZW/DxClBQNnC5DxENlCC/FyBlBBlCsB7BRhBI/DwBmBRlBCPeONtBMBSGUiDClBUEOgBBzBaKAcUBTyBSHGWOnBUAIuBQRiBwBZMmBCiB+BLYgBJ0CmDsBsEJWaBwBkEWG2BsCDgBOTOgBJeQRKeNO+BuBhBImBEwB4BML6DwByB8C2DmBiCiCYwBDuBDpBZFjB6B1Ca+BkEEY","1t6Gm8hBlB+DfIKkBnBcjCYBjBlDwCjBJXOtBTd0DrBSCemDJaTQO1BsBCS1FkCjCoHS6BmC6CbqDrF1BhB5BnDNaXI1BnBhD5BRViBhD1BxGrFvClEmBbA5BoBBRtBqEoDiCSkCvB4C3GwBfaOkBwDiBoB6EwBYHUasEjCXccoBcdA7B6C5BVqBoCBYlCqBZzC0BLNqFpEsBsBjBxB6BzBmBOwD/CGiCVP9BsBZUciBRBDG","1j+E08dWDkBmByBJEU/BOvE7BuBNoBOKC","17mEo5gBmBLKiBREDahBDCjBGL","15hEuogBjD+CjFgItBGLnBqFxJsE9EmC3BkCVhB0BGY7CmEFQ","1/hE+0gBQZBwB1CUU1BcTEQUQ","1noC0+dwBjBpBkDPACjBIb","1h5Bo8dRZqBlCI6BbmBDA","17qB0sec3BmBZsBBkCzCqDJjBoCpDsCtBmC9BcVJLlBAT","1tfqmelBYfFLNiCRQO","1nbq6dqCRgDxCW9ByDhFS/BGQcA7BwCrCgFrFmGvBW/CvBwCpBOC"], coast:[[16,"pQixbzH+VlGiIzDDjEsL3D4BhBzFtDwBvE8F9F6CE8D9CMlB2EXxBnBWtBkGNvCpBoBZhC8BxD4BrMuM7KmDvJlBpC8BhD/C6BLzCnBSA3I1B0FhD0BpCvEsBtK"]] },
+  baltica:{ c:[50.0,37.5], fill:["0+R1yK2BB6CqB8CnCsFXsFuDjCsGhD6DhBFSUbgBpBUfH6BiBzDkBvFnEhExB/B/BctFtBnCatCQTasBoCoBKC","1s7C79LkBXQSbqB7BQGrBaKER","16lD/gMvBINdgCPGeHI","1+mD5/LpBwBFlC4BKHM","1quF5iD0BaA4BjCHF1BWT","1sxFnpDoBwEtDzCDXiCxBIO","1uzFv3CDiB3CTlBvCIfY0BwCoBSG","1qzF9uDnBV2BbSoBZOFD","142Fj0CtBDbrCmBOe6BGI","1wsGprDeDVkDVdCjBMd","12sHxhFFmETNDlBWtCID","1+wHlyFb6CAtCWTGI","1kyH/oFVLGnBWRE0BJS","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","1ssK9bqBTGWVyCZpCAJ","1uxK1nBxCqBhEWtClBlBvBTcRxDSPPFNpD1BpDMlCdMf7CV5FCToBgCP3D2BoDNzEOHyB+CC/CQGI2Debe4BaqFQpBZlBLzEyB8CQOKNegBWqCGzDSXCxBKQE5BcFKwCMlBOCQgCOADhCwBKMtBUGDuJWNgBuCaUI9DqBsCaBaYW4DbWdTQkBoBHKsBOBZmCjBrBYuBIkFvCyCjBfDmCjBKWlBhBCBUTJFrBlBlBInBNMBdDH","18zKlcCanBFZnBCjBoBkBWU","1o8K5gBdeXBGrBcLSOCO","1q8KrnBFlBaIUgCtBORlBMDMF","1g+KplBYwB9BvBQTUUCA","1yhLvnBQsBfkCdDJpDoBiBMhBEB","1ymLttBxBEAT0BLAWBG","1+lL1jBNCf5BgBHDvBehBGvBUNqB4CPc3BGJ0BCiB","1soLvuBEuBJYTROhCKICG","10qLloB1BtDMTWsBQnBKOaTCoCWJoBsDbIhBZTrBJeDF","1ojM9pBa7BoBfLsDbFGjBZYFC","16+Ml7CR/BjBpBP0CXCbbG4CVOTdM8BXuDhBjBNgBRVNmBPHJxBZAXlBClCpBHXnBvBvH9BhFfrHhBZZrEe1Ja5BOaKJNvBoB7CVzJyBJRmBKgCkCyEN1DQeETUKYoCTnDSpBWOMrBGvFP9CYpBmB4HA0FcWLzBO9CyBmEazGhBnGYzDQuBNuCwBtBT+COiCUrDG+BczBAmCShBOeRuCVIKoCfIIkBgBBcjDM+CO/DUuBB8CvCsGLVNqBfLD5Bb8BVNJoBdUqCiCNmCeS+BAOehCwE+BWUqD5CuEUIiCnBDuCjBoCwBwCN+BOmCQMiBVO6BB0B3B6Ce8FBC","14sNp8iBMbVMZ2DfIQ0BoB5CxBwENLA6BrDmMtBYRbQqCRezBR9BiBfdP0CnBWa+BvBCoB8BoB7CesBgBPe7CKuFNoDXfTFBSEQaBHmEWhDZyH1DiIRRI8BRWFJF8CPKlBhFpBDHVmB1EzBqCJXAzEiBpDCjCjB2CJNCmBjBPFlCHqCfQnBrFL2BfTRyCVWDnCYffDRvBOrBmBKjBvCoCnFUtFmBxCsBBwBtBchGV1CA3FSXeG6B3CDmBuCsBpBjCIvBeFRnBZCElC3BVzB0CXEhClCX7BuYAtBiHfiCCN","1g8N/xBlB7G6B4EDoCPD","1s9Nx1iBRCT7Bd/JOzDuDAI+BJsIxB6EDK","1w0H4JPMjBpBIlBkBaIqB","1m2HoURhBS1BeTLnBaZoC+EjBBF8B3BfRJ","1m6HuaZSNHe3CQCEqBJiB","1y6H08B3FbOjD3BRJhBKnByBjB2BDoCeQbqCMoC3B0BGLmCyCkEVuBZgBRNpCwBvCZNI","1imI46BxBF7BjBc5BORWQMhBiBEAXiBQMVYSQVyBwBUkD+BWrFclBZHF","188JvJOqBPwBTjBQ9BGI","1wiKzYF5BScS3CXpCQrBiBb6C+GqBiBOT+BDVzDiCyCiBmDI2CRuBaNIWXcAiBoB9BsBaWXYesBGJ7B2CzCqBakB0CAlDhBxCO5BR1BS7BfR8BzBAWmDsCoBpBiBEO6BWzBWI1B1CkBCacnBhCtBErChBLhB6BKkBkBCXyBCsE0CtB7CmB/CawCKZoB2BaGetBSBQsBYfqBaA6CmBxBiBOEiCYPmBOL2DY0I9BfnC7EVJFkBvB1BayEBqItB6B1FhFnBvEI0CPwBNDrBpEO1Cd0EQ6CZ6ChCiDtF2CnBwDrC2DTZxCiCatCDtCFqClCwDjBSxB9BTuBgB4BJuEhBuC3BSrClBXhCXIXnDHeXBT9CVmGjBBZnCXPdjEB5Ga9DPSNlBDlDTOFPY/FRvCtC3BelDTrDxBtCCjDQHwC6EyB+BoBMKsBgBWEyGqDuElCrFE1BkBhCCJ","1i4KohCW5CoBZgBAS2CJwCnCYdlBAjB","1swL1SKnCcIF0BTDH+BNTKZ","1k4LlH5BZEPwBOWpCO6BgBnBY2BbCFwBtBPFD","1kqHs+C5CmBXdnBFEhCS3B8BnCAtBsCzEWpDuBnBuBWakBdiBgBuCpBkDiBqIe6CFMzEjDNF","1msI0oDSRH4CHUDjCCV","1k6Iq5CGOnBWlCC4BhBYGYJ","106Ii7CvBwBM7BMNKQOK","14zKoyCkBEgBgBbgCTPjBaMtBRXQhBGF","1q2KglCiBECoBbgDZGJ9BczC","1k4KokC9BlBUV+BiCTF","183Kq+CQxCcGMMpBqCNJ","1q6K4sCXaT/BpCHJlB0CpBCnCwChBYbGkCmBeEgBtBMFaoBWOLQiBO4BL0BrCBpBlCLM","16kLspD0BiBFStG1DJTOF0BCiCgCmBa","121MqmCNNG3CWuCNY","10pNk2CTtDSFgBkCA0DZ7BDH","1quNulDJyBhBItBrDpB3KqBiCImDkB+ByBeKXYI0BiDPcnB7B5BYhBhBY8BgBSCQ","1mtNu8CH1BQdWkBFyBYODiBWArBoCfjBEzCGB","1uxN0wDDPZCA7ClBxCM1BOgBsBGEoCUZY2BTkDTQJL","1kyPowDhB1BbDsByEjB0CZBHZTyCBkERcS2BH6CJgBP1BvByFZ1KtBpDdhBdEJvDlCPfZX5DlC9CPUf1BdQPnC+BlHoB1Cc1E4BpCOsCJgCgBsBWmNUXZzRQ7BkBVM0BPqCMLgBiJOHGYI0HKiBB3CS3BgBiClBvIYhBkBabnCShCHrBTKRRPqBbpDF/FgDzISBEUYhDAuGQzCYRYmBETBvCNILTD9BuC9CYOYZIYPmCUuDV2DSNEMI6IHsBTZdzHA6ERKb0DIUqBDqBuDFwB3D6FlB0DsEnDoB4BaBI8BbwCG2Cb6DTa","1+oP4rCuBnGsCvDMAJwC9B8BtBgFPM","1ysH4hEbuBJhBQXYPOOPO","1wuHkgEMdyBqBnBMZiBNFIvBKD","1mxH+2EpCaT+BdRe5B2BhBKtCoCvCOrCgB4CrBqBf6DLE","184Hg8DNUPRfQZiBQrB2BtBOMEa","1omLk1DjCvCLlBgBcmBjB6BG2BwCO0CLYZ1BtBDPYHZHH","1gtLowEhBlCBnCxBrBHdsBmBW9BaUWXYgGb+CHfHJ","1kwLurEIxBagEPqBfUb9CiBZIT","1m4Lg+DBXRBC3BiBLJgBaLMUZmCRJAF","1i4LkrEYjBQUNwBFVTKAT","1s0N64DL/BjBtBHlDSlBc2BCgCWEeoCoBQCQvBaC2BVhBRV","142NigEE8BZBB/BOJKQ","1+1Ns8De5BKObwCJNBV","143NuwEElBMEkB6DfSfrDMC","185N41EJYPLHlBehBGmBBW","1g5N0tEJ7BepCKiGa4CRBpBvDEhB","1+wOk4DHXc7BF+CNJ","1gpPwwERiCL7BTFtBkLT5EzB7DZ/FKXWCYyBR/KWLKiC8B6Cc5D2BlDSGMhCUqLlC0BEqEBa","1q0PqrEceqBCOwDH+BvBpBiBiIjBgJDsGT6BdK5BtHrBpCHxFhB/EIxGUnBQiBBxMmBtHIkFY6BC5MiB9CW4DU7FKsFNwDIoBiBnCTyDUManBEYtBqHBiEjBgEBU","1y5GuxGtBxDehDmCdU0DqBMHmE+B+FpC7DRFpBcDlCflB","189G22EbwBMqCV4EIyBtBMoBqD3BPV/IgBROxBUtF2BDDUeOXWMgCRJBB","12+G4pFdONRmBNmBSGMVBPJ","14iH8tFeyCnCbfjC8BEOK","1inH2/EHRcTaiBfKNF","12rHgnFCbSgBH8BLEJ1BKN","1+sHs7EBUpBAqBxBSQPO","1oxHyiFLevBAbfWZQYsBbGgB","1+zH0lFAjCKJYgBTnBUtBkBmD1BuBPAIRHC","1q5H09EHfeAHuBOgBrBRQVAF","1s+H+6EXbOZcULeFE","1m3Mi+GBgCfNWrBMF","1u7NghFQ5COWLyEPnCBF","1yrPgoFOzCSAVuDJZ","1mtP4vFMyENqFJpLMuB","1w0PslGgBoLHkBPtGH9F","1tiEy6KHqBtBkBnBHO3CqBZgBQGc","1kmFs6KQXe8CcAAoDxBhCPxCHX","18tNszJJlDOtBkBd6BGsBoDEuC/BwGbJQZ1B7CP5C","0g1N0xLFlBsC/CmB0DpC+FrCACnCebGtBEZ","1y7NsrKqB3BUhDQKA4Db6BlBbJOBT","10nOm/KVVDnChBTJrBbHlBgB3BrBlFmHrCsHXrCYrFDZX8BFZazEKvGLJmBzHIuBcDIQIiDqB1EMRaSLlJUlCqBdeAccMmEiBqCqC8BUpCaoCE8CkBjBYiBgB8JjBqJrBzBPE","02yO8xLjBbClDpBcftBXlEnBOGpDjBuB5BzDNpDe7ITtEahBMOuB3CmBwF8CsEQgFavDiC4FIjDYlBOuBRqDc+BWHB6EiBiBQ+BOFgCkM1HAAxBbPQ1CDL","1q0PqgKZkBAjGMnCWqFH+B","1w0P41LRWLtEK3BMGQ2DH0B","1u0P64JShDMqEJOLxBHD","1g1P09KkBQG4FJkBtBHCvIMsB","1m2PwpKM+CbkERxHQ1CM+CGI","1i3P4kLF4IX8EDrFXbT7CM9CwBbOjBEO","1q3Po6JF1CXzBF7EJZF4BVEIvCTlBDhEGVUmCGRLzFYlCuB8HBuHIUeHWSWwGDoDrB0FdzEBnE","1w3P6yKLuBPfM9CISSDH8BBG","184Pm0LO6CtCAMrEyBoBCK","144P0qJ7B3IBvBYhBI1GwBqPNwHdaI/DSzB","1+3Po9KkBpLMDGgCsBmCX+KpB0HfxIA3C","1y5P+oLarDUoFZuERcXHC3FUlB","1q7Pm8JLoCLnBGjCQWCO","1q7PipLE5MYxBBqEwB6FE+DboFJrEXgBJVFb","1g/PgzLHhJWsBEiHDeJJDA"], coast:[[0,"whBvyK0C+BlC+FtEoFpCM6BiBzDkB"],[13,"w9E+gM2DzagHlC6B7DpE/JsBxGyF1HmDvH+MxHhBnDgDtD9ChBLpF"],[13,"wgHqgHuCPmCsCyBbhCjEwBpE/DpGbzF8E1JK3D3DlBV3EgB9CwCxBBvJgC+EJjGkB4BkD9CgCgB8B7FoCe7BuBW+C0BrCkByBwChC0BsBP9EoDOyCwDBmOcrBUiBayFkBzE4BIVkN8D0G6B2GImKhC6BJ2ExCoCSqC3CgKmByGdoF8CkHuDmC6EjC2J7QsFhNc+BQrBMeJ8E8D4BSwDuDvEEyEeLuBmFuBNhEhVnD5EkCiBxBrChDiBrC4COgH/BlBG3FtE3JgB7CuDW8BxGuDmHeNkB/KekBY7COuGErDyD3BvDWa9BtB3EnEzDd1DvFNPlDsBKBhBlJpCT1ChEvB3BxC3FwE/BsFrBTHjJxFjIuD2DDnEsCpGvBrIhCW1B+CkB5DnCsB6BnD7BwBG1B4D/CR5B7CHtF0EcxC1BehBjDxEiJ7CAmCnDd7C3C6CVhCqB1C5G2CkC3C9B5BuDlC5BlBkC9B+BUkDvD4CsEpC8GsBuB0BxER3HoDxCgBmC8BjFuE5CwB5CuJkBiE5FyD/JfmEsDjFa1FiE/EU4BiChDgDZsB7BIvBjD5CgEjCe0Bcd/BvI/CyBxB1BjDehEoHvF6C5CqD9B+DFmGtCzBpF6M3CmDvCX8C9CkB7FtExCpC2DrCMnBtDtCN9ChDSxC2FwDyGnDyBzE2CjBN1CaYQzC2C9BA/DyGhJUjD0D9DkG/B+C7IrD5EhF3LoD9MvC9ElCrBzFqBhEpHtBxGrH9G7CxBjEqD3CvEpEnBvB3F/DtDFzNpE7H6D1E2BgBPjB6C7C1BhGEpHwCmBsGNFqBGrDqBH0C8CjClCMjCmMgFqGpBmDoBqCXJrBqBUkB9BmBM2DoJjC8TEiS6HuDDhBsFiBpDqDuEhEGiByDXkD1FmCbM8CS3EgBOgBnCmBvJsBpCamCYxBCkCM/CkBA8BqJ7BsDWmIuG/CA4D5BYM4JM5BmBMuC0HqFoC6CsKAgFe7ENkFa1BCkBgCdsC6C+D6BiC4EiBiIfsCUd2BgBK0CBsCzBmBkBarBiBiDYhCoH0EjHyBgCyB3B+DLkBhDqGGVmDwBsBH+BkCR9BjCEjDoCmCMiFyDsH/GhCjBiEtB5DjCbrC1DrBQtBrBpCyDnBdRkHpCfNuDqDsHL6C5E2JkBDM9DyBTpBuD4FmXfmEM/BpCwCEyDqDwDkBuEoD2C/DnDH4D0Kf6FsEekF1E8G4ByEqDPyDuBC3E8BzBaiBaxB4BM4C0MtB8OqCiBR2B+BkFTqG8B3CkB3G8BZ1BrMqBIlChF5CjRoBkBmB5BjB5CmCYsBjHmGiBwClC6BQkCvB0CuDgBTW6EkCqBuC2G4EgGqBiF+CDmBnEmBHA9NzBd3BnFlBgB/B1ClCsC1D3EpEtNjB7BTeFzD1BgBR9D3BsBnCzBlBUTjCvFYVuElFqGvCpGG4D3B1B7ClIB5EduEL1B5FA9E7B1DnDIxGjBrCzDtBC/HkCQsDjDFiCkBbkBsB6B7CkJpH8DTQwBWvD0DtB1EzCU7DbUjFpJP/IKhBcUoC1GuCEB2EU9C6CqDtC5HwCO0BkGIhDqCyCkBsCzBCoC+CfpFtEnG6CMGgDiCtDwBmDJpDwCVUiLlB0B0BwDSxBaSzB1BE7MwBVMkCuCxCBoLOjJsBZyBgJA3CoBqBL0HkBqDBxIsCoFxByG+B7CkBgDgB3BUsBb0NgBFkBgEUlBYyBlDxI4B5C+F+LCrBuBmBuB6HakBfjDkB7BsDyDMkCcxBoB6HN1FyCSe2EY9BqB8CQmIOjG8BoDrB+DiBUQ3CiBKV5CeJ0CyHlC8B4CVWuIUvG+D+J+BgBf4DkBxB+B4GrCJqDoE5DpBkB+DiBpBsBSUiFjBsDwC5DcoItCmE2BG2EgId+G9D7EPsB6EkILsB3CbUwC6BwDe9BcoCV+E7BhDBqCzCP6DgE7CkN3BlEGnJhBkFvBSH0LyB2CtBuGJlFlBoBJ2GnC9BwBsDFiKhHoc3CoH1DsClElF/B1H2BzX4C3OyBrBOtGvEgLV7BrCqIjBSpCpC/F+D9DgP4B8DuBVS5EsC3DsC8B1DgSoBoEyD/DyBE4F+OTsGxCuFkEuC2BL+BhEoG0C0CtFlBgQ9DgFRnHlC9D5D+JkBqH4DqBUgGsBPgEoUlByCagCarCuCkJBqEPpENiBpBpBlBiBhBlERkJuCsED2K6CmLzB6C7B1BLyEgCiB"],[95,"2zNg3LkBxGsC/CmB0DpC+F"],[98,"mzOg3LxBlJ1BSrBpFvBBO5CjBuBnC1FKxO0CrDmBwF8CsEQgFavDiC4FqBzDNiEyB2BB6EgC6CgCkM"]] },
+  china:{ c:[30.1,106.6], fill:["1tRoyTpByBhCEmD5BGE","11PixThBmBbNAX6BDEE","1zM0uTlCuBWvBuBHCK","13F+pTtEwCVAHViBhCyCtBuBQKmB","1C6mT1BiB/BbKR8BYuBVCK","1ygB2hT/EsE/BM1F8IlG+EvBqC6BLEsBxD2CN8BjBwB3DqCjBwDhBYNLnB7CMmCuB4CXwBjCqBvBnChBDVUVN9B4BdgE7EgB1BiCjCnBhBAuBgCB2CVkB7D8CjDnBrBShCTpFMtERTJEZyB1BnB1BuB3CpCIBPkF5E6FhIuDxC2CtD4FpEgCF8GtDwF/D8BlDuJvDkDzFiDVanB4DzCwBpD8F9FoD3B4BEOiBJkC9BmDH6HDK","1mGygUcM1B6CdCY9CYNIE","1yG8hUYSTqBtBcoBxCCF","14DwiTuBPYlBgDhCBgBYYxDyDxCVIb","14Io/ThBgB1BLmBXyBAAE","1iK09TT6CjBG0B/CEA","10M65TWuBlBarBhBIZcNYC","1qRq2SeQFSpCoDfIBL+B1DWP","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","12yB2mTDQzBFJTuCELG","1spC+nTnBDGTsBJCcLG","16uCsmTOCVgBrBRBNiBEUF","164DgqSiBXMOZwBZZGL","1lnBykVnB2BzBQPkBbqKqDwCDcxBqBIoCvBuDH6C5BWPcxBAVsBLiDSyDfkC7DDnCmBgDpIXxDUpHgBzF0BxDmB3EGrDZ5BEtB+B7FUjFaHmBUmBzDEnEkBWXW+BkBCakCQmBgBhBgFoBsBP4BnBuBVgEEK","1jtBijWQpCOFiBcG8GXWtB5DChCBB","1pTkiVXxB6BJmCWFwCtBsB9BXRVUXIP","1zQ+6UvBThBMyBlEgEpBcjEuBwBoBIQkBnBWoBEB0B3FuCV6CJPHF","1vG8tVbFTxB6BEDsBFI","1rDisUeFMiBbYlBtBYF","1pBsuUExBqBSHUzBqCHTWpB","16Zs+W3C4BJdSXTLBtClB6BvBAZ0BZHHaLLPe1C4B5B3BxGuHhB5CMhCuB5BpBKfpBhDtBvDL5CU5ChEkBhB5BC5C9CAcbGrBbf0BpBHHpBlCCFfnBS9C7BxD9H+EfTPIVoBAXTQfjBpC0BTJ1BgC9BzBLZpBPfQ/BtBzCiDHiBZRLKzBb3COTSOVnBaZP9BiGfcbiCQ0BLiC7BStCqBQmBvBgDaiC/B2CFkCKYiBBXoBKgDgCWyB1BuBHiD/BuFgBlB0DwBwBLAuBoCO0CoJ4G6FkCSQyCoC0DXGOwCsBesBfmBkBNcQcoD0BsFgEfOrBLoCkCJYvBIpBoC9CBXbiBkDlBYNlBPIUsCrBwBrBmEhBBTXb7CGxCfNhCqCXBZrDS9BjBZFN","12F+sUcFHlBSAYkCXMvBJGXEB","1qI6pULdMhBSMJ6BHF","1qYojVeHkByBrCcdNHbKPWcIdIJ","16gCipUEqBnCH+BdGD","1i4DozVlDnB3BrCnBjDgCjF4EF8C6DCTaaesFN0CgBMlB6B5BOTlB1BjBPH","138BwxX/B2BhBZPzBS7B2CrDMlDmBZQOc2FlCmCDqBJM","1t0B6lXSwBpCoBNrCRQFvCmBJhBlBzBhHc5B2COgBgCLyC3BwBMwCYHyBvCaBKWDyBvBiBSoBJkBNE","192Bk0WKsB8BDoBwBT0C/CpBNQHpBUlDIB","1t3B84XMhCVPD5BgB3FPpBgBT4BMiBuDX2DpB2CYqDhBmCiCqDQOGfQgBrBSdnBXCzBjGBT","132BqwWNfoBE4BrDuBRN8CYyBboCnBexBvCTJ","11f+5XRa3BAkBtBgBMGI","1rUw2W5DMjBpBmCNoCUQY","1sCsoYPpEGzBgB1BJtMS1CPtB3BrBpCXnCK9BkBhB4BhCeGgDmD2CTuCiB+BA6DULSkCPqBZKrBJU/CjEhEZtCpBpBE5B1BsBRmBlD+BfqB5BWzCd7C4CEgBhCEKdNAZ5D5BNO5CkBTiDayDxEmCgB0CAUhBDtB3BtC3EkBrCPpDMpDb3CeC/CVtB2BjC2IwBuDnBAjDwEb4B+BuDuBoDBkDoBuBoBjBa6EXaeoBL6CyB6BuBZaAkBwC2BQeRsChBmBJqFhBwCSuBRsFsC4DgBO+BuCLiBfM3FtEftBDL","1yas/WLsBbIJjBYVQIKB","1glBs0XGbegBTmCZTONJbGL","145B4gXWuBiH+GqBSgBJkDwBpFmBhB/B1BjBbxC1D3BtBpC7BvB1ClEkCauCuCcc","1yqCguXdOVV4BTCUFI","1krCivXKpBaRYKdkBKabWPTEN","14uCw6XKerDbsBRWOgBC","1yzCg2X3B0BfN5BOjCdJ1BkD/BsCX4BjCWaD6CXoBKQLQ","1wyCw6XahBwBIVwBrBNHH","1+7Cg6XyBTSePQPPtBECPIC","10zD87XjBUzBbvCF/C0BLW7FrCxBrDzBCvCpBpD8BfNxCcdcR8BOQeRiB2CZ8B3CiBSoBsBEzBsDd9BrC2BfFNmC9CPYjBuBOB/Ba/BwCd+CvDDZhDoBpBNiCrB0C3DT3BlBfGvBoBzBPnBuCD8B8BgBEuBnCvCCFdkClBMhB6I9BOM3BiCEkBSKqCPwDWuDLuFwBWkDhCqFoBoBCO","12pEqyXiCVmBzBsDvBwDK0I2FyBgDrBuCpDPvI1ClE5CzDVITOJ","1imGq3XnBqCenDiBZJyBNG","1xhC8iYfQfpBTzBCXSB6B6CGO","1/8BosYtCxClBxDGrBuBQWZ0BQkC+ByBmEqDmEakIcmCJwBJS7BrCvDtJtC5CRX","1x1BmkYI/BqByBIRSuCPcFbvBnBFF","1/zBunYSuB1BXJVUbaQAM","1l0B8tYRjEKPqBOA8DdQDF","11e6gY3BFFiBVIPrBzBfCfiBL4BkB6EkBKYfW1BEUPVTPB","1jgBy8XqCIeiC9BM7CnBO3BkBK","1nZqiYlBVQdiBGDmBHI","1pLovYNBZxFeRoBSFyETgBDC","1rImkYfTMjBjBTgCD5BzBgBPyBUC8BrBGcUHmBJE","1kqB86Xb0BhBtBBZmBdOUMe","1s2B80YTPXuB3BSpCDda1CCvBbfxBrDAsGpCNZxD9BrBqBhDQrC/BgBV+BBnBlBCVmCvEiBZ2DRyCsB0BvBgB7BBjBvCTYpBiBPdVDdmBJIhBXdpEhCEjBuBH2EgCqBmE2Bc2BsCPyBlBiBvBGZZcyCwCwBHiCyCcT2BgBOD6BkERSMxByCxBqBEU3CaTLHH","1g9B+lYsCkCEiBZwB3BAXrBKhDQH","1y8Bi9X2BMauCyCHuCgBU4BNyBbM3FxCxBBxBgBbDZTFnB0BXgB9BqBd","1uhCmlYgFiCnEC1BTlBxBrDpBhBfgBAuCMiCoBiBY","1kjC2+XROjBRJVODuBaEE","1ujCqtYdehCWXZkBdjCIUrB+BNkCKkBZHpByDbjBiCM6BzCWfF","1koC4hYjCPpB3BhBFrCjFwHeepBMGKWjC0DIuBNSRHUqBAM","16nC6qYAZkBXEebWLB","1qrCuwY3BJpDWhBkBQnDiC3B4BKuCtD0CfAsFrCuCJHRC","12qCqlY2BzB5B9BiEQbgC9CgDrBCkB7BED","1s3C4nYUUpBoB7BRI1BkBMmBA","1nxBm0YT9BgCkBJuBcwChBoBNtBbVI7BGL","1xX8/YSJiBiCBOlBPAnBLN","11Wm7YjBhDIlBmBpCyCdU8ETsB7BqBfB","1lV2wZjBmB5BJqDhGAhCXHsB5DrBjC6BtCjCtB4BDmCgCI+EVae0ClB4CBwC/B0BPG","1xMuzYnCQTFKLkCXUUFG","1vL2vYE8FTpCIpDIH","19Jo8Y0ByBhCkDN1DShBKC","1vFw+YWbHfiBCchBgBGNaSWdWbPVwBZAFP","1jDq7YDZwBCAgBVBVF","1oHghZwBMiB+C7CCtBvCdHjBmClBQbqBiB5CKpDtCF7BS/D6CkBrC+CnCqDEgChBwBO6BjBsEoBoCyCpCdZYpCAtCrCVyBqBSSeGI","1uPqkZpCbD5BsBHiBWa2BZS","10bg4YYSxBWzBTBVwBUQRQA","18gCixYCOjDBuBjBwBSEG","1wkFi/YrBXBPWAuBQgBsBUHDmBqBefM3B3CVGBJ","12rG2kZIReCDiBVKBTJH","12xG83YVuBnBlCFjCUNeiBSoC","1y4GopZjCVMTwBMMcDC","1o6Gw/YHYhBCEjBcHKS","1k5GikZafckBpBOLR","1j0BkkbLJO3BgBuBhBU","1pxBwrZfLalBYEDoBNG","13vBy+aoB6BK+CnBmB5BNjBTlChDEhE8CkB6BkB","1zvBg0ZgDoCLkBNTnCDpC5BArBiCQKC","1pqB8la8BKCQ2BPxB2CxCrBLXQVMF","1rnB+paF1BwBzBOFCekBIYZAa2BiBAW1BahDBTF","17iBggaxC1BoE0BHMtBJ","07Xixb5PCtCXhBY5NA4FjG4BYjBlBRrDqBbzBnCiEoBkCjCM2CKhCoBxBQ0BoDzCuCbWOGhBacFxBwBFoD7EHPiBzD6B/DQ7EqCnDaGCkBB7DeXDjBkC5BuBEoBcHb1BJJZhDXfdAjCoCfeY0BX+BvCO7BYPW0BViDmC+CjBmDiBKMeSACVmBahB/FGhEyB5B2CRiB/DF5ByBmB+BOgBsDkC2DL+C9B6DBkDVcdHnCmBnCd/CK9D8ByBEIetCOEcjCQX6C+EuF+BegBoEQUmBJoC+EtF4LTmFfaAsBpGAnBA","1rM0uZPpBmBtCkB6DVQlBLCF","1vLu2aJ/CsBzEQDpB8IHjB","1xFkyZPiBpCTQlB8BVOuB","1zG4zaFUPNBtCoChBLTuB1BPmDxB0BPa","1lF+vZKoCPPL1CQaCE","1lC8zZCtB0B1BLH3B0BDdcLNbUJMzBcYO6Cd+CbMPXEH","1wxFkpZYuBRE7BjCYpBWgBIc","1g9F2vZeXQWTiBVJDV","1srGytZnBGdnBiCCEgB","12xGo3Z3BjBDoCZJvBexCjC1G/BI1BjBGvBxCyBU+BRSUKbzBZlBWRJWtCYJIceGiBZgCAaoBwCyBIbiBKmC9BPVxBKAedCO5BnB3BgBMebkBBpB+BuCxCUGDuBYBmBsDoBWUwBLuB1BsBAqDJE","16yG+oanBvB3BZoBrBMhCdjC5DzCCtBcOEpBcNuBQITUARrCmC6D8BcWgBhBmBIkCUgBiBFYgDZwDxCURlB","183G4rajCjBSdyB6BAI","1+8Hq1b9DiCxCA/BPbvBpBVnCPLnC5BjBzDWnCHrC1BjDflD8BR1BXb5BN/B9CMXkCGwB0BaTBfxBjBfSTLepBR9BpCNpBlBOb2BIMUSjBFbhDtCMhEP/CmBsBM/BVDCN+BGCTpC1BxBmCVFbnD7DxCNrBMxB8C/B4BFaqBoBWCrCc7BLhDjB3BtBlFJ/COlC/CfqBxCNjF4BFaWEmC8G6JA0GwBuHFUZHLUFmCWsBgBoBsBRaM8D+D8CEkBYcgDPE/B3C3BYR4BoBqB2BiFyB+BqC0B8BmD+HgE6CJMxBUiBwBUkCRyBoCmCMA6BpCYWmBLkBWWsBCN3CkCSZsCKmBvDJ9BaLW","1guHigbwByBvBJBaxBvBCVcSENSA","18yIupcmCkD7CvBpBCnCoBSiDrB/BhB1DFvERtB7CrDzClB0D1IF3CpBzCsB3BAtB1Bd/CkFNdQjC7B3BR5BeRiCWqC1B8BEqCyDUMyBTX2EUuBoCGsCwB8CYwBE4CnBwBSQ+BhF0FrDwFlBwGIO"], coast:[[13,"soI6wZX5C9C/CpFJnHzNhDbpD8F5IqGzHMAiBtFnCPrEtBNQxEtBCU/BnCP8BN5CvEoC1BeiCiC7BwE8CkFzBQhCwBiCNiDoFlCHlDyBlC1BxCqBpCesBKnD2CsCagDYrCwEmBuBzDbbuC5BZrElHxPmBJmByD4BcBrDgBBgGmG+C1CNjElEpE/C5GxDxCJvH3CtB1BWrCgIjCepCblBkCE+CoDkDeiDpCyFLuGxDhCaxChC/GlBS9BzBO7CrBUhH9GzD8GhK0D3EkGnBNyC3HhB/CIoEjF2GvBSnExKM2G1CkFtCxDa2C9CDK1CvBmB9BnBlCaI7C/BvCrIjEWjD5C6B3BzCO/BXgD5DAM3CrBWD9B1D/BdjFrBsBjEpEM7CrE3ChCjKcnBtBTC3BvBAUpCWY2DjDlBlBpEsB"],[13,"8qE2lWB7C7BbZnCoBtBvBLWnC5BjCJzD7B5CafvCzB/CqCnBvCkE7CwD2BqBxCdET7C8C3D1BEZpEtDhEK/CtEflCrDhGnCrGwFnBZ5OqPrR8DKrBrEI5D1B7F5K0BxBzBLMjCfeA7BjBiCzBlBoC7CzD2CPlB4CtD3DkC9BlE7CtCFjCmJ0B+C5EClEkCa0BlBvBrCuDD0ErDiDtFHjF8EMcnCrBzDrHFxLjFxGQE2DrG4CvG2BsD5BhBTxC0BhC4DCgDhK0K1DyB7KBlEqDzFqB0BnBhBCXlD4JzNoCAwEzDuP3D4CzCgDTCvByFjEFtCsDN8I8CPjByDLwG0CEvB8ILkFrC1BR8FRqBpBoHtBuDeJlC0DjB8BlCpEPpBjC2BvBhCavE5FsCH1BhBBvBoCJ3BtB6DIhD/C2JqC4KtDtCV+C3CZiCoBkBkCtCaUgB7CpBXoDLnBvBsCRzBDiDvC"],[99,"94Bkxb2FjG4BY1BxEqBbzBnCiEoBkCjCM2CyBzDQ0ByGjEacFxBwBFoD7EkD/MqCnDcqBY3FkC5B2CgBpF3CfhD6EfkD7EA2EmC+CjBmDoDsBbhKoErCc5FwD0BkDiHrC8J7D6B9FNnD2B6BiBlE0BfoCqC6DyEqDgBoE2BKoCqEtFsMzBsH"]] },
+  india:{ c:[24.3,78.2], fill:["1y6Bu4PrFoDPc3BKvEyCpDGtCd1BhCzBjEG5CchBoEvB4HdsBIvBMqFY+BiBqCBTkCiBrCcPC4Bfa1BiC","069GomPBwBtBF/DgCRkCrB8B5BvBlDOhCkClEQb7BwBrBP9B7BWzBwBjEEUmCjC4B1B4ErBIfiDhB+BnBYKeyBgBB8D1BkBrC+DN+B1C0CUoCLgB9BalCyDGoC1BHHwDpC+BoBejB2BiBoBzBqDDgDKiDsBmDPkBbKlCTnBc0E2DyBkDNqCfAVmEWyBfqCfBFmCsBoEcB+B+CuBaUmD0DsFZeb8DiBawBoDnBmBAahBvBfEa8B5BclC7BKgCRgDdwBvBEtC7C9CsBqBpCNrDjEzGxBP9BQvEtDTFhBgBpHzDkB/EvEMzBHJlB9BPhDOtBlBa1BdXtEGiB1BPXxDWsCzBsHnBJL0D/BvBzBH1B2C5BwDLhBHI5BlBgCbCPZdQdVtCkBpDtCMf2BcbzBUFmCOPVxCNpBvBmDRpCElBdezBsBHdDAP5BUAbSJfV2CBWT7CLJZefbHEZKL6CcuBzBVEboB5BpBjB1BdzDzBvBrDYtCtB7BpCIZLMRRpB/DCPKMcLZxBhBNSmBJOjDlEnFlErB5C7C5ClDnFrDTtBjDC9CzD9BchClBnC/DvB1Da1BNvEoBsBdTTxB4BlEVrEpCrDNbTGWbKvFBLpDhFtCzBiDQ1CfvDrBtBlDZ7BrDiCtDiDzCuDtBgDPTU5BIAQsCViBd+H/CsEnDkDxBiMxD0D1CiCdAaiBfSMKd2EjCoHjBsG3BsCaaHhBbUFsBCDkBQnB+CXoFsB6CPMXmBNUWBX6BkDJxD2BgBCjBkBGO0BI9DPaTH1BtBRiBnBIpCtBzCnGA7BmC1DwHnHeQduB4B0F2CiCSDddCrBlB7C6BnFoDvC4BoCxBtD0BLVJezBRlBWDHR6BxB2DbU9CqCAmC1BCpBTRHkCbxKZXsB3DJjDbNKlFZjCSXR5BMjCwG2BawCoBoBSwEkDcUZAxCmGAAnBiBpBc7CwB1B0D7BiD/C5CoKS6GVqDe6BEuE+BiHUQcNqEW8CgDF8DW6BiBf6B0DA4ChB2B+ByCiDH2D0B2B4EiCZ4BzBWEL4EUwCgCKgBZiEiEiElBqBvBwC2CBe8BgDcuFH4FqBwDNuDLoBhBOAyBbqBrBShCLvB2BQqCXCfgCZyDEmCBA","18sEy2R8BdEUrC2B/BHR9BqCeUD","18sBwpSGkBrCGPLuChBIE","1ujCqhSWcnBMjBTGToBDIE","1mqCqiSgCeIW+BNkFcmBoBhCC3BjBvCUTZpBEvBZlCCTR6BVIF"], coast:[[1,"+hEghSsCzBsHnBqDrC3BpDmGlCZhClBgCnDdtCkBpDtCMf2BcH5BmCOrEzCmDRvDZqC7B3CAN7BsDV7CLD7CkDQuBzBxBsB5BpB1D5GrDYtCtBxCpDbhGhBNI0BrIrItH7KrDTrBhGzD9BchClBnC/DvB7J0BYxBxB4B5MhElGeLpDpEpCrC+CPlGxEnC7BrDkFhGsGnBwQ3IiMxDqMvG0N7CsCaMpBsBCDkBuD/BoFsB+E3B6BkDJxD2BgBmBdO0BI9DjBS1BtB5BqBpCtBzCjI2J9K4ByHoD+BhClF6BnFoDvC4BoCxBtD0BLE5DwFtCU9CwE1BvChLsB3DlBxDB7L"]] },
+  na:{ c:[51.9,-97.7], fill:["1+7D9uekBiBgBNWM5B+D9CwCNJlB7C5BpCUnB+BBqCfQM","1uhEhveR1CkBHUpBYGVoBIkBlB6BJD","1+jEh3eYINsDTdIfC1B","1slE76eDpB2BfW+BtCgCDpBKJ","18qE9jfVKtBfgBhCkBqBAuB","1ikKt5iBOoBR+BpBzBOjBKUMNKT","1mjKvviBVvCuC0BJeVHBeNNHJ","10jKp0iBeoBFOnBXEhDMkC","1slKt9hBBpBQLFmFLlCEpB","1smKthiBKKKjBU2BReZfLMXrHgBmFIgB","1mqK1ghBwCsCK+BaDSWM8BPmBRN1CtFZhC","1mwKxwgBRLAwBrB7CrBzFMbqBmEiBYLoBOQOhCSJOQOqCfUeoBNcLRPhB","1w1Kh+fDrDlBtCBnCmBN2BoCiB4F1B2BRyBK1BThB","1k4K9ofMDeyBRQvBhCUEEA","1g5K/qfJ/BuBCNYOYdEFK","1qlL77dhBnCKNcQDmC","16oLh5dZ2BXXE3Dd0B7BxGRSlBhCKTiB4BG9BUMBjCNmBZNavBiCpBmBiBOmD/BkCiCdEearBOOZmCO2BiBMN+BZHQ2BNoBJN","1usL51ddbSfXHFtBOFhBxCSvCqBwCDqBcNGuBTuBMMTgCAG","1kuL3tfBdULayCrBnB","103L1rgBlBYLlDRJyBlGoB7BC4DUWQuDR6CbENA","1m4L74ciBgBNsBvCrDLpC2BwCSa","1o4L77cUNgBUBazBfCA","124Lr0ccPMSJiDd/CAD","1i6L15hBYeTMpB+DgBxEGV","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","1ovF7vWMhBwBQBOzBGFB","1y4J1uY/CwC9BmF/DkDYQvBcb5B4C1J2B2BkBInBXPvDgBjCUmBM9BeCE5DiBCQyCKvCsBpCLpB0BbRTWXFtCgBEMXUKJ0CkBEG3BNEHhCoB5BaWGgCjC0HjBqHtBsBTQ","1w3Jp5YAmBRSdFYzBMIMF","106JjuYXOjBZ2BfUMDUJM","18pKxhZ/BNNZuCSAW","1+pKtnZlByBbF0B3BQGBG","1kqK53ZXmCXZfgBAiBXLBkBbPSnBsD1EeROYcxCMgF3BYJ1BJS","1woK1kZoBARdgC3B6BehBwC1DYtBhBkBLSB","1kvK9uZjB6CnBmBLjBoC1DSOBM","1qwKp6ZZnCAsCmCMW8C1CrBvCNXvDYtBIgCgBzC2BnBsCAL2ExBYHF","1gxKvwZiBmBZqBXbUvBDD","1i2Kn9ZGpBsDrDRiChC0BCsBZFFF","1g4K31ZBVsBCHkB9BiBCrBSEIJ","1q6KnjaSTIWHmCtBpCcC","1y+K7/ZlBkDzC2CWjCXXCqBf0BTJBuB/CHsBpDmBNRf4BjCOgBUXSKE1BkBrCC2BYiBYZPpCmBqBmBHDqCrBUBA","145Kx1ZSAvB9BKJoBHiBoBwBGamCtB2BvBErBTLVOtBIF","1m+Kx7ZKxBYH6BsCxByB7BLI5BKC","16gLt9ZbMNjBUpBWcAmB","1ugL1kazBPJvBiCBKY6B9BiBYDsBxB+BfbTC","1oiLj9ZTSLnC2BSVkB","18iL/+ZfNqB7BhCiBH3CkCPqB7BMWNmEdyBNB","1whLxpazBELX4BtBeUe5CqBasBxBrBpBDd+BEqBkCVsCpC8B9CeDF","1uoLhlakCxBEZdI7BiCtBG5B/DcN4BagBhBuEzBlBwBD4CnDyCKT","1krLruaP+CnBDJpCJoCZWVLmB9DxBZGrBsBhBoBrCUVyByBXkBUKO8BXoBVTFYSe","12uOxoXqB2DBuGvD4LpBsB7ElWrCtDRlEzDzBXjBXpFK3BhBxCjB7F2D1F6BhICtDgBSIkBOJkCgEyBEUyCYzBOEgEoGatC6ClDoBgU/BkMXhBS0BNiCTC","1y5O3nXkC6HBwBhDvER1DQvDUeOuB","106O1zXZBLfAfkByBCQ","1uhPt1WR0BH3ClB8BjBxGfHRlBa3EqCqBGTNzClBhBH/BbiBtBpCBjBoBxCpBfXqBbrCFjDmC3CfhBHlBKrEP7DMVOSQHF9BsBsCUgGsFuPGiOIcSjCOoEtByFpBjFNsB","109E58VrCN5BcwBvBkDcNG","1wjFp/SkEtBsCCzFmBbG","1i2Fx9VnCFYxB4BMIqBPC","1q4F7kWdKHiBxBIKT+B/BgBBBQNS","18mNpjVrBgBXLWnBoBEGQ","10sNruUV0BNfa3CKaAqB","1muNx9TLyBXGNfQrCWoBMM","16tNx0T0BAZuChBlBMdDJ","1uyNv9ShB0D3CuDNgDnChHO1GoB5EUPD7CWXNlBMlCWXUUIuDgB6CwBRVmDqBzBgBsBCuCT4BTFGoBXyBHW","12xNj2SeAEVjBJBToBEKuBViCfXAtBIG","125Nr0TP0BTHM7BYDAU","1wmOplWcIcsCtBiKTqB9BhELsBeqCRICa6B6FUCUlCQbOGFiE1C8HlFwDRsC0BkD0BtCoGrDO8BMbOKf4FSgBP+ClBmErBuChFsDvCiDnBGxBnBNK1C6FXkDGQYJpC0GB+BbYA+C1BkBdFH3BiBzBdxBe5CZzCTONRYhFnBsC1BN4BmEC8BLiBhBNP0BfNnBvGU5NILYeQ/GMnBmBPGvB3C7EN3FxB9GlB7WmChDoCNQhMcxFsC1DyBT0BqQPmMQqGsCpNT9NI/J0BlEQXMWmC8OIfKOEoEM5Bf1OQ5BmBiDBnFI5BWXmBK2ByEiB1BoBmC4BuF8CsQN2CtBgBpBL1BxCUsGGC","16tO7hTNyCdiBZ3DdiCTpDhC9DO+E1BwDZJO2D1BOVhCXqBdjBPebCnBhGG3DmBbPbhC0Bb7CSvDqClDuCrFiB7DBlD+ClGuBqBO8BD4BjCiEK+EqBQN2BmBVU7BOoBLmDerDPnDqB9DWsDd8CaRWjCYGB6FKQI/BMuBrBoFgBqJAS","1qpO98SZmBVjCOdUASuBDO","1krOl7UKnBmBkCIsJZ8CbU7BvBxBjDiD3HKrB","1+tOntTmBsIJuCf/CNlEQ3DCE","1wyO90STuBHNO/COiBAe","12yO5oSFhHmCzLWB2C0FS8DF8DvBoEpByBRJlBShBRDD","142OpuUU8DN2BpBcVhESnDGLMSWW","1k3O39SaLc6DVwChBxFCL","1g6O5iVK2EpB+BUEGoBYhBSkBNyGxBelDrCTtBfzGOlEJhEWnCvDjSThISjFW1COVKO0BmJIqHkB2DMBZ/GQtCb9GIZeBgBsCCtDlBdIjCVePRVxDatCb/BoB1EGrGSTiBkCGsHqBgGPzMekCaqLBhJIpBSUQHUqDFgIQrGQFWyBMyGJkCvBqCBgHzBmFVlBBmD1BkDHoMQkBWFuB5FS0CSEkB5EWVoCiGMmDPoCdfnCmDf1BBsDXSTpB","187OvhTfZZKR5BRgDxBOS9BRtBfGVmBKxCdQDrOgBlBMiCUzDME6BwJlB9USzB4BkEPqHB/BarBOQKtCMHc8BIzDiBmCH6C5C2HDyCkBxCGyDStFO2CexFegDCwEhBkDE4BcZGQGyChBgFfBfqBHC","1w5O1lUgB2BFxEIrBWmBO5DOMa6HFoDjBSfgDjB5FApC","1y9OnkUP/H4BtBK4DPFE8BhBqEDJ","12/O70TDmCd/FErCcwEC2B","1qgP9lWNUNrBKvGGRMmBE8FDY","1mlP31UWfA6ChDkHRHHrBMlDsC9DOF","1umP90VNwEbGTPjBrMmBjGKJKSkBfUSmBiRFoFNLb1GFX","18mP/8TJ4DVgCJlFItDcREqBCkC","14nPpsWI4BlB6DLUJVBvFoBzCK8BEY","1mpPhjUJURhCKbS6BAQ","1kpPtzSFLXuCXdjB7LUFkB/DMwEQvFqB7CQHI0BmB3BKaVkKfuCTqHNcJXJzB","10pP1rVJtGU1EXlCU5DRvGOVyC0QjBgHRcXCFH","1ytPhiUReamBOqEbkEbREqER2ChB2CX1BbUtBsENKbhBF7GUxC0BtCMzJMfMIVzHShFYtBQQBsIKSGVC1CWiEIjFY+BS1BfjFoBsBGjF0BkBD4NnBsDVFDJ","1gzP5sTQ3EgBCM4BF8ENoBxBGNfQnCID","1gvBt+PlBOYxBiBYTM","18+Dr/QQPWISsBVJhBZ","12mEhnQIQoBVeSFuBjCoBZvCadDM","1isKlgQQiF5BqChBI8BlIQS","1qmMxjQvBpDJnE6BpB6CqDK0IrBFpBnCNT","163M5tQXgEhB6B/BmH1CqClBpBO0Gf0BFTbqC7B1EyBpIsBRSvDcHDtBP3BxBdrBzD3B/BlB3EEVwD1BT5I8ByBwBoE2CXgG8B8B0BS0BX+BjBaVZzBmCqBgCbuCNK","167Mj0QaBBqBlCkCRjByBnCOA","1m6MjpQIxCSSGVD9BeDc9BOIf8DJSXFPkDRTAJ","1upNr/QwBwBPyB7BOjBhBSjCiBIMR","1u1N5+QW9CE+DTiBHpBCX","1yuOp5RT+DRQnDtFL7BRS7B5CZ/CQ9FHtFR4CbsBVBhB9BrBhBDhGEjB+CLsClCkFFMwBTqEenCePekEO2GpBuHM2DDsD","1u/OtmSzBjCiBqDMyKjB6EHvFfsNLIJhBGvMhBoHxBiGHQLLZtCXyEKYYJIqBd4CO+CTmBc4BrBmIIKMhBGUYyIiBmENqEQ6GNwFX2BBoENoBPbF4Dde1BtFBwET0BRrDOxCToBrBVT1JS/GYlBaEQzCbkBhBlBPzFU9DRNQ9BTpCBpQQbqBsBKlBb/BURJxBTBRnCMlGWzCUSPxBRAArCc5C0BpBOSc9BeDyBkCmBXkDzFRzNuB5ESuCiB5HKkDSpCQCU2Ff4Mf4DHE","126O/wSIsCpBoBB5CgBdEE","1y/O/1RW0CPyCZRbKC3BgBtCOX","1mlPt5RH8Fd6CdFP/CY3EUlBkBGEI","1slPhmSFpBfnBD7BGtNW1BYYQkEPmOJQ","103P71RJyHNmBnBLZkEAkCaxCaFDgGjBKR5BLwEdsB9B/BKgGdiCaoChC6D9B/L5BjEO7BiBFYaHrBNXzBRJyBPELhBU1DlBanBpBE3BwC7FLHtCuDiB5EDlCZgCF3BShIsB9FQkGO3IcnCG+CSzEYzBiBoIY6BS6HQvJf9GGjBOiBChBVlGa9DWOqB8HNjJkB3D6B9BRoNSOKgCJlHkBjGKoFkB3DcEGoBFsEXkCBgG4B7JgBwBK6BKyKMKKhBG7ESFEgBVyLtDyJTIBU","1qwDt8ORNBrBUhCXRGjBhBPYfKxC6B1BY7BgBYOmCZgGvBwDjBY","1swEh4Pf6BJsDLFzCyDH2DxDyGBcUPDQtBoCFtBZYWelB0BNFrBmHXYRLLMFbTEH4E5B6CN+BPMdVjBtFWFXbUtFZ3JsBiBiC6CuBZYxF6BpCoCRkBdA9D4BtFyBzBJtDoBdfRUxDkBtBWqCSCQbEzF9C/DJnDtBZf9CeATjCMHkBuD+BFwBwBmCsFsBoHT6GCoC","101ExkPnBHCnB+CtBO8BLINTHQUMzBQDC","1i5Et4OgBdGS/CkCLlBaSMPgBT","1o4E/nPaNc5BEoBUL2BciBJVuBpCwBxBBhB5BOH","1o6Ep8OcVAW8BKmBpBYxCaOzC0DhDHGH","1klF1iPcB6B1BK1CAyCpC8CnBGRZjCPYdceoBGMB","1gmF3qPLrBmBxBR4BoBWTuBI2CPCD7BP5B","1q/K7uPjC/BLzBgCsBvB5C4C+CqBMlCRSgBgCY3BoC1C1BGR0BaGH","10gLnsPEStBHPnByBWII","1wgL/xPOUbVX5BAVQGS+BEO","1qiMjxPpBrBkB3CQP6BKwB8BEsCrB4B7BlBPP","14qMrlPDnC+BhDDiFfiBPLFN","1ksM7/OqBzDSuBjBgDVFBT","16oNx1OjCIhBVjBzDBzH4C9BoDyDSsCRyHRSdLDB","1o8N1zQJyBgDgBYHO/D6BxDwB2DhBwGyBvDOsBM5EmBxBcAkBsCdoG+BtHuB2CY4DHgEWXUiDUkJTsD/B0BlBuDlBCf+B7C9Fc8DvBhCVyBFtBfB8B2EF8BetBY4BbyBQ0BXgCtBBf0CsB1ByBgBhBsHkB5EWlBUMemEAsFduHlB0DdOlDtFkC6EDwFTMTVZvFFkD7C7BYwB+B2BY8DJgB/BhDmBiD9BqD0BTcsCrBgJXuBTCZ3BD3CzBpEAgCkB8BI2BNqCasDLgBdGVXnChHFgBe8BJepCd6C6CyB0FJ+ElBoFVSNXf/FpB7DgBgIJMhB5BH2BiBmDOTaqBF0B3BsDnBeNJI/EzB1HO0EX4DAmEdoDXII5KZ9DO8DT2DbQdZSjJhBiHjB2BLwHZ5BVoBdRMmBTOkBGO0CvBLjBzBFSwBkDVFHWKmCnBFTcqBDekDHQTlBTCKsC1B+ENtBdOApERsFYyBbuDrBrBnB3Ca0EH0Dc0BvCkFRtBYpCHrBtBsDT3BUpERcRXlBsDD9DlBwBlB3BElDmB5BbIJtBH+BtCD7BxBkB5BHxBUnBuBQ3B5BkCtD8B5BwD+FvBtDPlFSFWoBNvCezCmClDPEDVItBbYXHgBhEnBkBvBoDThBI/C4B9DJ5BXqDpBGTgCpBNQqCnB6CRrB3BmDxBakBMd0CNPLSiB2BfmDTgBZzBL8CbbBpCLuBnBkBAiDVXDsBlBiBFdzCKBdmC1BgBzB1CmBNNjCwCChDtBWNLgD9GXBIjBuBvBlBJyB/BEvBuC9D9Ba+BxEFzCpD6EP8CPLxC8G7BoCR8BVdlBOHzB4B/GW7GgB1DmC9CB/DevDS9BYgBJvCmC/DEsCcuBc7CC5CgBYNhCoBjBsC5EkBkBA/DfdmBNGhCmBrBHvBtB4BRxBKlFZJd9Fa1GyBrCaD2BoBkB+DgBTSarBsJhB+BdNNciBS6B3CD+DwBsHF4C4BnBwBpDgBbwD2I8BwBsByDwDlD8C3DSKNnCOjBOLmBUQNA1BdaG1CuB3BCpBOgBOnBSuBCRdvCI9BxB1G+BGKsEUmBcPiBtEYLO6BE3BVtBOlCcuBOxEuCjBBlDqC9EnBjCVgDlBgBRJXrEsB3MzBgEPQHPqB/DTxEiBrFJtEe5JNlCWrDoBjBYUrB/I2BpGwBnC8BxBXkKOsEoBxEQxHoB5E8CjBuBqCOnBgBAuCkD+Ba6BoDgCmGamIHkIXcrCtGtDlE7BmCjCDrBYtDwHjC5Jc+FL4DBF","1kqNjuPKVWEF4BXVBP","1qtNx2OH+BlBkBRHU9CMRWGKQ","16vNzuPKwBuB8BC8BPOrC7DLlDMJaiBIU","18xNnjPHgEpBtBBpCWTaIEE","1oyNvsP0B4DTuBbpEDb","1uyN7zPoB/ESoCBmGPOPlBAjDVUBF","1mqO3/OtB+CPDXsBHRMrKbrKU3CoCvBW3DyCHRoRdqFboBJyB","1i7OjwPcqCHgBXpBXCHhDKfQeKiB","1mmQj/MzB5MmBkRH2CUwCXwCCoGPbbuDXfI2JRwCLSLLvB1FlB5ItB/SZ3BnBjLoBuSJ2F3E3X7B3FE1DcxDzBkDJJVnLFqJjB9ELyBR3BNxGkBlMF1BDYL2Gf2BTfRrNU3I1BkIBgHjBJGpZbsEOkK5BuLjB5CFzJjB2HjC7EH3M1CNdxCL/MsB5GfsCN7ERsBMwEX0FKwEHgBjBEHUL2CUkDZ6BTEjB7BtChPG9BgBiBUbE1EuBhFd2BTGDrKuBhC/BLLrFajGehCnBtBOlEcbnBBEzFoCTXVtBMOrGkCO2B8GQ+JqB7EqBlCYdYiCK0EP+DlCgFTqFQiH6C+FUMFT1C3GF3GM1CoBAiBzB2B6FDwCMpE6BarBvBnBxDF9D0B8BpBlGK/DwBMmCoEcqLb6KqBwJPpEUpMOfKmBNgF6DxKM3EatC2BlBcWMmBRmQrD2MPyHMoCExF+DrMsDqmBSzLsB2C0B4I9BtO3BvDlB5HN1LmBkELrHhBjFD5FQzIMNOgB0BuHgBoMVxPpC1JBrCiBtIQnBGSU6QyB0JpBzOJzOchCQ0EQ7CiByGGsGGvFfrLMxBiByELlJOtCmB0E2BgSbwGSuCN+JwB7JuB4KXmIxBgGC8BWzCKqBvCwTuD9SY6EW3CL8HiB/BIiBTkOc3GS/BG0BLiPjCmJUqCqCnJA+Q5B+KkB7EQIaqIpBiHY/CUiJTgDRmTDA","12xD36MrBxBApHuCXcULgILyBbCJT","1q8Dv+NEiD1B4EGuBpCsBFmDLrCRBrB8F5BkCvClCoBvBGjCAjDrBtEYfNtC9DxCalBwBPsBlCPjFU9DLvBdZyC3DiBSIgBtBgJcyCUGwC7CqCWsBrEeAYoDtByGoB2BBY","1s1D/mONDmB9COYVyBPY","14jEtsOWeH4BeuB/BdHjDYBEA","16sE9tOmBHCUlBCjBZX5BwBgCKG","1sgIziOpC5GNjFqBaa+BO8FgBoCtB9Ba2CFK","109InrOxBfB/B0B4CAI","1siJxrMC0HJKrBlDrBAShDKaUhBUQX5BHMO1CiBXGlCiBFIxBaI6BoC3BThBqBTFAsDJQ","1s2JnvMiBvDMJIYV4GrDmJbYJTQnGuB5EoBpBMT","1m6Lh0MbwBNFWpCUGAa","1s6LtoNdOf/CQJyBuBCgBFO","1uhMp4MPkEvBlB8BxDEU","1giMp1MI/BUNGiBdsBDA","1kmMz1MILUcB8BLUNLBnCCL","1+oMj9Nb8EdiBF1B2B3DKP","1qpNhzOJ4HpBQC1GsB1BGE","1+jPpgOH8BLvBGrEGXMKC8CFyB","1mgCrgMiCEYhBYyEhBVrDELzFkBsCEG","1s2Cz8LTJeXoBaLKlBB","1q/C/+LDTqCRBerBOXF","1o+Ix9LTBOoCoBwBB1BmC2CVOHoCbLJUrCnFD5DehBsBJuBSiF+EEqBzBQpDnB1BzDIwBThBHOHP","1upJlhMKuB7BhDLDDcFvBwBkBYoB","1mgKl+KHqBfErG5FvCRkDgEhBEQuBH2CnC/DK2BrBrBIuEXIcW1CXgBiB6BoEnBKSaEoCXkCjBKlC1DE+BTXJ0BZPb/BwB4GtBVlB9CXIN7BBuBrBrBbmBmCuCWyCrC3BrBDJKSiBsBiBrBatFzCHnDmDB9BxCIfwDgCgCbUnB7C7BDNiBSftC/C7CH9CMfSGc2C6B8BqByCA1DfLFdGtDS0BuBCzB1FiB5Jf7EiBnBeHWSoD8FInFmBiCTNJmBgDgCRyCSVeYGpBaDemBJuBqBbiFkDUyBSXgByBeCgCoCwBiETkCWEDsBhBZL5CNBFC","10lKu2iBdPVzBMPqBuCBG","1iqK45hBLbmB5COgCf+DH3BAP","1y8L7gJtBfYxCgB0DJB","1i6M3oHSEH2BZPAfQJ","1g1Np/JNyChChDqBhBYBMcCY","1ozNtkKdnBZjEThFQ9CSVIkDOfO1FUlBwBaB+CmBlDaYMkCV2G1ByDZoEdODO","165Nt+EvBtFUrCL/IsBiCmBACSFoGgByFX8BbHNYDA","1q9NtuKTQRLI5CoBoCJO","1ooQ9hFd/lBVHa+MHwSS4L3BiEnBsRPiBJTtBrJfroBV9BRQD2BW0KJ6QXwDjB8BO+EwBwCMgLbqBhCTxBhDzCtIPZNQa6BqCkMoC8HAyCZOVyKsCsIG4LZqLrBoGpCzKTnIXsBV1BlBjObkFjBtDP7JSvIxBvEdFRWHwEJOhCZD0BdgBVxEtBhCjB3GTiB5E9EPEBmCqBoDlByITmBJhBYpENnDhBsBtBoHIsFZepBJf1BgB3LtB/GUvEV3BVyEhBYZ2BG4DjBuGXTvB6C1BWlBEXdD1BenE5BpHUzDfqDWuEzBmBfvBBkBSyByBmBA4CnC4CNyBpBEPrCE5DPGRzFajFwBmBSrBjBCTnCPadbpBqMnCbFZF1Ff/EavFoC5FfnDyBnFjCyEzB9HmBxHlByEVrGNqBqBmMYkCC6FhDiNnDFLpBrBBsCjLmB5BmC1B/B1MJ2BuB8J/BgBlBtDHQOuDlD+MbaFyCvBrDXEZMkBYKuD7DQhCeNrFwCLzCxBC/DoB/DwC7BiB5BmCpIMvHFNNKJ+HVclBHtBjGIvKRyCnBPzBnGEqPLWHNvBjGRNHyBqBmCesJpB0LB2IDOPPZzEVDJjFdaAvDVQHPjBxFRUX5CffpB7ErCpRC7DVhCKnDZWLpCsCtIjBeJlBrBqBhC9F3BtCXFpDxDT/BnBpBjBvDmBnE7BwB9B1EaBKbrBbBzBSZPzBZRNjCYxBeoBYCgCmDSvFZyCnCtCWrChB8BZEdpMrB2DJNvB3DMzCBxCLBhBYK+B3CgDdnDVPQ/EjBuDCyCnBFnBUTrBTBD1BfTPIpB3BC5CchCvBsDtB3BDtGd+EzChBbkBdGb/CH2BLFpFpCxB/BQvFf8DVc1BIZnBU/DhB8BIvEWN0BuBxBtCkB5EiBCSwCoBuBrB/DkBlEgBR4C2BXb3BrFJlISFc4CA7DmBHShDwBZOvBUUoBlBmBuDG5BVjDeJQYwB5EyBEgCmDrB3DkF3GYNcSWToBiIAtBUKpB7GWhBmCgDAwCQDIiBAgCtBmCyBVOvC2C3CvCwBhBjDgBQFXrDjEoBhB0BA+ChBkB3BsC4FOqDL9DzB9DAnBapBA3CkBFqBYO3BmFyNnErLJxD0BDwBqBkBsCKiEWjIelB4BQkCiItB8LgBvDS4BGPN/EUxD5B3I6BgBqC2Cf2J4BuCSAdzCJxDQrH+BkCU4CjBkGOiDmBiCJ5CuCiBI8EQvBHrD6C4Bc6CcdSkBGhMwB5EYlG4BnDYoCNyI9BgIHoFmB/D0BMgBlDB2EYnCMlKaVeuBsB+GTrKMHiBkCDlBqBRgB1BaXOgBH3B1C+CpB/BDvBZWNJRxEMhEYxBcP0CmCyBgDjBzEYLKkCU7BYoEakBiBAehCRrBQrCUDSiCaOafP5BkBnCoBaAaqCtCAnGSoDMOePU8CkFtOgBgCkB1B+C1QmBjNZtDU9ClBzGWlDT1DOnDLLhBsCBfYpJ+BnHyByIS3JSrBgBoBhB3FyBrDYuDCkKcuCI6CT+KWLakBIHalDhBtFQ5FZxEuBtHc2CJvFiBpHmB9DesBMbc+BY2EwB0QEOMVUiESiP+BoEwDkDU6DPlKMtGcnCmBoB2DwPMgFhBqEmBpBayBP2J2BkCmCTiB6EHmHnD0QiEvQkCudlBwFTSxCEsBoDiBWQhBoBQzCqNEuIoBpF0BtDQJC+FLsH9D6ZOoByBVgBSW+BUR4B1HNgXOmDW5dSjCW+BH4EwBgPf2KuB8FhC4NgBuBatEQVIqBmB4iBH+S7B+ZDV","1imO98KOrCMsBIgGxBhDO5BCD","1m1Oh2DyBGSsFpBWJuCVWH/HOrB","1o7Oj0DDXyCtC0BGCkBLevBOnCQ","1olPlwDG1BmBgCAsBPINRNrB","16oPt2DTOhBxBwCjBU8BRMbA","1m0PltDROtB/DC7DKpCQVScYsGFmD","1mgQx1DTeDpCgBvDSDIYN0CT0B","16kQ/hJpBoJPiBfFfPBpB4BvKkBvDOHMQCgDEuC"], coast:[[24,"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"]] },
+  pacific:{ c:[-13.7,170.4], fill:["19uDnmdadYYvBiCXAafDb","1p2CjyhBN0BhBeK7CSXSKCY","1n1Cj3hBYXK6CRWvBAC/BeX","1i1CwpcHM9BvBiBJmBmBBI","1jmD04gBVMNPF9BwCTOnBmBKFcjBOpB8BFO","1vkDg7gBzBcE3BSRKaUU","13gDg5gBGhBcgBGiBfRHN","1r9Co0gBtDYb3CsBZ6ELlBkBhCMEWsBWDK","1xoC0ofGTWAtB6CTaFNmBnCGJ","1rjCq2fHQAxBUhCexBqBJQnBOSvB8CA2BzBkBNA","138B2sfbONhBc/E0BtB0BOf4BCsC1BiCFO","1/3BovfpDqBTJ+DtD+DhBEe7ByBlBLLUTY","1r1Bq7eDgBnBXSZWMEG","1j1Bs5euBTHhCUAwB0BlCkCxBMHNSNER","1zyBqifkChDsBbL2B7BsCZgC7ByCPJdSoC/DUd","1nxBm2enBIHdkBPQcDK","1pvBwyedyBnBX4BlBOM","17sB00esD5CxB0D1BgBpBiCLPWjCcnB","154DsihBpBeVJiBrBgBOBK","1r0D6ghBbiBtBGY7BuBGEO","1zuDo8iBrCOhBlDUrEwBpBiBiBWDiBsBeyDjCwCJC","11uD47gBAXiBgBAafaTLKpBIF","1/nD86gBKMnB4BB7BWLKE","1rnDgkjBESrBANlDUrBlBlBP7BkBVCTiBQBuBeeiCwGrCrCrBJYaSc","13jD07gBBL6BPsBI1CWNB"], coast:[] },
+  sa:{ c:[-14.0,-60.5], fill:["1/lK1yOXDCfgDzBgB6BlBIhByBhBb","1phKvzOCxBtBvBmCcOsDdKBhBHN","157Jr3OE8BRhBhBHGVcAOE","1l5Jh3OUIT6CRIjBxCInBiBOMC","1x2JrxO7BVFZiCjB2BgBVvB/BVM/CiBGBkBcGafSsCmBRYuBiBDQkBT0BrFMDC","1vzJ34OYemBZYkDdAdbf/BGL","1zsJp4OQkBxCuBvBNRtC4DOMD","13tJx1OyBXkB0ChBD/BuBxBKHlC2BfQJ","1/8IxyOiBgBcBYmB/COVtBEpBQBMI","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","17Q90PFwBXjBfLCXyBKKO","1rD1zRtBbSpBgBOIoBLQ","1lE73RPMlBVLlDoBHwBkC2BxB2BLCfYUDkB9BanBoBjBENU","1/Bn7RbFEjBgBHEmBLM","1lB12RbUAvBMLWSFW","134K5sNTiCNJdwBfIa5BMpDqBDO7BAVZLhBkBGtBYvBSBQ/B2BUbkGM4CPMRnBFB","1n5KtlNE/DwBtBAyGhBiBX/BGF","1l3Kj4NfcVnBUXEjCiBzBAvBF2FCW","1h2K7uMhBjFOXWqBAmEBM","1vzKn8NJLcpDN3ByBzBWME4ClBqEhBBHJ","1rrKhrNflBPGJiCxBenCmD5D8HXiDCkDHOnBhBdnHqB1KRrFKxCetBV9BOxBLrBqB3IOFUaNmBUyBH4BW4BDUbAHuC0CtDuBBMuBSLUiBnCeDxBjCuCIkDZsCZKc0B0CvGyBL0B4EQGS3BJpE6BVe+BmBxBN4CiC4CjBiCSsC/B6CjBUMR","1xvKpkOXgBhBfdjDMRqBoBG3BhBHCZKRqBBkBrDYgBEwBTmCYKlBiBD0CRS","11rKpsO1BmDDRKjCqB7BEvCgB5BmBVnB8BZ2DBa","1vhKl1LQgCXUhD9DDhCnBzBa5C6BwEMjCOiC4B/BX2CSsBLaCQ","1p2IlqOoBUZqCRQtBtBJnCuBJOS","1luI9wOmCkB0GePqD5BWXVfMX/BlCmCrB9BlBDSzDGH","1wkC/wMAnBSCJgCakBZGVTCjBML","1lyKrlHPSNHCgC7B0BAiBfBJWV5BoCzCiBrCiBzESLIOGvCGgEZ8DAM","1rhK3tLf6BgBFEkCXWLdLiBNJtBnFfGQtDdaF1BVLuBxBeQwBmDoBHaqBSFJiDJKHRBJ","1xDrhKGiBZSlCX/BnCV7BoC0BuBAqBaQa","1rB9wJZyChClBpBA1DnCFfUPlBLS3BnBPPrBSzBTpCUf8CfWGBeanBUDgEeewCVuEO0CLiC","1J39JBiBNEnB3BUVYIMgB","1M30JhBHF1BSRa8BDU","1Gp6JULUQOuCPkBpBbE1BAjB","1wDj7JEO/BE1BVMjBqCmBcC","1gE74JxBRFVgBDUkBEI","1uN36JhBORVcVaSBM"], coast:[[10,"g2B1jPtE4DgEZgFyFQuC4EUNhBgE8CiCyCVmDtBNuD0BDmFiHsLrCmC/CjF1FqCnFnD1E0C4B4DiKrCmDuKoBDJpC2BT6B6BrEqCJgF1B2ClE0Bc6LpCwClBwE2C4IcxDUkPpBtG9CiBcmBzCuBoBwBlCkC0BepDgF3E7CApClBgCqBiHvFwIxCiC7FlBiDqCrE2GhEK8CqB5B2G0BOGoGjB8E5CV"],[10,"sZ5iKyBUrBiCnMmD9C2EjDM5HzI/HrEjBnEHuEiE0GjFoBzB6B6B6G5FhC0E2C2CkDCoCiCTyCiCWwExEkMnCayByB3B2C7BWrBrBUgCnBMlFjCyEiDjCI2CiFrD8LMwJrFoJtHmIjCkLhLwD1IbhH9D1K/K9JvFXzBkClBhBf/EvBlOqBvL1BtDjDnIZtKpH3EJ9BtE/DhCD3FwBlBzBNN7IpBOpDxFAlD3CzF/E/GrCpBKpDtBiClElC5FoBzIxB7E9F7LpHpF/G4BDmC+EwGqEmBEX7CkC3BvEE9DpE/KnExJvJzBxEe5EZnD8CjGFjE4E5DsDQqB2BkDVtLhCrCyBnE+GrDpBhDkExDBhHjFlC9DtDpSmBzH3CGZyBlFlC9CerBd1BzHmChJhIQhCyDgC8D1DkBjBxCqC7Cf/C7BiE3D5FtEDrCrClCCKtD7B1E9EjEtCSxDyEd6FxCOzB5CV0CpGrKtG3CXlCmCxClBCL/BfwDrBnDhEzCIgBvDcFxCTkD9D0DUpFvD3JpGnBT7ByBtF4BvBY+CxBemEwD/BxGhC1BsBjDgDgCe0HOvHpDxCuBpDmCqDdxFsDxBZ2C4BuGxBuBfbUmBuDD0B9DlCyDvB3FoCnEM2BmCBqBtFsC3BEwC8BKzDmF6CgBjChCsBrBUyBgCnEoBmEqBnCkBGB6CkBxByCgB/C5BUdgFGYiCE7C8CVduHiDhC9BlD2BzCWoDgBlCyBgCuCdKrEuBGlBvDtBWsB3BuD+E6BdU2FqCoBjELfpCO0CkCuB3EVmE0B0CbGgFmC9CmDwE0C1DsD2B+BP4BgC8EBZoCyCRO/ByCkDlBrBkBxC1B5BCrCiElCoH8B0E4C4L1CiB4C8J4DiDwCiJwDuDP4C6B2MzBkGuCwEnBsI2DqLsBqD0B6DX2GkB+BnBiLkDkLNmInBwEjG+BToM7W8ElF6E5CiDgBgN5I2QhHyL1HmFtH8B8BiG7CmCMoHoI0DuBmDV/CRoBPnC1B4ChEkCiBqFb8C8DyBnBqD2C8DH2CuHyCZe6C2DBoC8EuHyE8B3CmDuBkFvBwB4BwCrBwCUiEpD"]] },
+  siberia:{ c:[63.0,104.8], fill:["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","1+gNg1NBgBZGP1BuBpCEiCFY","12zNg3LsCAnBgDfHBxCBF","1ylO0jPMqCd8DhB1DF9DI3BiBuCQY","1woOgwPXkBnBHQhFSFoBkDJoB","1ipOixONuDFrBhBTY7CIPSUEqB","10pO01NcDQeO+EtBiEVIZ9JIXSOKG","1uvO2nQL+CJpBSlDEyB","16zO69QA7BIZKOKmEJYVlBEvB","142O0/PKnCemEhBKR9BMJ","0g6Ow3MpD/XvB/DL3CVsBdjD2HAY4BFkEKWWDKiBHiLcqJoBkIiB8BiB6EOuHnBqFrBG5BxErC9PLzC","1kxPg/OIhDMTEUfgJB7FKB","1m0Pm6RRiOHgCPnBbhJ8B3GKgB","0q3PghMVtDIxGuCAEkNPahBdFvCLP","1+5P41PDeLRL3HIXWwBE2DF+C","1i6PwqMGkGkBqBEiDb0DZMV3CXpLYlEO8BQ8B","186PkgMJWHTP/DK5EWqDCuF","1s7P47RHSPlCK3HMPIiBBwGDqC","12+PolMD+IHOHZOzJGiB","1quKs+bpDsBlCAzBdxCEnCaVctHoC7GoD9BmCtBEyBhBoChDM/BV9DhHpDhCBzCsCpD4BH2BtCShCdqDdK5CWlBhBtB9DhCSX4CZqEqB6CP0CsB4BH8C1BkF2B0GN2DcoDhDKScbkCBoDoB4DBW6BR4BagBWFEa8BB+BjCW2CxBsBlCL7BkB","1u2Ko+ab7BsBnBPtByCmChB+DpBrBFF","1q4Ko4aCkBhBXGlCKSQoB","18+N44aQ8ENURxBI3CIlB","12pOygcQxLc7FRxEOvBKqEuCsEIqFjC6IVYpBGDH","1iwOmua1BuFRb+BvEKB","1mwOqwbLuBpBNPjDQhCkBPS+BA4C","1uvOo9VoBrECsCmBoBNuFP4C7B5DKzD","124OkvbO4B0BKkBkD9BgJG4EhCuKVvDJNTehB9CLtCQpFsB3CoBAY2BM5CL7C9BiBrCuFTlCHvCgBtCb3KW1D1BlCFtBcpG+ChHUED+BoBNoBKC4CepBQaqBiIvCmJfqBBM","1m5OsvacYvB+CRlBPIFNDjDyBWOE","1g8O24SK/EQOF2HJzBRJIlB","1g+Ou+VezCC0CRwBTTGb","1qhPg0SoBqHPGblCGpDB/B","12oPqgVLaNrBQzGK6GAM","16tP4iUW6GfoDPALsEdgBhBAfxDdjMA/JrB/GCzDMpB8ByEyCwCIsDWTsBmBaiDUKRkEWNMsBTgEFMJrBxC9CWkCMS","1yyP+hTW4EiByBFqEhBkENWd3B9BTF/D3BsFjB7CA3Le1EEpGU1BJlDQpC2B1CUlH4DgMN6BQsBMiNd2ChBtCPH","1s4P0jTR1ENPrBuCPvBVpQXrEiBtKkBnEiB0G0BoEBlEqBgDeiLagCCgE/B+FnBgHLB","10zI+vcxB/BlBFeZqEoEL8ClB7CdnB","1y4Iy6cjCvCd9BWGmCgCqCgEeGXcE0ByB6ChBOzCzHJB","16gJ2rdAoB3BlCjCjEARyBsBoCgECI","1umJi3dGYvB5BVjBMTgBgCUa","1m1JwnefCDnBSA2BqBPMTP","1i5JoqeqBDU8C4BoBSsBpBAzBjBvB9DGJ","189J8xeVEXVUnBaqBAQ","161Ko5gBjBoBmBvCgBvBR2BPiB","1+3KougB0BpCEqDbFhCwCdAyBzCSV","1qwL0/fSDqB4EzBcPHdjEtBhDOHsB8BaK","1qxNovfcJiBwCJWdPNlB3CgBFRUIQ3BYJaG","180Nk5gBYkDbqGTKjBhBMzFqBrDGK","149NogjBsB4EtDAhBxHuBfkB0BSmC","122OigdNUDuJX2CM6BrBhBbhFF9EG1EoBnHoBlGoC6BJ+BbKOsEF6FNSFF","1i/Ow/caqGXzBB1E"], coast:[[0,"stNg3L6B6F4D3E0BqF/B6TrH+a4DgEE3D6D3FFvE8CGU+B+DIQzDwBeEpB4DmKgIgHJmNrBmInEvBtDrEjDmFjDAlBtBjIWhDqG7B5CxCN3EzHJ/C3BiBfjFQjCe+BQlJHpBpBkBvBmHBsMuBU4CyIyC4BoCsEiErCiCmBuByJAmClD8EpENpB4DEmHgBpI4COOkCgElCkCpKH7NsBWsC9B8E4EsF5HyC0D6BoIyCO0B1BB0DrBuB3BcjC9C9BuBrBrBf6C/ByU4DlQoCvCAwNyB1EuBwGB8FjEgOAiJ1BZlBjEjEfnBMiDqCC0C/BEnClCZwCmBB2BmEuD1D0DsC2D/IsB7HsBhBwBkB4BzCkCgBgCunB5C7GhCyFmCzEmCmKmD5JI2H6B/I6BmKuBxC0EmsBAtHmBqCIwOLkDlB1CAqFmCwNpB+GtBtBa+BqBDqC/FNiRYlEciB6BV0E8SjC6M5BzLhBmUzCrGCmIsB8CDqShBmFNeTdAoExBkBPboB6DnC6BG8BlC5B2B7GtC8H1ChFrEnT9DnKN5FnFpNoCsIuD6aKzG4BuDCiIL/BbiBX2EoBwFzBuClBzBViC7BDrBjCnBqDkB3CsDmEerCQuDCubViDD/CpBF1BoITuR+B4GwB7BqBUWgH7B0GUiErB8BsBgDNuEpCwIpBjDlBiEhBlFTsFlCAgC1JhEsHgB8BjByBP7DrD4FpC8HesDuG6GjDwGmBgPhDyLoBqCKtCsB+BV+KuCzBOnCwBmFFpGiBH0BkMyB1CKgB5CgiBLlJX5DR8Ba4OnCvEoBYS9C5BABrEjBNJoBWwFoDuHhBgOzBoDpBxGhBmK5BjDMoJ1BmDHhCd2E2BmVfwR1CyHxEPhB4GlDalB8BpC/CqCuE+CFiCsKpB0WuBwG7C4ClBqG5B8BI6F8B8C6CzCKzCuBkCyBB5BuRQwQ/D+U3ByEtYA9CnJgDnKFrDJsEbkBNdiBpG3BtJsBuJlB6BXpBkB6H9C8BMsDnD8ChBITzBrCsFjBNvB+B5C5C8CjNrBc5G7afKxBnD9DjL7CzB+D/GlBvMtD/FYZkDqBrC9HzBZsBzCfzCapCxBrC/CRpFhHpCjBnC2CuB0Bf0DtD9C1CIX8C7CQfjDgBpB6ByCFpCvC1D1DnC1EuCtBhDEpFlCrExCtBhEmBW3ChCnFY3BhEExDtCnFtIuatHsJ0C2DuFiDDuBiJsP2X6CoKWf+B8CYpBmFyCoBuHqBjGd5GjE9BlBwBZhBSrE1FjKV3DuCqBN1D6FoDpBlUxLtR7BbPkFzBmBEnL3BrDJpJoBpBoByGiD5PbxDbaIvCfLAsBVtBoB1N5BhDwBjDAvKxCvLrE3HhDjCtD9H/GpJjIvPzBgEI+FnFAIoCoCDUqDjBhCdiDvCzDKsEoC0D3C3BEoBiCyB2CHDyGlGsK1BlBOjCxB0CvCZzBoCzIhGvEUrKlDvIvJ3HzFpO/PlFpMkBrF2CCpB3CoBOlE7EG5CnCD"],[10,"86Og3LS8FqB0BUsU+DmT7B6I1C5EhGxqBvDvI"],[13,"q5Pg3LL+NpCrHIxG"]] }
+};
+var PLATE_LAND_C = {
+  africa:{ c:[6.5,18.7], fill:["0uqBvnC+ClGsDnD8G7BmIpImEzBgE5HiEnDkGtB4Ca8EzCoCjDmB4C0HyEqDRgJwCsMZ2F7EyFS+EuEkCNsEmCgFyF6KiEqCmEsG+DwCoDW6FkLqN6HxB0ImDoEgEuF+KqKkGA0E1C4DfkPsDgGkB4GwEgK0B+UdkDuC8FfwNwC6GXsElDFqCqFlBOhDjD7CBxBmCtFZjDjErDmBDoD/CyBdsCtFwXxF8C9GkVwEgG4EtBiD+B+CwEaqEnBwI5CkC5BwKhCwBEsIvEiP4DuHSwFZuEjD2BiCuB5B8JyBkD3KiEvK5EhBtB6E7EsIjFzWkL5N+JjBnBhEI7GsIjGgCjBrBtGcvHqC5D6F/MsF9I+LlL8L9BwBzCFtBxD7C2ElFiEkGmgByBmGkC+CAsCzIL/X/JjQ1KvIrHhQrVpM1JvCtEzCvBNrCtEb1GnDhCvC1H7CxDMnCgEpKxBnOiIvY8BvE7BlItGtF3M1NrQvER1EgDxFqBKiB1MThKhSzCSN0B5PvEhEtF7K9HhNnQ3C1J1BZQhU7FzPD5CkFvHbHyJ5CkBgC6EFyc5SoU/E8Kd4H1FsLzEkGjF4IdwFcgOwEuJiHmIM4JhF6DoCmKlDgEjD6H/BkSzPuG5DoNqEejB+LiDkEvCiB5C4D7C2BCpDnLE/EuItFkErEBnKhClKzH7S8C5QhF3U+CtGmIhLiElE","1/jD45J2DjC7BlBpHUtB1BnFL1rBzOjExK6DxIqS9EwEkBkB8C6GgD+DS+GzC4FPuHiD4C0LuH4IkD8B2CbX0CqEwD4DC6CiCvJuFtK0C/CT5BjB"], coast:[[0,"s4Fo6GxLnG4NrJjH+B7dwSlFf7GsIlV6D5D6F/MsFhWqZhE3DjI6L8J0oBzIL/X/JjQ1KtqB3uBlNzG1H7C5FsEpKxBnOiIvY8B5IpEpJ3Q1NrQvER9JsF1MThKhShDmC/M7C3R/OlKvLpHnPQhU/FtSoE3HyJ5C+F6Byc5Skf9FoZtP4IdwTsFuJiHmIM4JhF6DoCgWpIyYtTkaoG0KjIlDnQyM5JBnK1Jhd8C5QhF3UwVjf8G7BsM9JiIhL8ITkH3FyF6F2J2CoSB2F7EgR4GwY4RmDiJkLqN6HxB0ImD2J+OqKkG1DwXgJ4WkCurBwC6GXsElDFkB4FhDjDtEkCtFZjDjErDmBvJ2exF8C9GkVwEgG6HQ4D6IpMiuBqE+M9DkG6BuO"]] },
+  antarctica:{ c:[-84.9,82.5], fill:["17zPj+LmCqDxCwG/F1DQhbkEnLZybyC0E","15nPl6I1C2H5D2C7FgB/Ezfb7bkClIyCiB2BsNkCsF4JyOsBwMrBuJ","15rPxpfnC6E5C2BZ/LmClIoE9HsC4Df0L9BoG","1txQ/kjByD8F9BoLiC+IxCiJ+CqJkBsSpEqS/E+3B2BgSlD0pByD8hB+CsB2B5sBwCnFqB5Q4H4FyClB8F7YU0djCiJoGuayClCyDnR8BnkBuG/QkH/BxC4IuBmU1CkFU+JkFoXUuJ2EvCmC8BkBiIjC2D6C4QYsRmE6WjB+gD6C+NpB6HqDoOnGoK6BwG3EkXuB4QlCua2CqDoEhHQjIsCvD+GxD5Bsc7BsGlC2CLuI6CsYtBsGQqI4EsF5CiFPiPtCkFpCoXwEqHtCoGUyItD2KgGwtBsBkG+B2D2CwBkMvIuCJuCS+EuFuCekF9B6CiDgOyaMgGmIuazB2DhCrClDhJM3JhD5I5BhDtCbrCMhC+C9BlK3G/KpCfxEyFtD8JpJ2IpC8B3FanHqEpDbzEhHbrInExG/FhiBxC/EPvpBtC+BjByJ9D8K9B9GU5KzB9I/ER3G0QfoNzFyf1C6e9DqWnFmJgG4cqDkYEyPpC8b2CiE6B2IE6PoGy8BuEjHqCAnBllBsC1B0EasB6C+CwTkG6UwDkoBkG8e+DsLuC6BwBzGwEsG2E4TiHuM1CgSsCIuCmDT4GpCyBLwHuBgXxC2CsH0oByDmJzB2EcwGjFiImBiHuC6C4BsGLmIpCwCqCkFc2UjB2N9DgHwBocgF0e4B4EwFgHfwGlCuCvBsFQwG5DiJwBsG2CmCmDkMoGscX8F+D2JqBgLoCoB2BoF2CkRduL3BgF1CU5DoJXwHrDqJLgG4DsKnDoevGkFzBH5CV9D9KtCcEgHtCb7EjG/B4ERoHiBmH6EyF4DqHqF8EyC0XiHmJgH+WM6Y2ByEmEmDzEoFnBoFImc3BgK4BkSbwGyKuTxC6I/FkMuBsZyDsJyB0LjFwMI8GlD4LT6HQwG+DiJQ0F3B8iBiCsMsB8Y0F+B1B+DvH4FhBoFGmyB9BuEpCnB7BiEhD2N/C8WDkHiCgEjF6PrB6OtCiD1D8LxB8jBtFsYtCX5JnLvE/T3GzL7EjElFP9G6Hb0L1CwCxC1gBxDpF9ChB1E/FhCqIxCmDtEgN7FugBhDkDpBgSpC8FyBqRtDiZhhBAA/pmCihBA","1rrOx1XfiIkBwH5DtJQ1ImCnGkCqBjBwH","1nrO3wYtCyJyCpUqBwEtBoG","1xhOzqTD2NxD2DEzcmBrG0CpDiB+DZ+HPiJ","135NzgOqHI+CyDgB4FpCqD1K+H5CYtCjBpC1BhCrOElIuCiD3BpO8B3EyCLmDkLHoHmD6B","112Jo3NNzJoHoB3C+JnBG5C3B"], coast:[] },
+  arabia:{ c:[23.6,45.9], fill:["0s2Fu3IP0LgGyEPmEpOoFnGsI1EHtHsEyENqD2BU4B9B8BpHnB5DwCU8NoO2OnJInE6CnCuD9BqI1FwEZoCrBA3LnIK7CvBnBjIbC7CrC7DpEhCA7DxBtCvCApF/R7ErBxFnQtExFCzEzC1D7B3K1D/DLtJiHtBgJhEKqBiECsFhB8L9IkF3BqFjH+FjEiIN+GzD4DpGmItDsPnLAjDkIiC0LpEsV6K6ERqF8EwDKnBiC4B8GjBuIqCmHcwK7DlDxBtDxESxHpCvG7NzHyC1BwHrEqJxM0R"], coast:[[0,"s7F6rJpOoFnGsIjMkE8HoBpB0DpHnB5DwCU8NoO2OvNiDlE4L7H4G3LnIlBjEjIblIjPvCApF/R7ErB/J5V5IjcKrEiQvF4JKgR1KoLnLgPhE4DpGyX1OAjDgJ6B"],[0,"kjGm2GsV6KsHe"]] },
+  australia:{ c:[-25.4,136.1], fill:["1hlIqwhB0BsCuDe+CsEnF6CwCuEnF6B/JzJ/CqCD5EpCrFtKlFxEhI0CxQqChB0EsDmG6HwDyIyGkJ0E4C","1hpIk9c/EV2BlCpEpEQjF+OpI8CE3CkKiCqIN4DrHOlCjC","1xkIoniByC1DkF0DuDhCwC3GoCGmCwE8IaqFrCwMvKQqCvDsDzB8ExF4BxGyEoEE1B6C3EevCoJsCyDXmDlJtDE3E7B1B1CS5IrGvC5E","1nxGmnYxCpCRxXpD1DK5B3DlGG1ImF/J0DEoCkEyGS0N/EyDI8FzCwC5C+EXyHtE1C4C6FjCnE+EmDB6IlFoI6C0DTwEyC3EQqE0CiH8MJyEgFqL2BiKoJ0I+FOoFsErF0CoB2C+CnCiDgCrB4C4EYyF+EiBkD4BEX4CyBC4B6FxGiIT8HuDpBgFgD0B6CyBfyD4CoC4DXoDmBoFmDDiCzEcsDjEuH7C+KuCuHhD8C7F/DFlCvCYnGhE3BOpLwRxBiF9BejCgGkCkEkGuCuI2CsIjBgGgCiCdyI6CqCsC9GmCZyB3FwC5FI9EoCsCgEhFiFlIYhDeZyBpF2BnDTnEiC9IsPvBZ9DyD3GuCsBwC3CwCgByBzGiBpLoM/E4BtHJpFgDhWnE1F3ChDzEtQzI/KhCjCzDH/G1HrM8D/IoDe1F7I+ExS8DhE8HzCyChDY/FgDiC2EvBrEhDjBxFkK0G0EPtH/I/ErCyC7EqDG8GlHuBkBgHrSRlLpEnPM9FzEhMnDlB","1/rEkygB6H9LwG/ElCmGzKkNvBrC","0pb+rclDwD1De5DuKpDwBV3FlEsBhEyFzGiEG0D3CHhB6ElB7BzC0G5BVNjE0BxB0B1LuHrIuFnD4ClI7DhJxEYlC7EqB/J4oBF7HsWlDqE","17oBkverCzCsGtF4ErBUcnH0FjC+C","11lByid4BxD+BQNiJmD6BpDUOyDsEoF2DVE4DfoBvDD5DjCPnD3Bf/CzGApD6BjF","1jag6dkH7H8BvEwB4BzEkIzE8EnDY1B9B2DlB"], coast:[[5,"nQoxb7HsWhK4I5DuKpDwBV3FlEsB1K0JG0D3CH7EyJnC5EoDnN8MzL4ClI7DhJxEYlC7EqB/J"]] },
+  baltica:{ c:[50.0,37.4], fill:["08OjwK1B9BoB1CmImD2DtCqEPsFoDlC4GnF0GxCgB3M/HN/C4BZKtB","18nHu2CmD3IoDcUuS9EnC9BelDpBsC3EUlD","04vHh6BsCvBiEQqCwCoG4BuLpB4CxCwE6IlC2WEqP4DoDuMmB4JhLsCxJyETsBiIzBwKkH9B1C8F8EyOkF8BmE2NmJwF0CwIFoFqBmBMoFrBkBiDoEsJnEsGFyD6CMwFwDoHlDFhC7B3BYdsDrCvBW7BvEvEtF6BvBqGlCB8C8JtEgK6G8VhBoGvBQBgG4CuBgC0I+JjB+DiDkC8FzEgFEgFuI+BXpCmC9D0DR0C4PZoNuDkH+CxGPpLxDlVsDzDiChGmGsB0F/C0DgD+D0FiIwS0CVgD1I5B3KpEhG7DgBrK/V5IxE7HuKhH3FtBvGvKrC7FxDUxH9ExDJnH+F9B+P/J6DlEnHrMtBpImDzI2GnCuO/BgE4FoFwQwGsM4UuayM0b4C4NLoKmFyJgB0WzEwTzB/H9D6GmCuG5DqKvBiRhH0X9C6ElEOnD9G1BnK4E7bZzExEmKpJavD+MgDa2C3DsCgE7DiPwBqF0EnEkGyOL6FlC6FqE0D2DlF4DiD8DzE/BwRvDyDX7HvDAjC+EqB0JgEyBsI8iBJ2E5DjGT4HkCuEG4LyCoJxDwHryEA/C0G1F+FuBiSxEwHpGPAiDjFoBFgI/C2BCqCuE4CyF6L2CuBeiElCqK2DgBqBwDzC+ID8VlDgHtBbrD7JtClCXhI/DpCazGlEpKtBctB3B3FyBUiCtB4D5H8B7D1U3C1D3FmCzChDrCInC3BG9FjEuCxB9D5D1C3DM3BtCHjH3BVAzEvDvDpFFzCjIdzPmDvKhH0F3CgGvFGf+C7CSnDhJnHpCkEzZ2H1CiB/CjEhLiC1H6EpG6B/FoO3IfrDiC/DtCpCa9H/FxEQzLyMzRsEpJ2BvH0HxCwG8NyHqCyERyBuD8DmDbvKpClHkBtI3B7GoBhCvDJ3CrD6CpCsCsCP5DuBnFzDnEVvJqDhFI3GzCtBXpEsDhGD5GmG1DwDxE8EgD+C9DgG+GI0J4E0CZ+LiEwH4BoHEsK5G8TM0MqDsH0CeqExBmQ5dgBwEoFmFwCvDwCoJsBF5DzUrCrF7DMvBiDMsGnCnBhB5GzDvIoBtD+CsB8B7GoDkHuB5ByB3JsCLZ5FhIlHxBGZ9EvH3BzCnDtEpC/F6C/BuFxBjBJtHpF7HmE7BahHzBzHxDsEflDAvDoDpDrBjB3DsB9CkDrBrC1E0GvDC0B3FlD6BT/DxFsCBjE2CjFmJtDiKnHiCtDmJagBhBwChD2H7RyEpFQqB0C7CkCDe/D1C9BkC5BkCEW0Be/EnChF7ENlDiCjD8FlFkD/E+GA+ErBwBnB3BjEmKtEgGnClB+CtDgBtF/DzCrCwEnDXLxCpFrDPzCyG2C6GrEkHjLMzE6C7E2H/JmG9B6ClI3H3O2BpM/BjJtHLjE9FrB/HzK5GxDuC5CzDhEpBnB3E5EtEC7NxEpGQhD2FhEgB5FzBxCGvG4IMS5C","0ypHu5JjDqEhB8I2B6JuBSuEjBwGckC7EqE0BKlEqFuBxB8FgCwF4DxEyD5BxB/ExEVyFnCyCwBmClBkCnH0F5CyBtDiCFTiG0EIgBqFduFiGkB8DjBJnGyBpFhEhN1D5ChBhGtGnG9F2FlETjPqN9B6EPjFhHlCtBnC3HkCpB+F","160H20ByHHyDtBJuD+BkDtE4DnIbM7ChCvC0BrC","1uqI22BsCgErFiB5EhCoB5CoEvBqCqB","101Kh0B+C4EIoF7D2GnErDvEiBxF3E1DhLe7IwGiFsGnD8EwI","1+6Kvd2BhC9CrDiGJmDlDuGoCiF8ECwM5GzGamNhFzBzFzFLuGhIkGfoExJ0FlByH/DX5BlDnDwCnDzF1B/SoB9C9CjEW3FrCtEoBpDyGmJsB0FgB5JwC5B+ByGsDtDkEmBTqJ0DcgEnEiBxH2BvB6CoC","1y7KqvChF3DwDxG0CbiCmJjDgC","14tM58DgCtR4CkGiDzNmBkL8BJuBjNiEoEewJnE2JuDwJ5B8HsDmKNsKhEtBnEiH5EjIrFtXclI","1g5Mp2hBjGFpBvCG5FgEhN4CtBgBpGZjHmCrDqCqBvBtH9C6CzCxD8YA9K2f9DPvBmEwEtBd+Q5FoM3ClGTnK","1i7N58iBLlIyEaAqF5BgJbPvBtG","1i9Gy3EN4M7BZP/IgBEoB1H2CmBjCuD","1goPwxEtBgJxC9NwB/K0BqE+B5DoB+MpCwC","1umPuzDlBvFlF9CHxH6DtNoC2F4BrJqFlM8E7EoCiRlCuDC8ImCsCGmJ5GucvC1PxEvD","1g2PysD4BqTvBiJ8BqG3DicrDpJXjS8Cvc8C5G","127GgtGwBe4BmKzCnE1BUxCrGahDwCtBI+CCO","0qkOs6KlFoBjFgMIjY6C1B0BpLsDbsBsGsDHsFuMY3FwF+O6C1B8Fqb3HA9CvJjGpJ/F5J","102Pm3JxC3NwB5G+ByDG7NmB2V1BoByCwJrBoJdrCZtI"], coast:[[0,"gkBnxKlC4G5H0H"],[2,"k3MsoH7DiPwBqF0EnEkGyOxC0LqE0D2DlF4DiD8DzE/BwRvDyDX7HvDAjC+EqB0JgEyBsI8iBJ2E5DjGoEmhBxDwH"],[2,"48EsgMkEzZ2H1CiB/CjEhLiC1H0GpMoO3IhBtN"],[2,"8/G+hH6CpCsCsCehJzDnEVvJqDhFjDvMoD7M2JnI8EgD+C9DgG+GI0J4E0CZ+L6F4OEsK5G8TM0MqDsH+GTmQ5doG2JwCvD8DiJlG/Z7DMjBuJnCnB1EpPoBtD+CsB8B7GoDkHuB5BkD9PzJ/GZ9ExOpHxJkHJtHpF7HmE7BahHzBzHxDsEflD8B9H1GwErBrC1E0GvDC0B3FlD6BT/DxFsC0CnJmJtDkM1KmKHmK9U6J/Ge/D1C9B+EBe/EnChFhI0BpN+PA+EzCHxImQnClB+D7I/DzCrCwEnDX1F9FPzCyG2C6GrEqKzU2H/JmG9B6ClI3H3O2BpM/BjJtHLvF9NzK5GxDuC9MjOC7NxEpGmGjHN7O4IM+CpE0M4EmO7DwE6IhCgmB4DoDuMmB4JhLsCxJyETHySkH9B1C8F8EyOkF8BmE2NmJwF4CqViDoEsJnE+J0C8D4MnFhC1CkElG7HtF6BvBqGlCB8C8JtEgK6G8VzC4M4EiK+JjB+DiDkC8FzEgFEgFuI+BuBnG0DR6BgduDkH+CxGhEvgBuF1JmGsB0F/C0DgDgMkY0CVgD1I5B3KpEhG7DgBrK/V5IxE7HuKhH3FtBvGrQ9FUxH9ExDJnH2ZjQnHrMtBpImDzIkVnE4P0iB4UuayM0bsCgYmFyJgB0WzEwTzB/H9D6GmCuGpFsb/JuclEO9ElR+DvgBxEmKpJavD+MgDa2C3D"],[17,"szOg3LhPzclFoBjFgMIjY6C1B0BpLsDbkKySY3FwF+O6C1B8Fqb"]] },
+  china:{ c:[30.2,106.7], fill:["1//BwyXDzCsEpIoB6F5DwF1BL","1t4B05WyDkCCuDmC2BzBoCQ8D1CyBhCxLCrD","1h3BwtXqCAoBgF7B8D6C4JvDb3BtJYpI","1tvBkiWlBsJ1D2HrClHwC7GKjMkE1RZxC0CtL2ChBO1F+FoEJ0H9C0HnCaTgMyCsB/CyL/DqC","19a01UzJHD9GmFnFkFhI8IrHuN7HmFvFoKjE+DzFsFnDsKnLmDRtB2N1T4TDsGnEoFnF0D7C4EhFvCpC6F7HoDRyE9DiD5HxB","18EqgXnEhCzFIpE/F3PxCmCd5CjH6DtCMtEgCjDnCtHiDpCMnJsId4BjDqF/CoLDmE2DlC0EmB6EqFoBwCmKoLgK4HkK8EmDCwClDmD1CKzDqJtCNJlEhDkBjCzE1FxD7F0E7ChB5FgHXtH","0wiBwjUjE0C9MY1BmC1HsCLtEyJpN+PtHyEW0CrBgM9J1DfwDlB8JwC2ER4E8B2DhC6GQoDxCsPjDmF3CzHlLiCrH4HkC6FpBoH7EoCYazDiFtEiFNfmCwEEwBkD0CVkCuBwGItB8EuNyGyDHqEkIjBuE8DPkBmCsCNe3G0CkC8D9CzCvEyBlFzI9MZ/EqDvKzBrDzElE+EPpB5DgCrOgE9JgDhCgF5J8B/EvBzCsI5O8G3BbwEmDGoDvCiFUqH1GyCpK6E5B2E3FgGXuB3DThC4FxBuB4BuBbmEqKZ0GgEqCYiIuCmCsD8JgFM0BqE8KzF8DyPmLwEhCsM6CwDqGKSmFkE4E0BiJqIsV7BuFDyG9CmE3BoPqEiG2DvCwGuG9EiU1EmBzC8IgC6NboGlG+Jd0NyCgOuEkJ3CiHQuHrCwH+D6I4CB0G0FgCwDwDBuBtDkDkFqBiQlE8O5MsIjGqC/B8KtEsH7FyCAwJuCsF8BsK9H3F5GjCjGlEkBzHlCpFrF0BrHdFlDnEeMrCnExEvEI/GzNtDb3DgGtL+GlHCtDrC3DzKRzFsDX2EmByG3CgB0EsFpEmB/C1BxC4CxDwDmDwFUsCxG5B3I9CzE1B3G8CsDuCpBmE+EqDpDxGvMhE7DJjG7ClDnEqDfkF5CG5B+EuEgHtCyFFiEnDgB3B7IrD7CjDjGrElDtD4GjGuCxKiIzED1B9DrDwB9B2D/JxCRtDtWtPhLpRVhH5C5DiCjCjDxDhEpPzGlCLtDyEzBuCuBgCrIrGnL9FnFpErB3O0K7D2F/E6DxL8C/KblIrM/K7MgEnCoE4ByD1EclF4J3F8CxFDrF8EeAvF7GP1OtFvEOFiEjL2DxDwDX4D5D2E5D2D","1inC+qXjFkB1HtH9FpIyMsLmGoD","1svCmzX6ElDHsFnCmCrF1BiD1C","1w9Du0VrCsBrGlE/CrF+BjFsFF6CiD4B6GD0D","1k+Es3X7B6C9SvHoFpD2EVkG0D4EiF","179BmkY6D2CwCmGuBYuC2LZsClGhO1EhETjGkCS","1jrB6ma4ETqEuC3EsBpElD","0x0Bi8aiF2C4B+D6GzBoF/CoFjMSlF4FrJ/C5BRtCgFtBiD3EoC4GDuE2BPAlJ2DtCmBzFiDzCwBuIiCmDxCiKtM2C3DwG0GmF6DmHAyFtEgKlB2G3oBGkFxFoBpG3BxBF9H","11X+4YkBpE2ClBKqGhCyBhCrC","1tV2jZIpEuDwBI2H5B8G5EoCyCnFSlFNxD","1wBilYmBhGlB7P3EbxF0F6CsDkC0L7CPe3C1D1CrCvFhI8FjCjBlH0FjEB5BpDmCtCkFgDtCjG4BxBsCa2DvEiGO7BjEnQYb9D6B1C4F4BiGdAzCqE9BiEyCgRsF0EqF7B8ERiPwEmGrBiBlG/ElB1E","1xB6/YpDyCX3B+DvCgI7BgFoBoCiCrDOR2DxCUtFJUnD5Dd","16lBwxY9C3B0DrHyE3B+C8B+C9DxC9BI9CvDzE6BhBoFuCkEsH5CmC2B4E6CgBGuE6EL9CiFjNgC3FjCsGpCjD9CzEgC","1mmCwnY9FT7HjGqE7DuD8C8DWMuDlEfgG0E","1kjCw+X7B/DiJX9B4DAgExCD1C7C","1q/BgsYuEHK7B6DfP2DqCB6E5DDgGrC2B9G4B0B5E9F2BtB/C","1y5C64XCiGvD6HrDRvBgC7CTiD7EoDpCnCzB2D/DbzFsBjDyCK0B+BuB7BnCZyDhD2IlBhCyC6JU2FiC5B0H0B+BlEPvEmClF1BhC1DhFd9EsB","1wvG4magCxCtBlD1D1B6BhE+CC4DuDXyD0CyCpB0EjCa5DxD","107Gysb9C9HL/KlH9IuClE2EHrB7K/CrHBpHzEqGzKlEzC/DuChD0FyB6B/DqEvC8B8F+DqDoDoGoE0E8BuMnB2GiLwG9CmE2I4M0H8DgHhBgE2CkB0G1IsDhFFpG3FtGE/ErCjDiBrEnD","18jI2xbB9GmGb6EiDM2GwN2DvGqHjC6EpBsE0CuE/GsB1BnJlGvFoE5J7GrD"], coast:[[6,"8nIsxZ7D9GvEI/GzNtDbjLsLnL0BlH/MRzF0OpCgB0EsFpEoCjJgJ6DsCxGtGjUwJgHqDpD5N1Z7JyNuEgHzC0JnDgB3B7I7KlMtD4G1QwKzED1B9DpFmFhFd9bvUhLpRvD7KiCjClH7SzGlCLtDgHFgCrIpMvQpErBzXkUxWgClTnZgEnCoE4BuE7J4J3F4C9K8EeAvFhavFFiEjL2D9L0Pta+HLtEyJpNkXjIgM9J1Df6W0CqiB/JzHlLiCrHyNawJjE8FhI"],[13,"/4BuxbkFxFV5P6G0GiMzEyL1axDnEgFtBiD3E6D2KAlJ+H1KyD0LxCiKtM2C3DwGuKsMzFoW"]] },
+  india:{ c:[24.3,78.2], fill:["14mB07PtBtF+E/CgJhBkK6CtDqE9K+FvGd3BzC","0opFi/SkBtEpEjIxDItNxGuB7EvGHjCtBzCWvBjDvEDgBlChFOkN9FI3FzCStD/BsB3HpCblB9L3EK1DpDlE/IrH/G/H9K7CAjE1L3E5BpN0B9F1CzKAJnD3E5ChC8B5B1FnEjC3BvC6F9FiPnF+IxF4LzCyI1FkUtEuNlB3DhJYtEyHlIoCgDuC5BqFpHyBzEwE5B6E7ElCteoHqCoDiJ8CRgB9CwFF4C/FiHzFlDwKe0P0CkIqFGwDwDA0E4BWIkH4BuC4DL6D2CyB+DkEtCF+FoC4BsCH0CiD4FlC4C2D8D2U7C0E5E6BxCqKpH2GhFTnDwClDFcvE7G4BrI6OwB0C7BgF/E6J/CiC/D+J/BsOqB6D9EQ0EmE0BsDpDwKagF0I+MxBmF0CwE7D+CzCjCd4GrCOjBlC7DQ"], coast:[[1,"mhEqhSkN9FI3FhGtBsB3HpCblB9L3EK1DpDlE/IrP9R7CAjE1LziB7CJnD3E5ChC8B5B1F/FzE6F9FqsBjTyhBzF/CvNyHlIoCgDuC5B8G9LqJ1GlCte"]] },
+  na:{ c:[52.0,-97.6], fill:["1o4Djqe/B9CcxBgEZyDqB3BgErDuCpBtC","1qjE5yexB6DXPNhCoC7BQU","10mEh9ekBsBvCsCB/CuBX","0m8ExhT9PjCnLoEpLiI1B0GzCyC0E8SwCgE4KiDiD8KKqJpBwB/CHvH5EjBkBxHvCwB7CdmBrLxB/DxDnBiFiBsBToGwBgMxE6J1B0BpEFzEjClHKxGtChG8CtHyHpBDGkDvB2BkF2LnCuJzDuEdXzDuB7BlBO/BhDZmFtD2ByBoE7FN3ClCnB3B7DpBTrDgD3BzCJ9C4DhBV7CwCnBkB7GrBFsCjEqBnBuCQyDrG6BLkB1BpDZqCtDkFAe3BmBuBsLnMOmCgChBblG2EpNE7DyKpN0DpItD1LwJ1a2E5GqC7J8CzCyD1G+DjDgDvBUiC6BT4DuBuI3EgP5OyCrFwBjB8DewE7GsExBQrDqGxGwL5FsCCwCvEuB1FxCf1H2B5K2KhEoB/GkHtL2FpDKFiD1F4ErD7D6D1BmI3L+HXiHxN0D1DEiDsCqC6CImGvI6VjLyD/DY9C6BV0DjNuDXoGhGkK/EqHzHkFbsDpDyKmB6E/B8FuCqLwBsIjBoI5DoBYjCiJ7FqD0ByBoKjD8IrRyCrLyFtD6Dc2C/HgFjByEvHmDFsE9IuF3BiFhI8FrDS9P6BpHwG9MsD7QP1IwF1TpB9GpEoBjFjX0DbmG6C8B0GyB1BtD/HlEnEtE/IhDyEtE7FxE/M3CxBnD3J9C9B9J3nBiBdoI0TY4H4J4R4EiB2DmD7BlHiBhCpCrDmDhEnC1BkDrCvCnGA5D4DPoCkBoChElBjIuExJwDA2C5EqK4JRqJgDiFPyE+B4E6ClBkBvDuC0EtBtKrB9BsB9EV5IwBlJkGvK2F4WAkFjDbImN8DhFsC1H4FtKgCxIoDwDIiL6C8HiDwB+CsGwD+RN4FsD0JpBuJ5CyEmB4CLyKtBLhByJUsGrDgegBqI5HqsByEiNXoJoE0TxCoEuB2E+CsBTqEzFyKoEsI3EagB2H8BsCLyH9EmYT2OlDuIjD3IpBoL6BmW3D2GmD6G0CrGkCgEe0M7EqLQgH5CiLa6S8DXkByFjC2J9FBgFgEFiFqG6CsG/N8GQyEsHfoI3CqGhHwIhDxFnB0LtGA+EqI/DwH1E7BlEiGwEwGsFyE8GMrBkSjDsIhDMrDzEpDsEhDZrElMd3I8BtGjL1JnEnHN9IzC9EhENXnHjF1H/G3G9EtCnHJhBkJxK4FmB4I1C0LpF4KrEuOdkRtFhBnG+B/GyE9FqJgC6EuGsD8JnDqDtE+CgKsEiHqEwDmEPqFnE2EzHyGsH2F1C4JjCuBsEpCkR0BmF1FwNtC+BPkLnFF7HiCf4F1DwEwDiJ6JkKhV8T9DvCjH+NxB+J/BiEpFuCZ8ErCwC/GQxEhJnCnKjF7HfxKqBrNL7PvEnF3C9HhOlQiBoFmIiKmFkNUqJhDyFlE9FtLiEjDkIcqKiHoGxEOnCiEhE3HnGhUvE9GO3EqFHkF6Kd9QhCkBhH3T1DpD1EhBrDgCD0CoCTrB8B3BRtErXmBmJlB8B7B3IY5D3B9BH8BvErB5ExE0BN8BtD7G+CrHvFwEsBsClDmFX1ClB/DqBgBjE/BqE9FIN6BtIwBzE9D7BvGzDhE3CpGhCbhE7G1GvGtEdpEkB5J6E9JgDtK/BB9E4CfuBrC0MlHkEqB2IzGetC5CpG4EhIvB9TtFqCZlBepCf7GqD1EZtFuBxE7BjJpKpPjHvBjFwBFtCGuCvFtC","1u4JrgZuDrCuBQ9CoQjFoFzCoGtDyCbjD8CpKkGxIkBtG","1gpKj6Z6EtF4EZJ+IjH7B/EuFAvC8C3D","1knL1memDgJNmE9B0CrF1L0BlD+Cd","1s5LtwgBRgFrCSf5D8C9HiBmG","10pMxjhBwCjHLvFSvBqCMlB8DU8DjD4KpB3E","18yN53TPnKrCgEpCjC2ChW/D9tB+CrD2BxIVxF+E1HyC4euBhMLlWqCpDwCwOyBxUmHyJ4D4QlBsG9CjD+B+NlD2ImDiHhC2FjGkF0CkDsGtEewFxDoNvK8FhG4V3CV","1olOjpXrE3H3CA/CtQ4CpDqDtOqLuM6DjGgBkVzB8YtE6MzB7HrEpP","1gsOn6UIsIrB4EjEvFsE3JckC","1kxOr9VFvJiCZ4CgNXnckB3IkGwI4B+FjCyR1DkLP8KgG9IoC4FVuGlFyEYkMhDkB9C5DflV1C3P","1wgPj3WlC5E/CtRd/JsBtI2IuXckS5Eb","1uoPr3Vd6I7BjC5BzLgCnJgCiFUkJ","10pPtjUI9N8BiGwBxHsCNjDkdxFoHWlKgCpK","1wsPv1VnBkIlB/R4CwGJsD","10kMxrQ2BrB8C0EByIlBDtDpHErE","1qsMl6PwB3J6CvDxGhP2DlCTtIkDuF0K+CPwE3CkBeoD1F0R/CSQyEhCwE/BxF","12zNnqT2CsE7CsKxD2FlC7D8BtIVhF6CxI+BwF","1moO5kT1CuJzFjBtCnKS/FmH7TgCEX4MiE7GgDsHpBwHakL5B0B/C5F","1siOp0SwF7DkDC0CoD2BoGFgNvB+LxFpJnBvH1E1GIjH","102OrrS/BqCtCtDkCzQ6CqD2BgJlCuF","149O33S+BnHyCqCL+M/B+GAoMhCuFrCtB7CkLZyRsB+JC8WpC2GzCuBzB9DrBpJJ3mB6C1awG9C4CnGY9M","1k1Ov2T0DEPnK8ENsCuZ7C4EnDIzE7CTpKgB1G","1wkPvqSIxO2B1BnBgRVX","1+sPtoTT4LlCuHnC1BpBnJuBhFsC1CyCP","1m3PhvRlBoKjE+E/ByH7BzI1ExLK/XyC1GoCC2B+EBrLkC9G6C9D2E2IOsGuB3CKyOrDgIpBwK","14gCrhMwCDU8E1EHDpG2B6B","10vDhmPqCxDsBYJoIlDsElBpGgBvD","16yDnkNcgG3BqExBzBFpI0CL","1y4Dh0NEuD5BFH4CpCiDvCpCsB7HxBxDyBddhCnEvC4C9BiBjEjB1J+BrDgCSpBwKsBoC2C7CsCCgB/D4BuBpBoJiBYA8EtBsFnCkB","1orEtnP1GmJlB4F3BNJ0ExC2EtBXjBpIBpNuDmEiCxGsFzDHvDgD3HejIoBlCyBqCKjG7E9HB3FyFuHwCuJPqKtEsIW6FtBoC","105EhqP+DsBH8B5IoCJxB0DxB6BrC","1gpFlmP5C+EtEhBalBoDEwC5CWA","1+nF1qPFkEzBGf5GqCNQ+C","1+hJ7wMkCxB+BsChDmCVqK9CrF0C9H","1m0Jr3KyB+C9BmGxE9BiBsElH4CvFzCe9GkFsBY3BtFnHI3D+CuEwB/FF7S8BdmC8D2B1C6DoF+JuGyD8DkCuFH8CjL1IkCkEpBmElClC3BwF","140JttM+C5FfsKzCsGjBGD/C+BjI","10jMn2PqC2CtBkEpDtCS3C8BzB","1ipNt1OxDV5BhEJ/GiDxBwD2Cc2F3B+E","1o7N/8NtCiPxCwF5F8F9CvLtF2Y3FgJN6JrE9BnH/K2C1HgG5JZjIxDXlI0RlGiEvEjC4GxXlJqPlCgBwC9Q0DrNiDzH4BmCoGrS5BCfhSkCpF0EkEc0YoChCkDmCiGiI+EjEkFnW0BgE8DzGMvFkC9E7BpDZrLuB1W4CrXmClF8CwGA7IsG/ByF6EyCuG0BkQ/DxE9D+EiF4FyC6PtG4KjEd6BsMwC+FjGuW3CauB0L/DwG","1ilQpiEtCvLbx5BjBkDWkWjC8S8BkMnCmFzD7G4EouBlB4S1CwD7F/chB/TJwOzIpM9GGhEwHnChUpDyLpFuBR1GrFkIP7NvCoHnChCdxRnE8H5CC0CrM1BlDxBuI5DmIhFsClBlLgGvMnEkCnDnHTiZrK3hBlClZrCtGzG1IrEtNnDzV7DrFrEBjElD/ElK7EwCnL/FL5IiFlJCvMuDhGiGlE6H5KiElD0Fb4FzI0EoCmClEqHmGqCsJ0CwC8EqBhElQiCzHoENqDuCxBySkGpQbnGwBlF8F+GoNnQuC/H0CC0D3QHltB+FjSqCgd0B3awCjOuCcgGyuBqCuCoC7QwCuFgF4e6CzC0B6OiBumB9B6GuDyQ7E2kBsD7O2Cc4D+UJ+VqCgIUiWZ+xB9EinB","1mnOx8ORnU2D1IoCKOgDVqOtD4K1BS","1wiQ7nQsD4EgBoIqB2zBhCm5B1BuL1BHrFhkBC0NxF9YjF1KpC7QV9SX0IjBpEhDmFnIpbtBcI2KvBE3D1Q2BpQdrSiBjVgDZuByLwEhDnCwUgEvImBjKuCiFwBiLmC6BuC7ImDzCdgWoC4JM9jBkChLqEvMkCrBuC8cqCmJJ4H3B4G"], coast:[[3,"ktB3mPmFtD2ByBoE7FrE7H1EsC3BzCoFjIkClLkJvHkB1BpDZqCtDoHJsLnMuCkB+DrXmOzVtD1LwQrrBsKtMgDvBmG8CuI3EyRlUsFF2PrS8N3FwCvEuB1FnKW7ViT3OgG7F6HrD7DgMtN+HX2KnREiDmFyCmGvI6VjLkGzH0DjN0jBzXsPZmR+D0Q9Eb6J7FqD8LxBuL3cyFtD6Dc2C/HgFjBkMzQuF3BiFhI8FrDS9PqInUsIntBpB9GpEoBjFjX6J+B8B0GyB1BhMnVhDyEtE7FxE/M9InN9J3nB6TmsBuIoEjDzMiEjIvChKgGUoChElBjIuExJwDA2C5EqK4JRqJuEsO+D1EuC0EjCjawBlJkGvK2F4WAkFjDbImNgO3foDwDiD+SgG8HuGqhBjEgOtDmjC5HqsByEiNXoJoE0TxCoEsEiGnG8OoEsI3EawC0RxF8mBlDuIjD3IQuhB3D2GmD6G0CrGkCgEe0M7EqLpCiSa6S8DXkByFjC2J9FBgFgEFiFqG6CsG/N8GQyEsH3DyOhHwIhDxFnB0LtGA+EqI/DwH1E7BlEiG8JiL8GMvEwahDMrDzEpDsEhDZrElMelPjL1JpHjVhENXnHjMtOlM3ChBkJxK4FmB4IrM6kBdkR1Lc/GyE9FqJgC6EuGsD8JnDqDtE+CgK2IyKwJ3E2EzHyGsHuP5EuBsEVqWjIuPPkLjN8B1EoKwDiJ6JkKhV8T9DvC1K+bpFuClDsH/GQ9LlbB5nBpVrdoJqP6FuWhDyFlE9FtLiEjDkIcqKiHoGxEOnCiE5O3iBO3EqFHkF6Kd9QhCkBhH3T1DpD1EhBrEqFtErXAiLjBxMpL/FwD7D7G+CrHvFwEsByH9D1GEgBjE/BqE5OyD7M5U5MnO3IG3T6HtK/BB9EmErD0MlHkEqB2IzG7B3I4EhIvB9TnGkB8D7X7BjJpKpPnMA"],[3,"2hFj/StVxExWqMpEmJ0E8SwCgE4KiDsDmUpEoBlQlGwB7CpML/DxDW2YxE6J/FuBhU9DjNgKb8H2E0I7F8N"]] },
+  pacific:{ c:[-13.2,167.7], fill:["1txD+7iBBpH4CRkCsCX8CgBwB5BmCnDhB","1pqDi9iBqCZyD4IhDAvB/DpB9D","1pjDk1gBzD8DZ/B4CjC2BI","1riDu1gBO/C4Bb4ED7BgDhFgB","13/Bowf3BgFlC4BCrE8DrC","1n8B4lfwCMpCmGzBgBQnGepB","1/zB0rfAkC/H4EjBdsFzE4DpB","1twBm/eiCrCUerEgInD4B2C9EoCrD","1pqBiyeiBK1EoGiB/DyCxC"], coast:[] },
+  sa:{ c:[-14.2,-60.5], fill:["1r7K/sNqD5OuD5HsK/O1HmW6CoDqEgCyC4FXwExHwF3DkIxB4IjD5CJ9FmClDvChC9BrFGhD","05mKjyN5D1I5FfFzCiChH+H9O+D9B2D4BkEjD2KZgG2C6EyG6BtJyF+FsKkClC+G+MoD0BlE5H9Be9DwUiEoE8CkNpCI0Csd6KsJtBkF8B4HX0H0DinBkFgT3B0DpGyCPoGrM2KhQmFxC4BgB2nB7VyGpJ6CgC+F/CsE+B0IqI4CrB9CrC4C3D4BqB2FhBemC+HwDyCN6D2H+BZQqCkDHoCuBOkDmHgFwBpC0DmB2FrB2BqBoFfqDvCiDaNgC8BmB0DtBY+DsE2EU0CsHmB8CyDE+DqBQP+EyHsKhC6DxDrBX1D5CiCnDBzD3C/EqCO4CwEsBmC9B4EJyC4H+CZ+BmCrEoCDsEtDiEjCIUoM5CyDX6E+BwDyBCQoP7BpF9CkCPgFhD4E/EgBEoD3DyGhE8DnDGDqCnF6FnBwHkBWQiF1B2GrFnDpEQ1DuClIlDnB2C2B+BhCoCOgD4MgIIkCrOiFfsDpEElF1E7B+BfiLnGIkE4EhGmS1DiDtDf+BoHpDmMIqJlFoJ/GgIhCkK9BoC3LmDrKvC3M/LvMxIDxBxE3B3LO3NtCtC9BrIjBjIpGvGhB1ChF3DvBA3GrC7J5CrE5B/G/ErHlGpFzEbvDiBpJzCtDrE/K9G9H3J9F5CvH7GtDhHoBxEVtD2C3FFnEuD5DnDNrF+HpEZ1C8DhDJ/H/FrDnJVtT1DqB1EnBlDkBlC3DbrGqC/FzBtCnGc7BoEgCsDnD8B9B3F9D/EzJtCA7FlD7E1E5BxEkGpBgGxFlCxDrHpHhEtC1F9CxCvGgCzDmEKzCCxF","1liK9oLlC7B7BtImC5C5CpF6CjD4DwHxBqFwC4D5CgF"], coast:[[1,"m2BtjP6EwKsHmB8CyDesJyHsKhC6DpEhF1OyB+EkE+GnCyC4H8EsBhK+KUoMxDsIwDyDQoP7BpF9CkCxD4J/EgBzD6JpHiErFkIpB+T"],[1,"ga7iKIkCrOiFfsDpEElF1E7CgNnGIkE4EhGmS1DiDtDf+BoHhDwVlMoRhCkK1NuFrKvCrZjWhe3DtZtKtGxGrCzQzJ3SlGpFtRtC5jB3etDhHS/H+F5NnDNrF+HpEZ1C8DhDJ/H/FrDnJVtTxLmBlC3DF5OnGc7BoEgCsDnD8B7F3KzJtClD3K1E5B7FkMxFlCxDrHpHhErFnIjKmGMlI5D1I5FfFzCgK/VuWjEgG2C6EyG6BtJyF+FsKkClC+G+MoD0BlE5H9Be9D4Y+GkNpCI0Csd6KoWJ0H0DoxB2E6IpBmG5G+Qtc0uBtXyGpJ6CgC+F/CgNoK4CrB9CrC4C3DuHIuLoF6D2H6H2C0HkIwBpCgLkByIvD"]] },
+  siberia:{ c:[63.0,104.9], fill:["04lJo0QiCrMlLvE7DxP7K0FzBpExDQmD/GE7V0C9IpBvD1DfmCpKdhE1CtBxF5LtE3CBpCgD1BG/HkFnBAhDqGQyEvHtBhS2F9FgDzGsyEA+D4G0DxGiCoD7BuSjJqfqDmEoDrGsBDSxHgDiC8GxD0FyL2FkEoB0EzByQvDqBhF9F/B8DrEgCxItB5D+GlE1C7InMdkHoCwC0B8GiD2BgDsFyDzDkE+CQ7GwDvBoGgFkFjImEmLuEtBEkDtDoD/FtClB2GwE7CwCwKK+MxDyLmFxF2GT6BunBoDhFkEoHEmHkDkMawQ4BiCSuQrBkFqDgODwL2C4B2C+FyC4OhC4KvBxIfmOhD2BwB2FBqShDiOpCgFnDvBlHhctCgRmB0F/DmDyB4CgBgKfiU9CwBdka6EMhBoXpDiK/D8CzC1D9E8HvC6JyGgG5CiK2B0K9BkM4ByEboK6FvE2CoIhEu4B1DqF5EsQmBoZfuMzCmFxEX3B2HoBsIL4iBxF8KgC4HgEhF6C4C3B+TMgN/CgS3C4I7YA5ChIQjIpD0FlF4D1B8CxCY1BzBsB1LtF/WlIzS7CpCqE9I7EpQqC5C1C/FcrIjE/BhGvHvCGrBkHjJZH5FlF1C1C0CnD9KjHlCvBpJrG7B5F/IqEpCgXlG2IgD2DqF+CKuB2JoO+VgFoL6IgFPxHlF3D7G7P2HjFjCjQtKzP7DkFnCxXwEOgB3JjD3HkBhT7BxU9alsBZ6J7DiDrBiGiDgEL8G7GiJpFGnG7EtHR/J5ChJtJpEhClS9U1DpIB9DgD9DxErIhCfoEdGmDsHesFzBmCqFjB0HkGmE6GkC+H4F7BrKtCrFAvJ8FxCuErHgC7KkGpC6MrImE7OpBhQjDjFtBuDvDC/BvDzGzF3CC9D5IsCvHPtH4ChHtEjJxC/NezNmG9JcnG/B5N0C7I2ElB+EhUvGtG1DwCpEhG4BnP+ClEExG8BtFpIrVzBhJjE3ERlFpGJ5CvD","0s+OquN9BlEhGnpB/C7J4HA4FgzBvCqE","1+vPi+T/DwUvC5BtCnjBmIsLYmF","1gtP0wTXzN4BtRuCrKuE3EoBxIoEoQuBwNjDkMhGuOzFxB","1m0J6+bhJ5DrGiGrED4D3E5EjEoFjB8Z2BmG1DwIS8C6F+CvCc4ClK6DjGDrR6IiCnJ","1g/NgljBpEAJ7GgChB0C+H","1ypOwhcgBrXwC+FS6HrC8I1BY","183O4yczCqbtClHgDzViCwB","1qyOwkbiEtMqEsDc4YpD0WzE9EGhXvBpK"], coast:[[0,"+qNg3L+D4G0DxGiCoD7BuSjJqfqDmE0EvGSxHgDiC8GxD0FyL2FkELmVvDqBhF9FrG8FxItB5D+GhN9OdkH+JuQyDzDkE+CQ7GwDvBoGgFkFjImEmLuEtBpDsG/FtClB2GwE7CwCwKK+MxDyLmFxF2GT6BunBoDhFkEoH6F8lBZyVmDwZsF2HyC4OhC4KvBxIfmOhD2BuBgYrFiTnDvBlHhcnB0W/DmDyC4M7E2vB6EMhBoXpDiK/D8CzC1DtH2RyGgG5CiKUylB6FvE2CoIhEu4BvI2VG2lBzCmFxEX3B2HckrBxF8KgC4HgEhF6C4CrB+gB3F4a7YApClQlKoMnEbsB1LtF/WhL9UqE9I7EpQqC5C1C/FcrIlKvJvCGrBkHjJZH5FlF1C1C0CnD9KjHlCvBpJrG7B5F/IqbvI2IgD0G0FuB2JoTmhB6IgFPxHlF3D7G7P2HjFjCjQtKzP7DkFnCxXwEOgB3JjD3HXznB9alsBZ6JnFkJiDgEL8G7GiJ/chIxftgB1DpI+C7HzGrJ"],[1,"k7Og3L4FgzBvCqE/Kp3B"]] }
+};
+
 /* =========================================================
    GLOBE — 캔버스 지구본 렌더러 (외부 라이브러리 없음)
    ========================================================= */
@@ -4408,6 +4293,7 @@ var App = (function(){
     animStage:0, animT:0, animPlaying:false,
     prev:null, prevIdx:0,
     sel:null, hover:null,
+    plateQ:{}, plateEra:null,
     started:0
   };
 
@@ -4423,6 +4309,13 @@ var App = (function(){
   var cx = 400, cy = 300, R = 200;
 
   /* ---------- helpers ---------- */
+  var MINZ = 0.7, MAXZ = 5.5;
+  function maxZoom(){
+    /* 한국사는 반도·나라 단위까지, 세계사·살아있는 지구는 나라·도시 단위까지 */
+    if (st.mode === 'korea') return 6.4;
+    if (st.mode === 'world') return 5.8;
+    return MAXZ;
+  }
   function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
   function lerp(a,b,t){ return a+(b-a)*t; }
   function rgb(c){ return 'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')'; }
@@ -4448,10 +4341,7 @@ var App = (function(){
     return { x: cx + R*sx, y: cy - R*sy, z: z2, v: z2 > 0 };
   }
 
-  /* ---------- 고대 대륙 다각형 다듬기 ----------
-     손으로 찍은 꼭짓점을 둥글게 깎고(코너 커팅), 같은 개수의 점으로 다시
-     나눠 두면 시대 사이를 점마다 부드럽게 이어 붙일 수 있다. */
-  var RING_N = 72;
+  /* ---------- 다각형 다듬기 (빙하기 육지·옛 나라 영역에 쓴다) ---------- */
   function roundRing(pts, iters){
     var arr = pts.slice();
     for (var it=0; it<iters; it++){
@@ -4490,119 +4380,11 @@ var App = (function(){
     pts.forEach(function(p){ la += p[0]; lo += p[1]; });
     return [la/pts.length, lo/pts.length];
   }
-  /* 두 고리 사이를 점마다 잇는다 (경도는 가장 가까운 쪽으로 돌려 붙인다) */
-  function ringPair(A, B){
-    var n = A.length, m = B.length;
-    var ca = ringCentroid(A), cb = ringCentroid(B);
-    var off = 0, best = Math.abs(ca[1]-cb[1]);
-    [360,-360,720,-720].forEach(function(o){
-      var d = Math.abs(ca[1]-(cb[1]+o));
-      if (d < best){ best = d; off = o; }
-    });
-    var Bs = B.map(function(p){ return [p[0], p[1]+off]; });
-    var bstart = 0, bd = Infinity;
-    for (var s=0;s<m;s+=Math.max(1, Math.floor(m/12))){
-      var d2 = 0;
-      for (var i=0;i<n;i+=3){
-        var q = Bs[(i+s)%m];
-        d2 += (q[0]-A[i][0])*(q[0]-A[i][0]) + (q[1]-A[i][1])*(q[1]-A[i][1]);
-      }
-      if (d2 < bd){ bd = d2; bstart = s; }
-    }
-    var B2 = [];
-    for (var k=0;k<n;k++) B2.push(Bs[(bstart + Math.round(k*m/n)) % m]);
-    return B2;
-  }
-  var PAIR_CACHE = {};
-  function pairedRings(fromKey, toKey){
-    var ck = fromKey + '>' + toKey;
-    if (PAIR_CACHE[ck]) return PAIR_CACHE[ck];
-    var A = paleoSet(fromKey), B = paleoSet(toKey);
-    var out = { land:[], sea:[] };
-    ['land','sea'].forEach(function(kind){
-      var byKey = {};
-      A[kind].forEach(function(p){ byKey[p.k] = p; });
-      B[kind].forEach(function(p){ byKey[p.k] = p; });
-      for (var k in byKey){
-        var a = null, b = null;
-        A[kind].forEach(function(p){ if (p.k === k) a = p; });
-        B[kind].forEach(function(p){ if (p.k === k) b = p; });
-        out[kind].push({ k:k, a:(a ? a.pts : null), b:(b ? b.pts : null),
-                         ab: (a && b) ? ringPair(a.pts, b.pts) : null });
-      }
-    });
-    PAIR_CACHE[ck] = out;
-    return out;
-  }
-  /* 해안선에 자연스러운 굴곡을 준다 (손으로 찍은 점이 너무 매끈해 보이지 않도록) */
-  function wobbleRing(pts, seed, amp){
-    var n = pts.length, c = ringCentroid(pts), out = [];
-    var rnd = seedRand(seed);
-    var f1 = 2 + rnd()*1.5, f2 = 5 + rnd()*2.5, f3 = 9 + rnd()*3;
-    var p1 = rnd()*TAU, p2 = rnd()*TAU, p3 = rnd()*TAU;
-    for (var i=0;i<n;i++){
-      var t = i/n*TAU;
-      var d = amp*(0.52*Math.sin(f1*t + p1) + 0.33*Math.sin(f2*t + p2) + 0.15*Math.sin(f3*t + p3));
-      var dx = pts[i][1] - c[1], dy = pts[i][0] - c[0], L = Math.hypot(dx, dy) || 1;
-      out.push([pts[i][0] + dy/L*d, pts[i][1] + dx/L*d]);
-    }
-    return out;
-  }
   function seedOf(str){
     var h = 2166136261;
     for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = (h * 16777619) >>> 0; }
     return h;
   }
-
-  var PALEO_SETS = {};
-  function paleoSet(key){
-    if (PALEO_SETS[key]) return PALEO_SETS[key];
-    var src = (typeof PALEO !== 'undefined' && PALEO[key]) ? PALEO[key] : { land:[], sea:[] };
-    function prep(list, wob){
-      return (list || []).map(function(p){
-        var ring = resampleRing(roundRing(p.pts, 2), 44);
-        if (wob){
-          /* 크기에 맞춰 굴곡의 세기를 정한다 */
-          var c = ringCentroid(ring), rr = 0;
-          ring.forEach(function(q){ rr += Math.hypot(q[0]-c[0], q[1]-c[1]); });
-          rr /= ring.length;
-          var amp = clamp(rr*0.10, 0.7, 4.2);
-          ring = wobbleRing(ring, seedOf(key + ':' + p.k), amp);
-          ring = roundRing(ring, 1);          // 굴곡을 부드럽게 다듬는다
-        }
-        return { k:p.k, pts: resampleRing(ring, RING_N) };
-      });
-    }
-    var set = { land:prep(src.land, true), sea:prep(src.sea, false) };
-    PALEO_SETS[key] = set;
-    return set;
-  }
-
-  /* 시대 전환: 두 시대의 다각형을 점마다 섞는다 */
-  function blendPolygons(fromKey, toKey, t){
-    var pr = pairedRings(fromKey, toKey);
-    var out = { land:[], sea:[] };
-    ['land','sea'].forEach(function(kind){
-      pr[kind].forEach(function(e){
-        if (e.a && e.ab){
-          var pts = [];
-          for (var i=0;i<RING_N;i++){
-            var A = e.a[i], B = e.ab[i];
-            pts.push([lerp(A[0], B[0], t), lerp(A[1], B[1], t)]);
-          }
-          out[kind].push({ k:e.k, pts:pts });
-        } else if (e.a){
-          var c = ringCentroid(e.a), s = 1 - t;
-          out[kind].push({ k:e.k, pts:e.a.map(function(p){ return [c[0]+(p[0]-c[0])*s, c[1]+(p[1]-c[1])*s]; }) });
-        } else if (e.b){
-          var c2 = ringCentroid(e.b), s2 = t;
-          out[kind].push({ k:e.k, pts:e.b.map(function(p){ return [c2[0]+(p[0]-c2[0])*s2, c2[1]+(p[1]-c2[1])*s2]; }) });
-        }
-      });
-    });
-    return out;
-  }
-
   /* ---------- 정밀 해안선 (Natural Earth, 빌드 시 단순화·압축) ---------- */
   var GEO_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   var GEO_IDX = {};
@@ -4623,20 +4405,130 @@ var App = (function(){
     return { lat:lat, lon:lon };
   }
 
-  /* 각 땅덩어리가 어느 판에 실려 있는지 (대륙 이동에서 함께 움직이도록) */
-  function plateOfPoly(p){
-    var lat = Math.asin(clamp(p.cy, -1, 1)) / D2R;
-    var lon = Math.atan2(p.cx, p.cz) / D2R;
-    if (lat < -60) return 'antarctica';
-    if (lon > 160 && lat < -29) return 'australia';
-    if (lon >= 110 && lon <= 160 && lat < 2) return 'australia';
-    if (lat >= -41 && lat <= 38 && lon >= -20 && lon <= 52) return 'africa';
-    if (lon < -30 && lat < 14) return 'sa';
-    if (lon < -30 && lat >= 14) return 'na';
-    if (lon >= 60 && lon <= 93 && lat >= 4 && lat <= 37) return 'india';
-    return 'eurasia';
+  /* =========================================================
+     판 이동 — 오늘 해안선을 지각판별로 나눈 조각을 구면 위에서 통째로 돌린다
+     ========================================================= */
+  /* 벡터(위경도) → 단위구 좌표 */
+  function vecOf(lat, lon){
+    var a = lat*D2R, b = lon*D2R, c = Math.cos(a);
+    return [c*Math.sin(b), Math.sin(a), c*Math.cos(b)];
   }
 
+  /* 판마다 다른 점들을 담을 자료: 채울 링 + 해안선 + 지금 중심 */
+  function buildPlateSet(src){
+    var out = {};
+    if (!src) return out;
+    Object.keys(src).forEach(function(k){
+      var d = src[k], polys = [], coastAll = [];
+      (d.fill || []).forEach(function(str){
+        var flag = str.charAt(0), dr = decodeRing(str.slice(1)), n = dr.lat.length;
+        if (n < 3) return;
+        var x = new Float32Array(n), y = new Float32Array(n), z = new Float32Array(n);
+        var sx=0, sy=0, sz=0;
+        for (var i=0;i<n;i++){
+          var v = vecOf(dr.lat[i], dr.lon[i]);
+          x[i] = v[0]; y[i] = v[1]; z[i] = v[2];
+          sx += v[0]; sy += v[1]; sz += v[2];
+        }
+        var L = Math.sqrt(sx*sx+sy*sy+sz*sz) || 1;
+        var ring = { n:n, x:x, y:y, z:z };        // 판 회전은 행렬이라 링은 벡터만 있으면 된다
+        polys.push({ rings:[ring], cx:sx/L, cy:sy/L, cz:sz/L, rad:0, coat:flag === '1' });
+      });
+      (d.coast || []).forEach(function(item){
+        var idx = 0, str = item;
+        if (Object.prototype.toString.call(item) === '[object Array]'){ idx = item[0]; str = item[1]; }
+        var dr = decodeRing(str), n = dr.lat.length;
+        if (n < 2) return;
+        var x = new Float32Array(n), y = new Float32Array(n), z = new Float32Array(n);
+        for (var i=0;i<n;i++){
+          var v = vecOf(dr.lat[i], dr.lon[i]);
+          x[i] = v[0]; y[i] = v[1]; z[i] = v[2];
+        }
+        var line = { n:n, x:x, y:y, z:z };
+        if (polys[idx]){ (polys[idx].coast = polys[idx].coast || []).push(line); }
+        else coastAll.push(line);
+      });
+      /* 고리마다 반지름(각)도 재 둔다 — 화면 밖 가지치기에 쓴다 */
+      polys.forEach(function(p){
+        var r = p.rings[0], rad = 0, step = Math.max(1, Math.floor(r.n/24));
+        for (var i=0;i<r.n;i+=step){
+          var d2 = Math.acos(clamp(r.x[i]*p.cx + r.y[i]*p.cy + r.z[i]*p.cz, -1, 1));
+          if (d2 > rad) rad = d2;
+        }
+        p.rad = rad;
+      });
+      out[k] = { polys:polys, coast:coastAll, c:vecOf(d.c[0], d.c[1]), cLL:d.c };
+    });
+    return out;
+  }
+
+  /* ---------- 사원수 (구면 회전) ---------- */
+  function qAxis(ax, ang){
+    var L = Math.sqrt(ax[0]*ax[0]+ax[1]*ax[1]+ax[2]*ax[2]);
+    if (L < 1e-9) return [1,0,0,0];
+    var s = Math.sin(ang/2);
+    return [Math.cos(ang/2), ax[0]/L*s, ax[1]/L*s, ax[2]/L*s];
+  }
+  function qMul(a, b){
+    return [
+      a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
+      a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2],
+      a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1],
+      a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]
+    ];
+  }
+  function qNorm(q){
+    var L = Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3]) || 1;
+    return [q[0]/L, q[1]/L, q[2]/L, q[3]/L];
+  }
+  function qSlerp(a, b, t){
+    var d = a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+    if (d < 0){ b = [-b[0],-b[1],-b[2],-b[3]]; d = -d; }
+    if (d > 0.9995){
+      return qNorm([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t, a[3]+(b[3]-a[3])*t]);
+    }
+    var th = Math.acos(clamp(d, -1, 1)), s = Math.sin(th);
+    var w1 = Math.sin((1-t)*th)/s, w2 = Math.sin(t*th)/s;
+    return [a[0]*w1+b[0]*w2, a[1]*w1+b[1]*w2, a[2]*w1+b[2]*w2, a[3]*w1+b[3]*w2];
+  }
+  function qMat(q, out){
+    var w=q[0], x=q[1], y=q[2], z=q[3];
+    out = out || new Float64Array(9);
+    out[0] = 1-2*(y*y+z*z); out[1] = 2*(x*y-z*w);     out[2] = 2*(x*z+y*w);
+    out[3] = 2*(x*y+z*w);   out[4] = 1-2*(x*x+z*z);   out[5] = 2*(y*z-x*w);
+    out[6] = 2*(x*z-y*w);   out[7] = 2*(y*z+x*w);     out[8] = 1-2*(x*x+y*y);
+    return out;
+  }
+  /* 현재 벡터를 사원수로 돌린다 */
+  function qRot(q, v){
+    var w=q[0], x=q[1], y=q[2], z=q[3];
+    var m = qMat(q), out = [0,0,0];
+    for (var r=0;r<3;r++) out[r] = m[r*3]*v[0] + m[r*3+1]*v[1] + m[r*3+2]*v[2];
+    void w;
+    return out;
+  }
+
+  /* 판의 오늘 중심을 그 시대 자리(lat,lon)로 옮기고 spin 만큼 비튼다 */
+  var QCACHE = {};
+  function eraQuat(plate, era, set){
+    var key = era + '|' + plate;
+    if (QCACHE[key]) return QCACHE[key];
+    var rot = (PLATE_ERAS[era] && PLATE_ERAS[era].rot[plate]) || null;
+    var q;
+    if (!rot){ q = [1,0,0,0]; }
+    else {
+      var base = (set[plate] && set[plate].c) || vecOf(0, 0);
+      var t = vecOf(rot[0], rot[1]);
+      var dot = clamp(base[0]*t[0]+base[1]*t[1]+base[2]*t[2], -1, 1);
+      var ang = Math.acos(dot);
+      var ax = [base[1]*t[2]-base[2]*t[1], base[2]*t[0]-base[0]*t[2], base[0]*t[1]-base[1]*t[0]];
+      var qa = (ang < 1e-7) ? [1,0,0,0] : qAxis(ax, ang);
+      var qs = qAxis(t, (rot[2] || 0) * D2R);
+      q = qNorm(qMul(qs, qa));
+    }
+    QCACHE[key] = q;
+    return q;
+  }
   function buildGeo(src){
     var polys = [], maxPts = 0;
     (src || []).forEach(function(ringStrs){
@@ -4644,37 +4536,35 @@ var App = (function(){
       ringStrs.forEach(function(str){
         var d = decodeRing(str), n = d.lat.length;
         if (n < 3) return;
-        var cl = new Float32Array(n), sl = new Float32Array(n),
-            co = new Float32Array(n), so = new Float32Array(n);
+        var vx = new Float32Array(n), vy = new Float32Array(n), vz = new Float32Array(n);
         for (var i=0;i<n;i++){
-          var la = d.lat[i]*D2R, lo = d.lon[i]*D2R;
-          cl[i] = Math.cos(la); sl[i] = Math.sin(la);
-          co[i] = Math.cos(lo); so[i] = Math.sin(lo);
+          var la = d.lat[i]*D2R, lo = d.lon[i]*D2R, c = Math.cos(la);
+          vx[i] = c*Math.sin(lo); vy[i] = Math.sin(la); vz[i] = c*Math.cos(lo);
         }
-        rings.push({ n:n, cl:cl, sl:sl, co:co, so:so });
+        rings.push({ n:n, x:vx, y:vy, z:vz });
         if (n > maxPts) maxPts = n;
       });
       if (!rings.length) return;
       var o = rings[0], ax=0, ay=0, az=0, step = Math.max(1, Math.floor(o.n/48));
       for (var j=0;j<o.n;j+=step){
-        ax += o.cl[j]*o.so[j]; ay += o.sl[j]; az += o.cl[j]*o.co[j];
+        ax += o.x[j]; ay += o.y[j]; az += o.z[j];
       }
-      var L = Math.sqrt(ax*ax+ay*ay+az*az) || 1; ax/=L; ay/=L; az/=L;
+      var L = Math.sqrt(ax*ax+ax*0+ay*ay+az*az) || 1; ax/=L; ay/=L; az/=L;
       var rad = 0, step2 = Math.max(1, Math.floor(o.n/96));
       for (var k=0;k<o.n;k+=step2){
-        var vx = o.cl[k]*o.so[k], vy = o.sl[k], vz = o.cl[k]*o.co[k];
-        var ang = Math.acos(clamp(vx*ax + vy*ay + vz*az, -1, 1));
+        var ang = Math.acos(clamp(o.x[k]*ax + o.y[k]*ay + o.z[k]*az, -1, 1));
         if (ang > rad) rad = ang;
       }
-      var poly = { rings:rings, cx:ax, cy:ay, cz:az, rad:rad };
-      poly.plate = plateOfPoly(poly);
-      polys.push(poly);
+      polys.push({ rings:rings, cx:ax, cy:ay, cz:az, rad:rad });
     });
     return { polys: polys, maxPts: maxPts };
   }
 
   var GEO = buildGeo(typeof GEO_LAND !== 'undefined' ? GEO_LAND : []);
   var GEOC = buildGeo(typeof GEO_LAND_C !== 'undefined' ? GEO_LAND_C : []);
+  var PLATE = buildPlateSet(typeof PLATE_LAND !== 'undefined' ? PLATE_LAND : {});
+  var PLATE_C = buildPlateSet(typeof PLATE_LAND_C !== 'undefined' ? PLATE_LAND_C : {});
+  var PLATE_KEYS = Object.keys(PLATE);
   var GEO_SOURCES = { fine: GEO, coarse: GEOC };
 
   var gbuf = null;
@@ -4696,42 +4586,120 @@ var App = (function(){
     return rgb(mixC(mixC(vis.seaT, [255,255,255], .10), vis.seaB, .18));
   }
 
-  /* 링 하나를 화면 경로로 붙인다.
-     지구 뒤쪽으로 넘어간 점은 가장자리로 눌러 붙여, 거대한 땅이 화면 전체를
-     채우거나 잘못된 직선으로 갈라지는 일을 막는다. */
-  function ringPathRing(ring, cosL, sinL, ca, sa){
-    var n = ring.n, cl = ring.cl, sl = ring.sl, co = ring.co, so = ring.so;
-    var b = geoBuf(n), bx = b.x, by = b.y, bz = b.z, i;
-    var anyVis = false;
+  /* 카메라 행렬 (경도 회전 → 위도 회전). 판 회전을 곱하면 판 위의 점을 그대로 옮긴다. */
+  function camMat(out){
+    var a = st.lat*D2R, ca = Math.cos(a), sa = Math.sin(a);
+    var l = st.lon*D2R, cl = Math.cos(l), sl = Math.sin(l);
+    out = out || new Float64Array(9);
+    out[0] = cl;        out[1] = 0;   out[2] = -sl;
+    out[3] = -sl*sa;    out[4] = ca;  out[5] = -cl*sa;
+    out[6] = sl*ca;     out[7] = sa;  out[8] = cl*ca;
+    return out;
+  }
+  /* 3x3 곱셈 a*b */
+  function matMul(a, b, out){
+    out = out || new Float64Array(9);
+    for (var r=0;r<3;r++){
+      for (var c=0;c<3;c++){
+        out[r*3+c] = a[r*3]*b[c] + a[r*3+1]*b[3+c] + a[r*3+2]*b[6+c];
+      }
+    }
+    return out;
+  }
+
+  /* 링 하나를 화면 경로로 붙인다 (행렬 m = 판 회전 × 카메라).
+     지구 뒤로 넘어간 부분은 가장자리를 따라 짧은 쪽 호로 이어 붙여,
+     큰 땅이 잘못된 직선으로 갈라지거나 극점을 감싸도 찢어지지 않게 한다. */
+  function ringPathRing(ring, m){
+    var n = ring.n, x0 = ring.x, y0 = ring.y, z0 = ring.z;
+    var m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8];
+    var rawX = [], rawY = [], rawZ = [], vis = [], i, anyVis = false;
     for (i=0;i<n;i++){
-      var sinLo = so[i]*cosL - co[i]*sinL;
-      var cosLo = co[i]*cosL + so[i]*sinL;
-      var x = cl[i]*sinLo, y = sl[i], z = cl[i]*cosLo;
-      var y2 = y*ca - z*sa, z2 = y*sa + z*ca;
-      bx[i] = x; by[i] = y2; bz[i] = z2;
-      if (z2 > 0) anyVis = true;
+      var ax = x0[i], ay = y0[i], az = z0[i];
+      var x = m0*ax + m1*ay + m2*az;
+      var y = m3*ax + m4*ay + m5*az;
+      var z = m6*ax + m7*ay + m8*az;
+      rawX.push(x); rawY.push(y); rawZ.push(z);
+      vis.push(z > 0);
+      if (z > 0) anyVis = true;
     }
     if (!anyVis) return false;
-    var prevAng = null, swept = 0;
+
+    var allVis = true;
+    for (i=0;i<n;i++){ if (!vis[i]){ allVis = false; break; } }
+    if (allVis){
+      for (i=0;i<n;i++){
+        var sx0 = cx + R*rawX[i], sy0 = cy - R*rawY[i];
+        if (i === 0) ctx.moveTo(sx0, sy0); else ctx.lineTo(sx0, sy0);
+      }
+      ctx.closePath();
+      return true;
+    }
+
+    /* 앞/뒤가 섞인 링: 보이는 조각 + 가장자리 점으로 이어 붙인다 */
+    var seq = [];
     for (i=0;i<n;i++){
-      var px = bx[i], py = by[i];
-      if (bz[i] <= 0){
-        var r = Math.hypot(px, py) || 1;
-        px /= r; py /= r;
-        var ang = Math.atan2(py, px);
-        if (prevAng !== null){
-          var d2 = ang - prevAng;
-          while (d2 > Math.PI) d2 -= TAU;
-          while (d2 < -Math.PI) d2 += TAU;
-          swept += Math.abs(d2);
-        }
-        prevAng = ang;
-      } else prevAng = null;
-      var sx = cx + R*px, sy = cy - R*py;
-      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      var j = (i+1)%n;
+      if (vis[i] && vis[j]){
+        seq.push([rawX[i], rawY[i], rawZ[i]]);
+      } else if (vis[i] && !vis[j]){
+        seq.push([rawX[i], rawY[i], rawZ[i]]);
+        seq.push(rimOf(rawX[i], rawY[i], rawZ[i], rawX[j], rawY[j], rawZ[j]));
+      } else if (!vis[i] && vis[j]){
+        seq.push(rimOf(rawX[i], rawY[i], rawZ[i], rawX[j], rawY[j], rawZ[j]));
+        seq.push([rawX[j], rawY[j], rawZ[j]]);
+      }
+    }
+    if (seq.length < 3) return false;
+
+    var firstRim = -1;
+    for (i=0;i<seq.length;i++){ if (Math.abs(seq[i][2]) < 1e-6){ firstRim = i; break; } }
+    if (firstRim > 0) seq = seq.slice(firstRim).concat(seq.slice(0, firstRim));
+
+    ctx.moveTo(cx + R*seq[0][0], cy - R*seq[0][1]);
+    for (i=1;i<seq.length;i++) ctx.lineTo(cx + R*seq[i][0], cy - R*seq[i][1]);
+
+    var lastP = seq[seq.length-1];
+    if (Math.abs(lastP[2]) < 1e-6 && Math.abs(seq[0][2]) < 1e-6){
+      var aA = Math.atan2(lastP[1], lastP[0]), aB = Math.atan2(seq[0][1], seq[0][0]);
+      var dd = aB - aA;
+      while (dd > Math.PI) dd -= TAU;
+      while (dd < -Math.PI) dd += TAU;
+      var steps = Math.max(2, Math.ceil(Math.abs(dd)/0.12));
+      for (i=1;i<=steps;i++){
+        var a2 = aA + dd*i/steps;
+        ctx.lineTo(cx + R*Math.cos(a2), cy - R*Math.sin(a2));
+      }
     }
     ctx.closePath();
-    return swept < 4.6;
+    return true;
+  }
+
+  /* 두 점 사이에서 지구 가장자리(z=0)와 만나는 점 */
+  function rimOf(ax, ay, az, bx, by, bz){
+    var t = az / (az - bz);
+    var x = ax + (bx-ax)*t, y = ay + (by-ay)*t;
+    var r = Math.hypot(x, y) || 1;
+    return [x/r, y/r, 0];
+  }
+  /* 열린 선(해안선) 하나를 화면 경로로 — 지구 뒤로 넘어가면 끊는다 */
+  function linePathM(line, m){
+    var n = line.n, x0 = line.x, y0 = line.y, z0 = line.z;
+    var m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8];
+    var started = false, drew = false;
+    for (var i=0;i<n;i++){
+      var ax = x0[i], ay = y0[i], az = z0[i];
+      var x = m0*ax + m1*ay + m2*az;
+      var y = m3*ax + m4*ay + m5*az;
+      var z = m6*ax + m7*ay + m8*az;
+      if (z > 0.02){
+        var sx = cx + R*x, sy = cy - R*y;
+        if (!started){ ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+        drew = true;
+      } else started = false;
+    }
+    return drew;
   }
 
   /* ---------- canvas sizing ---------- */
@@ -4814,6 +4782,28 @@ var App = (function(){
     st.animStage = an ? Math.max(0, (an.stages || []).length - 1) : 0;
     st.animT = 0;
     st.animPlaying = false;
+    if (immediate) updatePlates(0, true);
+  }
+
+  /* ---------- 판 회전 상태 ---------- */
+  function currentEra(){
+    if (st.mode !== 'earth') return null;
+    var map = curStepDef().map;
+    return (map && map.kind === 'plates') ? map.era : null;
+  }
+  /* 판마다 지금 회전을 목표(그 시대 자리)로 부드럽게 옮긴다 */
+  function updatePlates(dt, snap){
+    var era = currentEra();
+    var k = snap ? 1 : clamp(dt/1000*1.9, 0, 1);
+    for (var i=0;i<PLATE_KEYS.length;i++){
+      var key = PLATE_KEYS[i];
+      var target = era ? eraQuat(key, era, PLATE) : IDENT_Q;
+      var cur = st.plateQ[key];
+      if (!cur || snap) st.plateQ[key] = target.slice();
+      else if (k >= 1) st.plateQ[key] = target.slice();
+      else st.plateQ[key] = qSlerp(cur, target, k);
+    }
+    st.plateEra = era;
   }
 
   /* ---------- drawing pieces ---------- */
@@ -4981,10 +4971,11 @@ var App = (function(){
   }
 
   /* ---------- 땅 그리기 ----------
-     시대에 따라 세 가지 지도를 그린다.
-       geo    : 오늘의 해안선 (Natural Earth)
-       paleo  : 그 시대의 추정 대륙 (손으로 그린 고지리 다각형)
-       iceage : 오늘 해안선 + 빙하기에 드러난 육지 + 두꺼운 얼음 */
+     · geo    : 오늘의 해안선 (Natural Earth)
+     · plates : 판 이동 — 오늘 해안선을 지각판별로 나눈 조각을 구면에서 돌린 자리
+     · iceage : 오늘 해안선 + 빙하기에 드러난 육지 + 두꺼운 얼음
+     시대를 넘길 때는 판마다 회전을 이어 붙여(사원수 보간) 땅이 실제로
+     미끄러지고 돌아가며 모이고 갈라진다. */
   function curStepDef(){ return MODES[st.mode].steps[st.idx]; }
   function isAnim(kind){ var sp = curStepDef(); return !!(sp && sp.anim && sp.anim.kind === kind); }
   function isLastStage(){
@@ -4996,58 +4987,52 @@ var App = (function(){
     if (window.NOLAND) return;
     var a = vis.continents*(1 - vis.ice*0.68);
     if (a < 0.03) return;
-    var cur = curStepDef().map || 'geo';
-    var prev = null;
-    if (st.fade < 0.999 && st.prev && st.prev.mode === st.mode){
-      var ps = MODES[st.mode].steps[st.prev.idx];
-      prev = (ps && ps.map) || 'geo';
-    }
+    var map = curStepDef().map || { kind:'geo' };
     ctx.save();
     ctx.lineJoin = 'round';
-    if (prev && prev.kind === 'paleo' && cur.kind === 'paleo' && prev.key !== cur.key){
-      /* 고대 대륙끼리는 점마다 이어 붙여 판이 미끄러지는 것처럼 */
-      drawPaleo(blendPolygons(prev.key, cur.key, st.fade), 1, a, 1);
-    } else if (prev && (prev.kind === 'paleo') !== (cur.kind === 'paleo')){
-      /* 고대 지도와 오늘 지도 사이는 부드럽게 겹쳐 */
-      drawMap(prev, a*(1-st.fade), 1-st.fade);
-      drawMap(cur, a*st.fade, st.fade);
-    } else if (prev){
-      drawMap(cur, a, 1);
+    if (map.kind === 'plates'){
+      drawPlates(a);
+      if (map.iceage) drawIceAgeExtras(a, 1);
     } else {
-      drawMap(cur, a, 1);
+      drawGeoLand(a);
     }
     ctx.restore();
   }
 
-  function drawMap(map, alpha, fade){
-    if (alpha < 0.02) return;
-    if (map.kind === 'paleo'){
-      drawPaleo(paleoSet(map.key), alpha, alpha, fade);
-    } else {
-      drawGeoLand(alpha);
-      if (map.iceage) drawIceAgeExtras(alpha, fade);
+  /* 열린 선(해안선) 하나를 화면 경로에 붙인다 */
+  function addLinePath(line, m){
+    var n = line.n, x0 = line.x, y0 = line.y, z0 = line.z;
+    var m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8];
+    var started = false;
+    for (var i=0;i<n;i++){
+      var ax = x0[i], ay = y0[i], az = z0[i];
+      var x = m0*ax + m1*ay + m2*az;
+      var y = m3*ax + m4*ay + m5*az;
+      var z = m6*ax + m7*ay + m8*az;
+      if (z > 0.02){
+        var sx = cx + R*x, sy = cy - R*y;
+        if (!started){ ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+      } else started = false;
     }
   }
 
   /* 오늘의 해안선 (Natural Earth) */
   function drawGeoLand(a){
     var lg = landGradient();
-    var cosL = Math.cos(st.lon*D2R), sinL = Math.sin(st.lon*D2R);
-    var ca = Math.cos(st.lat*D2R), sa = Math.sin(st.lat*D2R);
-    var vx = Math.cos(st.lat*D2R)*Math.sin(st.lon*D2R), vy = Math.sin(st.lat*D2R),
-        vz = Math.cos(st.lat*D2R)*Math.cos(st.lon*D2R);
+    var polys = (st.zoom < 1.35) ? GEOC.polys : GEO.polys;
+    var m = camMat();
+    var mV = [Math.cos(st.lat*D2R)*Math.sin(st.lon*D2R), Math.sin(st.lat*D2R),
+              Math.cos(st.lat*D2R)*Math.cos(st.lon*D2R)];
 
     ctx.save();
     ctx.globalAlpha = a;
-    var src = (st.zoom < 1.35) ? GEOC : GEO;
-    var polys = src.polys;
-
     var edgeW = Math.max(0.7, Math.min(R*0.0035, 1.6));
     var strokeOn = st.zoom < 2.1;   // 아주 가까이 볼 때는 채움만으로도 해안선이 또렷하다
     var full = [], part = [];
     var viewHalf = Math.asin(clamp(Math.max(stageRect.width, stageRect.height)*0.62 / R, 0, 1)) + 0.02;
     polys.forEach(function(p){
-      var dot = p.cx*vx + p.cy*vy + p.cz*vz;
+      var dot = p.cx*mV[0] + p.cy*mV[1] + p.cz*mV[2];
       var sr = Math.sin(p.rad);
       if (dot < -sr - 0.002) return;          // 지구 뒤
       if (Math.acos(clamp(dot, -1, 1)) - p.rad > viewHalf) return;  // 화면 밖
@@ -5056,12 +5041,11 @@ var App = (function(){
       else part.push(p);                      // 가장자리에 걸친 땅
     });
 
-    // 앞쪽에 온전히 보이는 땅은 한 경로에 모아 한 번에 채운다 (가장 빠르다)
     if (full.length){
       ctx.beginPath();
       for (var q=0;q<full.length;q++){
         var fp = full[q];
-        for (var ri=0; ri<fp.rings.length; ri++) ringPathRing(fp.rings[ri], cosL, sinL, ca, sa);
+        for (var ri=0; ri<fp.rings.length; ri++) ringPathRing(fp.rings[ri], m);
       }
       ctx.fillStyle = lg;
       ctx.fill('evenodd');
@@ -5072,12 +5056,11 @@ var App = (function(){
       }
     }
 
-    // 가장자리에 걸친 큰 땅은 따로 (해안선 빛도 함께)
     part.forEach(function(p){
       ctx.beginPath();
       var drew = false;
       for (var ri=0; ri<p.rings.length; ri++){
-        if (ringPathRing(p.rings[ri], cosL, sinL, ca, sa)) drew = true;
+        if (ringPathRing(p.rings[ri], m)) drew = true;
       }
       if (!drew) return;
       ctx.fillStyle = lg;
@@ -5094,48 +5077,96 @@ var App = (function(){
     ctx.restore();
   }
 
-  /* 그 시대의 추정 대륙 */
-  function drawPaleo(set, alpha, landAlpha, fade){
-    if (!set || alpha < 0.02) return;
+  /* 판 회전 행렬 (이번 프레임) */
+  var IDENT_Q = [1,0,0,0];
+  var PMAT = {};
+  function updatePlateMats(){
+    var cam = camMat();
+    for (var i=0;i<PLATE_KEYS.length;i++){
+      var k = PLATE_KEYS[i];
+      PMAT[k] = matMul(cam, qMat(st.plateQ[k] || IDENT_Q));
+    }
+  }
+
+  /* 판 이동 지도 — 판마다 통째로 돌려 그린다 */
+  function drawPlates(a){
+    var set = (st.zoom < 1.3) ? PLATE_C : PLATE;
+    var keys = (set === PLATE_C) ? Object.keys(PLATE_C) : PLATE_KEYS;
+    if (!keys.length) return;
+    updatePlateMats();
+
+    var mV = [Math.cos(st.lat*D2R)*Math.sin(st.lon*D2R), Math.sin(st.lat*D2R),
+              Math.cos(st.lat*D2R)*Math.cos(st.lon*D2R)];
     var lg = landGradient();
-    var edgeW = Math.max(1.1, Math.min(R*0.0045, 2.4));
+    var edgeW = Math.max(0.8, Math.min(R*0.0045, 2.0));
+    var viewHalf = Math.asin(clamp(Math.max(stageRect.width, stageRect.height)*0.62 / R, 0, 1)) + 0.02;
+
+    /* 보이는 판과, 판마다 보이는 덩어리만 골라 둔다 (채우기와 해안선이 같은 기준) */
+    var shown = [];
+    for (var i=0;i<keys.length;i++){
+      var k = keys[i], s = set[k];
+      if (!s) continue;
+      var dotv = s.c[0]*mV[0] + s.c[1]*mV[1] + s.c[2]*mV[2];
+      if (dotv < -0.75) continue;          // 판이 지구 반대편
+      var vis = [];
+      for (var p=0;p<s.polys.length;p++){
+        var poly = s.polys[p];
+        var dot2 = poly.cx*mV[0] + poly.cy*mV[1] + poly.cz*mV[2];
+        if (dot2 < -Math.sin(poly.rad) - 0.01) continue;
+        if (Math.acos(clamp(dot2, -1, 1)) - poly.rad > viewHalf) continue;
+        vis.push(poly);
+      }
+      if (vis.length) shown.push({ s:s, m:PMAT[k], polys:vis });
+    }
+    if (!shown.length) return;
+
     ctx.save();
-    ctx.globalAlpha = landAlpha;
-    /* 1) 대륙붕(얕은 바다)을 먼저 한 번에 — 겹치는 땅 사이로 물결이 새지 않도록 */
-    ctx.globalAlpha = landAlpha;
-    ctx.lineWidth = Math.max(6, R*0.05);
-    ctx.strokeStyle = 'rgba(150,225,255,'+(0.11*landAlpha)+')';
-    set.land.forEach(function(p){
+    ctx.globalAlpha = a;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    /* 1) 대륙붕(얕은 바다) — 해안선을 따라 넓게 한 번에 */
+    if (a > 0.3){
       ctx.beginPath();
-      if (polyPath(p.pts)) ctx.stroke();
-    });
-    /* 2) 땅 — 여러 덩어리를 따로 채워 겹치는 곳이 자연스럽게 이어지게 */
-    set.land.forEach(function(p){
+      for (var j=0;j<shown.length;j++) addPlateCoast(shown[j]);
+      ctx.lineWidth = Math.max(4, R*0.036);
+      ctx.strokeStyle = 'rgba(150,225,255,'+(0.16*a)+')';
+      ctx.stroke();
+    }
+
+    /* 2) 땅 — 판마다 한 경로로 채운다 (판 안쪽 경계는 드러나지 않는다) */
+    for (var r=0;r<shown.length;r++){
+      var it = shown[r];
       ctx.beginPath();
-      if (!polyPath(p.pts)) return;
+      var drew = false;
+      for (var p3=0;p3<it.polys.length;p3++){
+        if (ringPathRing(it.polys[p3].rings[0], it.m)) drew = true;
+        else if (it.polys[p3].rad * R > 0.6) drew = true;
+      }
+      if (!drew) continue;
       ctx.fillStyle = lg;
       ctx.fill();
-      ctx.lineWidth = edgeW;
-      ctx.strokeStyle = 'rgba(240,255,250,'+(0.30*landAlpha)+')';
-      ctx.stroke();
-    });
-    /* 대륙 안쪽의 얕은 바다·내륙해 */
-    if (set.sea.length){
-      ctx.globalAlpha = alpha;
-      set.sea.forEach(function(p){
-        ctx.beginPath();
-        if (!polyPath(p.pts)) return;
-        ctx.fillStyle = shallowSeaColor();
-        ctx.fill();
-        ctx.lineWidth = Math.max(1, R*0.004);
-        ctx.strokeStyle = 'rgba(210,240,255,'+(0.30*alpha)+')';
-        ctx.stroke();
-      });
     }
+
+    /* 3) 해안선 — 얇고 밝게 (판이 맞닿은 땅 경계는 그리지 않는다) */
+    ctx.beginPath();
+    for (var j3=0;j3<shown.length;j3++) addPlateCoast(shown[j3]);
+    ctx.lineWidth = edgeW;
+    ctx.strokeStyle = 'rgba(240,255,250,'+(0.34*a)+')';
+    ctx.stroke();
     ctx.restore();
   }
 
-  /* 빙하기: 지금은 물에 잠긴 육지가 드러나고, 두꺼운 얼음이 덮인다 */
+  /* 판 하나의 해안선을 경로에 붙인다 */
+  function addPlateCoast(item){
+    var s = item.s, m = item.m, polys = item.polys || s.polys, q;
+    for (q=0;q<s.coast.length;q++) addLinePath(s.coast[q], m);
+    for (var p=0;p<polys.length;p++){
+      var poly = polys[p];
+      if (poly.coast) for (q=0;q<poly.coast.length;q++) addLinePath(poly.coast[q], m);
+      if (poly.coat) ringPathRing(poly.rings[0], m);
+    }
+  }
   function drawIceAgeExtras(a, fade){
     if (typeof ICE_LAND === 'undefined') return;
     var lg = landGradient();
@@ -5171,41 +5202,59 @@ var App = (function(){
     ctx.restore();
   }
 
-  /* 판이 움직이는 방향 화살표 */
+  /* 판이 움직이는 방향 — 이 시대 자리에서 다음 시대 자리로 가는 호를 화살표로 */
+  function llOf(v){
+    var L = Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]) || 1;
+    return [Math.asin(clamp(v[1]/L, -1, 1)) / D2R, Math.atan2(v[0]/L, v[2]/L) / D2R];
+  }
   function drawPlateArrows(alpha){
-    var sp = curStepDef();
-    var map = sp.map;
-    if (!map || map.kind !== 'paleo') return;
-    var paleo = (typeof PALEO !== 'undefined' && PALEO[map.key]) ? PALEO[map.key] : null;
-    var arr = (paleo && paleo.arrows) || [];
-    if (!arr.length || alpha < 0.02) return;
+    var map = curStepDef().map;
+    if (!map || map.kind !== 'plates' || alpha < 0.02) return;
+    var next = (typeof PLATE_NEXT !== 'undefined' && PLATE_NEXT[map.era]) || null;
+    if (!next) return;
+    var arr = [];
+    for (var i=0;i<PLATE_KEYS.length;i++){
+      var k = PLATE_KEYS[i], s = PLATE[k];
+      if (!s) continue;
+      var p1 = qRot(st.plateQ[k] || IDENT_Q, s.c);
+      var p2 = qRot(eraQuat(k, next, PLATE), s.c);
+      var dot = clamp(p1[0]*p2[0] + p1[1]*p2[1] + p1[2]*p2[2], -1, 1);
+      var ang = Math.acos(dot);
+      if (ang < 0.14) continue;
+      var f = Math.min(1, 0.34);
+      var mid = [p1[0] + (p2[0]-p1[0])*f, p1[1] + (p2[1]-p1[1])*f, p1[2] + (p2[2]-p1[2])*f];
+      arr.push({ a:llOf(p1), b:llOf(mid), ang:ang });
+    }
+    if (!arr.length) return;
+    arr.sort(function(x, y){ return y.ang - x.ang; });
+    arr = arr.slice(0, 3);
     var t = performance.now()*0.001;
     ctx.save();
+    ctx.lineCap = 'round';
     arr.forEach(function(v, i){
-      var p1 = project(v.lat, v.lon, true);
-      var p2 = project(v.lat + (v.dlat||0), v.lon + (v.dlon||0), true);
-      if (p1.z < 0.16 || p2.z < 0.16) return;
-      var dx = p2.x - p1.x, dy = p2.y - p1.y;
+      var p1s = project(v.a[0], v.a[1], true);
+      var p2s = project(v.b[0], v.b[1], true);
+      if (p1s.z < 0.2 || p2s.z < 0.2) return;
+      var dx = p2s.x - p1s.x, dy = p2s.y - p1s.y;
       var len = Math.hypot(dx, dy);
-      if (len < 14) return;
+      if (len < 16) return;
       var ux = dx/len, uy = dy/len;
-      var ax = p2.x - ux*len*0.16, ay = p2.y - uy*len*0.16;
+      var ex = p2s.x - ux*4, ey = p2s.y - uy*4;
       var k = 0.5 + 0.5*Math.sin(t*1.6 + i*1.7);
-      ctx.globalAlpha = alpha*(0.55 + 0.35*k);
-      ctx.strokeStyle = 'rgba(255,212,121,.95)';
-      ctx.lineWidth = Math.max(2, R*0.008);
-      ctx.lineCap = 'round';
-      ctx.setLineDash([R*0.03, R*0.022]);
-      ctx.lineDashOffset = -t*18;
-      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(ax, ay); ctx.stroke();
+      ctx.globalAlpha = alpha*(0.5 + 0.35*k);
+      ctx.strokeStyle = 'rgba(255,212,121,.92)';
+      ctx.lineWidth = Math.max(1.6, R*0.006);
+      ctx.setLineDash([R*0.028, R*0.02]);
+      ctx.lineDashOffset = -t*16;
+      ctx.beginPath(); ctx.moveTo(p1s.x, p1s.y); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
-      var hw = Math.max(4, R*0.022);
+      var hw = Math.max(3.4, R*0.016);
       ctx.beginPath();
-      ctx.moveTo(p2.x, p2.y);
-      ctx.lineTo(p2.x - ux*hw*1.7 - uy*hw, p2.y - uy*hw*1.7 + ux*hw);
-      ctx.lineTo(p2.x - ux*hw*1.7 + uy*hw, p2.y - uy*hw*1.7 - ux*hw);
+      ctx.moveTo(p2s.x, p2s.y);
+      ctx.lineTo(ex - ux*2 - uy*hw, ey - uy*2 + ux*hw);
+      ctx.lineTo(ex - ux*2 + uy*hw, ey - uy*2 - ux*hw);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(255,212,121,.95)';
+      ctx.fillStyle = 'rgba(255,212,121,.92)';
       ctx.fill();
     });
     ctx.restore();
@@ -5652,7 +5701,15 @@ var App = (function(){
     var sp = MODES[st.mode].steps[st.idx];
     var kind = (st.mode === 'korea' || st.mode === 'world') ? '유적' : '지구 마을';
     return (sp.pins || []).map(function(s){
-      return Object.assign({ kind: s.animal ? '동물' : (s.made ? '지형' : kind) }, s, { time: sp.time });
+      var o = Object.assign({ kind: s.animal ? '동물' : (s.made ? '지형' : kind) }, s, { time: sp.time });
+      /* 판 위에 실린 핀은 그 시대 자리로 함께 움직인다 */
+      if (s.pl && st.plateQ[s.pl]){
+        var anc = s.a || [s.lat, s.lon];
+        var v = qRot(st.plateQ[s.pl], vecOf(anc[0], anc[1]));
+        var ll = llOf(v);
+        o.lat = ll[0]; o.lon = ll[1];
+      }
+      return o;
     });
   }
 
@@ -5753,6 +5810,12 @@ var App = (function(){
       // 줌 단계에 따라 중요한 도시부터 차례로 보여 준다
       var dotTier = st.zoom > 1.9 ? 3 : (st.zoom > 1.25 ? 2 : 1);
       list = list.filter(function(o){ return (o.s.t || 2) <= dotTier; });
+      /* 이름표는 중요한 도시부터 — 겹치면 붙이지 않는다 */
+      list.sort(function(a, b){
+        var ta = a.s.t || 2, tb = b.s.t || 2;
+        if (ta !== tb) return ta - tb;
+        return b.p.z - a.p.z;
+      });
     }
     if (!list.length) return;
     var placed = [];
@@ -5827,7 +5890,7 @@ var App = (function(){
           ctx.stroke();
         }
       }
-      drawDot(o.p.x, o.p.y, isSel ? r*1.35 : r, isSel ? [255,212,121] : (o.s.col || [255,212,121]), label, true, chosen.dx, chosen.dy, chosen.al);
+      drawDot(o.p.x, o.p.y, isSel ? r*1.35 : r, isSel ? [255,212,121] : (o.s.col || [255,212,121]), (box || isSel) ? label : '', true, chosen.dx, chosen.dy, chosen.al);
       if (box) placed.push(box);
       hit.push({ x:o.p.x, y:o.p.y, r:Math.max(24, R*0.05), site:o.s, idx:o.idx });
     });
@@ -5904,7 +5967,7 @@ var App = (function(){
   /* ---------- 달 ---------- */
   function drawMoon(t){
     if (vis.moon < 0.03) return;
-    if (st.mode === 'korea' || st.mode === 'world') return;
+    if (st.mode === 'korea' || st.mode === 'world' || st.mode === 'alive') return;
     if (isAnim('impact')) return;      // 충돌 애니메이션이 달을 직접 그립니다
     var closeness = vis.moon;
     var dist = R*(1.72 - 0.12*closeness);
@@ -6070,6 +6133,7 @@ var App = (function(){
     var dt = Math.min(60, now - (last||now)); last = now;
     var t = now*0.001;
     smooth(dt);
+    updatePlates(dt, false);
     if (st.fade < 1) st.fade = Math.min(1, st.fade + dt/(st.mode === 'earth' ? 780 : 380));
 
     // 카메라
@@ -6197,7 +6261,7 @@ var App = (function(){
       if (ids.length >= 2){
         var a = pointers[ids[0]], b = pointers[ids[1]];
         var d = Math.hypot(a.x-b.x, a.y-b.y) || 1;
-        st.tZoom = clamp(zoomStart * (d/pinchStart), 0.7, 6.2);
+        st.tZoom = clamp(zoomStart * (d/pinchStart), MINZ, maxZoom());
       }
       return;
     }
@@ -6231,7 +6295,7 @@ var App = (function(){
 
   stage.addEventListener('wheel', function(e){
     e.preventDefault();
-    st.tZoom = clamp(st.tZoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.7, 6.2);
+    st.tZoom = clamp(st.tZoom * (e.deltaY > 0 ? 0.92 : 1.08), MINZ, maxZoom());
   }, { passive:false });
 
   window.addEventListener('resize', function(){ resize(); });
@@ -6243,7 +6307,7 @@ var App = (function(){
     while (target - st.lon > 180) target -= 360;
     while (target - st.lon < -180) target += 360;
     st.tLon = target;
-    if (zoom) st.tZoom = clamp(zoom, 0.7, 6.2);
+    if (zoom) st.tZoom = clamp(zoom, MINZ, maxZoom());
     st.spin = false;
   }
 
@@ -6260,6 +6324,7 @@ var App = (function(){
       st.sel = null; st.hover = null;
       applyStep(false);
       var step = MODES[modeKey].steps[idx];
+      if (opts && opts.noCam) return;          // 판 이동 보기: 카메라는 그대로
       var cam = step.cam || ((!opts || !opts.keepCamera) ? MODES[modeKey].start : null);
       if (step.forceCam) cam = step.cam;
       if (cam){
@@ -6269,7 +6334,7 @@ var App = (function(){
         while (target - st.lon > 180) target -= 360;
         while (target - st.lon < -180) target += 360;
         st.tLon = target;
-        if (cam.zoom) st.tZoom = clamp(cam.zoom, 0.7, 6.2);
+        if (cam.zoom) st.tZoom = clamp(cam.zoom, MINZ, maxZoom());
         else if (!opts || !opts.keepCamera) st.tZoom = 1;
         if (st.mode === 'korea' || st.mode === 'world') st.spin = false;
       }
@@ -6300,7 +6365,7 @@ var App = (function(){
         else st.animPlaying = false;
       }
     },
-    zoomBy: function(f){ st.tZoom = clamp(st.tZoom * f, 0.7, 6.2); },
+    zoomBy: function(f){ st.tZoom = clamp(st.tZoom * f, MINZ, maxZoom()); },
     focus: function(lat, lon, zoom){ focusOn(lat, lon, zoom); },
     setSel: function(site){ st.sel = site || null; st.hover = null; },
     restoreCam: function(){
@@ -6312,7 +6377,7 @@ var App = (function(){
       while (target - st.lon > 180) target -= 360;
       while (target - st.lon < -180) target += 360;
       st.tLon = target;
-      if (cam.zoom) st.tZoom = clamp(cam.zoom, 0.7, 6.2);
+      if (cam.zoom) st.tZoom = clamp(cam.zoom, MINZ, maxZoom());
     },
     goKorea: function(){
       var hist = (st.mode === 'korea' || st.mode === 'world');
@@ -6371,7 +6436,8 @@ var App = (function(){
     siteSize: $('#siteSize'), szTitle: $('#szTitle'), szAName: $('#szAName'),
     szABar: $('#szABar'), szALen: $('#szALen'), szHBar: $('#szHBar'), szKBar: $('#szKBar'), szNote: $('#szNote'),
     cityBrowse: $('#cityBrowse'), cbSearch: $('#cbSearch'), cbRegions: $('#cbRegions'),
-    cbCountry: $('#cbCountry'), cbGo: $('#cbGo'), cbList: $('#cbList'), cbCount: $('#cbCount'),
+    cbCountry: $('#cbCountry'), cbCity: $('#cbCity'), cbGo: $('#cbGo'), cbCount: $('#cbCount'),
+    platePlay: $('#platePlay'), platePlayBtn: $('#platePlayBtn'),
     pinList: $('#pinList'), pinChips: $('#pinChips'), pinCount: $('#pinCount'), pinHeadLab: $('#pinHeadLab'),
     compare: $('#compare'), cmpLab: $('#cmpLab'), cmpText: $('#cmpText'), cmpGo: $('#cmpGo'),
     yearBadge: $('#yearBadge'), ybYear: $('#ybYear'), ybSub: $('#ybSub'),
@@ -6383,7 +6449,9 @@ var App = (function(){
     stepper: $('#stepper'), impactPlay: $('#impactPlay')
   };
 
-  var S = { mode:'earth', idx:0, auto:false, site:null, speaking:false, animKey:'', lastAnimStage:-1, lastAnimPlaying:false };
+  var S = { mode:'earth', idx:0, auto:false, site:null, speaking:false, animKey:'', lastAnimStage:-1,
+            lastAnimPlaying:false, platePlaying:false };
+  var plateTimer = null;
   var HINTS = {
     korea:'👆 점이나 번호 목록을 누르면 그곳으로 찾아가요',
     world:'👆 점이나 번호 목록을 누르면 그곳으로 찾아가요',
@@ -6558,7 +6626,7 @@ var App = (function(){
     stopSpeak();
     var mk = App.siteByName(p.name) || p;
     App.setSel(mk);
-    var z = (S.mode === 'korea') ? 5.6 : (S.mode === 'earth' ? 2.2 : 2.4);
+    var z = (S.mode === 'korea') ? 5.2 : (S.mode === 'earth' ? 2.2 : 4.6);
     App.focus(mk.lat, mk.lon, Math.max(App.state.tZoom || 1, z));
     var cur = MODES[S.mode].steps[S.idx];
     showSite({ name:p.name, kind:p.kind || '유적', tags:p.tags, text:p.text, idx:i,
@@ -6605,11 +6673,12 @@ var App = (function(){
     updateCompare();
     renderPins();
     renderAnim();
+    renderPlatePlay();
     if (els.cityBrowse){
       var showCity = (S.mode === 'alive');
       els.cityBrowse.hidden = !showCity;
       els.cityBrowse.classList.toggle('show', showCity);
-      if (showCity) renderCityList();
+      if (showCity) renderCityOptions();
     }
   }
 
@@ -6651,6 +6720,42 @@ var App = (function(){
     setStepper(an.stage);
     S.lastAnimStage = an.stage;
     els.impactPlay.textContent = animPlayLabel(an);
+  }
+
+  /* ---------- 판 이동 보기 (캄브리아기 → 판게아 → 오늘날) ---------- */
+  function hasPlateStep(){
+    if (S.mode !== 'earth') return false;
+    var map = MODES.earth.steps[S.idx].map;
+    return !!(map && map.kind === 'plates');
+  }
+  function renderPlatePlay(){
+    if (!els.platePlay) return;
+    var on = hasPlateStep();
+    els.platePlay.hidden = !on;
+    els.platePlay.classList.toggle('show', on);
+    if (els.platePlayBtn){
+      els.platePlayBtn.textContent = S.platePlaying ? '⏸ 판 이동 멈추기' : '▶ 판 이동 보기';
+      els.platePlayBtn.setAttribute('aria-pressed', String(S.platePlaying));
+    }
+  }
+  function stopPlatePlay(){
+    S.platePlaying = false;
+    if (plateTimer){ clearInterval(plateTimer); plateTimer = null; }
+    renderPlatePlay();
+  }
+  function startPlatePlay(){
+    if (S.mode !== 'earth') return;
+    stopPlatePlay();
+    S.platePlaying = true;
+    if (S.idx < 3) select(3, true, true);
+    renderPlatePlay();
+    plateTimer = setInterval(function(){
+      if (!S.platePlaying || S.mode !== 'earth' || S.idx >= MODES.earth.steps.length - 1){
+        stopPlatePlay();
+        return;
+      }
+      select(S.idx + 1, true, true);
+    }, 1900);
   }
 
   function setStepper(stage){
@@ -6710,7 +6815,9 @@ var App = (function(){
     stopSpeak();
   }
 
-  /* ---------- 세계 도시 찾기 ---------- */
+  /* ---------- 세계 도시 찾기 ----------
+     안쪽에 또 스크롤이 생기지 않도록 목록 칩을 없애고,
+     대륙 칩(줄바꿈) + 나라·도시 고르기(기본 select) + 이름 검색으로만 찾는다. */
   var CB = { r:'전체', c:'전체', q:'', sel:'' };
   var CB_REGIONS = ['전체','아시아','유럽','아프리카','북아메리카','남아메리카','오세아니아'];
 
@@ -6731,7 +6838,7 @@ var App = (function(){
       b.setAttribute('aria-pressed', String(CB.r === r));
       b.addEventListener('click', function(){
         CB.r = r; CB.c = '전체';
-        buildRegionChips(); buildCountryOptions(); renderCityList();
+        buildRegionChips(); buildCountryOptions(); renderCityOptions();
       });
       els.cbRegions.appendChild(b);
     });
@@ -6754,55 +6861,64 @@ var App = (function(){
     });
     els.cbCountry.value = (CB.c === '전체' || arr.indexOf(CB.c) < 0) ? '전체' : CB.c;
   }
-  function renderCityList(){
-    if (!els.cbList) return;
+  function renderCityOptions(){
+    if (!els.cbCity) return;
     var list = cbFiltered();
     els.cbCount.textContent = (list.length === CITIES.length)
       ? ('모두 ' + CITIES.length + '곳')
       : (list.length + '곳 / 모두 ' + CITIES.length + '곳');
-    els.cbList.innerHTML = '';
+    els.cbCity.innerHTML = '';
     if (!list.length){
-      var e = document.createElement('div'); e.className = 'cb-empty';
-      e.textContent = '찾는 도시가 없어요. 다른 이름으로 찾아보세요.';
-      els.cbList.appendChild(e);
+      var e = document.createElement('option');
+      e.value = ''; e.textContent = '찾는 도시가 없어요';
+      els.cbCity.appendChild(e);
+      els.cbCity.disabled = true;
       return;
     }
-    list.slice(0, 80).forEach(function(c){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'cbitem' + (CB.sel === c.n ? ' sel' : '');
-      var k = document.createElement('b'); k.textContent = c.c;
-      b.appendChild(k);
-      b.appendChild(document.createTextNode(' ' + c.n));
-      b.addEventListener('click', function(){ openCity(c); });
-      els.cbList.appendChild(b);
+    els.cbCity.disabled = false;
+    list.forEach(function(c){
+      var o = document.createElement('option');
+      o.value = c.n; o.textContent = c.c + ' · ' + c.n;
+      els.cbCity.appendChild(o);
     });
-    if (list.length > 80){
-      var m = document.createElement('div'); m.className = 'cb-empty';
-      m.textContent = '… ' + (list.length - 80) + '곳 더 있어요. 나라를 골라 좁혀 보세요.';
-      els.cbList.appendChild(m);
-    }
+    els.cbCity.value = (CB.sel && list.some(function(c){ return c.n === CB.sel; })) ? CB.sel : list[0].n;
   }
   function openCity(c){
     stopSpeak();
     CB.sel = c.n;
     var mk = App.siteByName(c.n) || { name:c.n, lat:c.lat, lon:c.lon, kind:'도시', tags:[c.c, c.r], text:c.d };
     App.setSel(mk);
-    App.focus(c.lat, c.lon, Math.max(App.state.tZoom || 1, 2.6));
+    App.focus(c.lat, c.lon, Math.max(App.state.tZoom || 1, 4.4));
     var cur = MODES.alive.steps[S.idx];
     showSite({ name:c.n, kind:'도시', tags:[c.c, c.r], text:c.d, time: cur ? cur.time : '', city:true });
-    renderCityList();
+    renderCityOptions();
+    if (els.cbCity) els.cbCity.value = c.n;
+  }
+  function cityByName(name){
+    for (var i=0;i<CITIES.length;i++){ if (CITIES[i].n === name) return CITIES[i]; }
+    return null;
   }
   if (els.cbSearch){
-    els.cbSearch.addEventListener('input', function(){ CB.q = els.cbSearch.value || ''; renderCityList(); });
+    els.cbSearch.addEventListener('input', function(){
+      CB.q = els.cbSearch.value || '';
+      renderCityOptions();
+    });
+    els.cbSearch.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ e.preventDefault(); if (els.cbGo) els.cbGo.click(); }
+    });
     els.cbSearch.addEventListener('focus', function(){ setTimeout(function(){ els.cityBrowse.scrollIntoView({ block:'center' }); }, 220); });
-    els.cbCountry.addEventListener('change', function(){ CB.c = els.cbCountry.value; renderCityList(); });
+    els.cbCountry.addEventListener('change', function(){ CB.c = els.cbCountry.value; renderCityOptions(); });
+    els.cbCity.addEventListener('change', function(){
+      var c = cityByName(els.cbCity.value);
+      if (c) openCity(c);
+    });
     els.cbGo.addEventListener('click', function(){
-      var list = cbFiltered();
-      if (list.length) openCity(list[0]);
+      var c = cityByName(els.cbCity.value) || cbFiltered()[0];
+      if (c) openCity(c);
     });
     buildRegionChips();
     buildCountryOptions();
+    renderCityOptions();
   }
 
   /* ---------- 칩 · 슬라이더 ---------- */
@@ -6842,22 +6958,36 @@ var App = (function(){
   }
 
   /* ---------- 선택 ---------- */
-  function select(i, keepCamera){
+  /* 시대를 넘길 때 카드 본문과 화면을 맨 위로 되돌린다 */
+  function resetScroll(){
+    var cs = els.card ? els.card.querySelector('.card-scroll') : null;
+    if (cs) cs.scrollTop = 0;
+    if (els.card) els.card.scrollTop = 0;
+    var stage = document.getElementById('stage');
+    if (stage) stage.scrollTop = 0;
+    var doc = document.scrollingElement || document.documentElement;
+    if (doc) doc.scrollTop = 0;
+    if (window.scrollTo) window.scrollTo(0, 0);
+  }
+
+  function select(i, keepCamera, noCam){
     var m = MODES[S.mode];
     if (i < 0 || i >= m.steps.length) return;
+    if (S.platePlaying && !keepCamera) stopPlatePlay();
     hideSite();
     stopSpeak();
     S.idx = i;
     var hist = (S.mode === 'korea' || S.mode === 'world');
-    App.setStep(S.mode, i, { keepCamera: !!keepCamera && !hist });
+    App.setStep(S.mode, i, { keepCamera: !!keepCamera && !hist, noCam: !!noCam && !hist });
     renderCard();
     syncChrome();
-    document.getElementById('stage').scrollTop = 0;
+    resetScroll();
   }
 
   function selectMode(key, idxOpt){
     if (!MODES[key]) return;
     stopAuto();
+    stopPlatePlay();
     var was = S.mode;
     var sameTimeline = ((was === 'korea' || was === 'world') && (key === 'korea' || key === 'world'));
     var nextIdx = 0;
@@ -6876,6 +7006,7 @@ var App = (function(){
     App.setStep(key, S.idx, { keepCamera:false });
     renderCard();
     syncChrome();
+    resetScroll();
     setHint();
   }
 
@@ -6938,6 +7069,12 @@ var App = (function(){
     els.spin.classList.toggle('on', on);
     els.spin.setAttribute('aria-pressed', String(on));
   });
+
+  if (els.platePlayBtn){
+    els.platePlayBtn.addEventListener('click', function(){
+      if (S.platePlaying) stopPlatePlay(); else startPlatePlay();
+    });
+  }
 
   els.impactPlay.addEventListener('click', function(){
     var an = App.animInfo();
