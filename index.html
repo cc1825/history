@@ -1,0 +1,4015 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#04060d">
+<title>은서의 지구 역사 탐험</title>
+<style>
+:root{
+  color-scheme: only light;
+  --bg:#04060d;
+  --ink:#eaf2ff;
+  --dim:#a6b6d1;
+  --line:rgba(148,182,255,.17);
+  --panel:rgba(12,18,32,.82);
+  --panel-2:rgba(19,27,45,.9);
+  --mint:#7ee0c0;
+  --gold:#ffd479;
+  --coral:#ff9b7a;
+  --accent:#ffa86b;
+  --track:linear-gradient(90deg,#ff8a3d,#ffd479,#7ee0c0,#5aa9ff);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Samsung One",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#stars{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 14px 4px;
+  background:linear-gradient(180deg,rgba(4,6,13,.92),rgba(4,6,13,0))}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand .orb{width:26px;height:26px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 32% 30%,#bff3ff,#3b8ed6 45%,#123a63 75%,#071427);
+  box-shadow:0 0 14px rgba(96,180,255,.55)}
+.brand h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.brand .sub{display:none;font-size:12px;color:var(--dim);font-weight:600}
+.modes{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none;padding:2px}
+.modes::-webkit-scrollbar{display:none}
+.mode{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(16,23,40,.72);color:var(--dim);font-size:13.5px;font-weight:700;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.mode .ico{font-size:15px;line-height:1}
+.mode[aria-selected="true"]{color:#08131f;background:var(--accent);border-color:var(--accent);
+  box-shadow:0 4px 18px rgba(255,168,107,.28)}
+.mode:active{transform:scale(.98)}
+.mode.hist[aria-selected="true"]{box-shadow:0 4px 18px rgba(255,207,110,.3)}
+.navsep{width:1px;height:26px;background:var(--line);margin:0 3px;flex:0 0 auto;align-self:center}
+.yearbadge{position:absolute;left:14px;top:2px;z-index:3;display:flex;flex-direction:column;gap:2px;
+  pointer-events:none;padding:5px 13px 7px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(8,13,24,.78),rgba(8,13,24,.12));border:1px solid var(--line)}
+.yearbadge[hidden]{display:none}
+.yearbadge b{font-size:23px;font-weight:900;letter-spacing:-.03em;color:#fff6df;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.yearbadge span{font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.arealegend{position:absolute;left:14px;top:88px;z-index:3;display:flex;flex-wrap:wrap;gap:5px;max-width:44%;pointer-events:none}
+.arealegend[hidden]{display:none}
+.arealegend span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#e8f2ff;
+  background:rgba(8,14,26,.72);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.arealegend i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:0 0 auto}
+
+/* ---------- main ---------- */
+main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 4px}
+#stage{position:relative;flex:1;min-width:0;min-height:0;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+.hint{position:absolute;left:14px;bottom:14px;top:auto;z-index:2;display:flex;align-items:center;gap:7px;
+  font-size:12.5px;color:var(--dim);background:rgba(8,13,24,.62);border:1px solid var(--line);
+  padding:7px 12px;border-radius:999px;pointer-events:none;transition:opacity .6s;backdrop-filter:blur(6px)}
+.hint.faded{opacity:0}
+.gctrl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:8px}
+.gbtn{width:46px;height:46px;border-radius:14px;background:rgba(13,20,35,.8);border:1px solid var(--line);
+  color:var(--ink);display:grid;place-items:center;backdrop-filter:blur(8px);transition:background .15s}
+.gbtn:active{background:rgba(40,58,92,.9)}
+.gbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gbtn.on{color:var(--mint);border-color:rgba(126,224,192,.5)}
+
+/* ---------- info card ---------- */
+#card{width:min(408px,40vw);margin:2px 14px 10px 6px;z-index:4;display:flex;flex-direction:column;
+  align-self:flex-start;max-height:calc(100% - 10px);
+  border-radius:22px;background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(16px);overflow:hidden}
+.card-scroll{padding:16px 18px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:11px;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 20px),rgba(0,0,0,.25));
+  mask-image:linear-gradient(180deg,#000 calc(100% - 20px),rgba(0,0,0,.25))}
+#eraBody{display:flex;flex-direction:column;gap:11px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--accent);text-transform:uppercase}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.time{font-size:14px;font-weight:800;color:var(--gold);letter-spacing:-.01em}
+#cardTitle{margin:0;font-size:22px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+#cardText{margin:0;font-size:15.5px;line-height:1.72;color:#dbe6f7}
+.legend{display:none;flex-wrap:wrap;gap:10px;font-size:12.5px;font-weight:700;color:var(--dim)}
+.legend.show{display:flex}
+.legend i{display:inline-block;width:20px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend .lgtrail{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 8px;border-radius:999px;
+  border:1px solid rgba(148,182,255,.2);background:rgba(255,255,255,.04);color:var(--dim);font:inherit;font-size:12.5px;font-weight:700}
+.legend .lgtrail.on{color:#c7f3e5;border-color:rgba(126,224,192,.5);background:rgba(126,224,192,.12)}
+.legend .lgtrail b{opacity:.4}
+.legend .lgtrail.on b{opacity:1}
+.stats{display:none;gap:8px}
+.stats.show{display:flex;flex-wrap:wrap}
+.stats span{font-size:12.5px;font-weight:700;color:#cfdcf0;background:rgba(255,255,255,.06);
+  border:1px solid rgba(148,182,255,.16);border-radius:10px;padding:6px 10px}
+.stats span b{color:var(--gold);margin-left:5px}
+.fact,.ask{border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.6;display:flex;gap:9px;align-items:flex-start}
+.fact.hide{display:none}
+.compare{display:none;flex-direction:column;gap:7px;border-radius:14px;padding:10px 12px;
+  background:rgba(143,214,255,.08);border:1px solid rgba(143,214,255,.28)}
+.compare.show{display:flex}
+.cmp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cmp-head span{font-size:12.5px;font-weight:800;color:#bfe3ff}
+.cmp-head button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(143,214,255,.38);
+  background:rgba(143,214,255,.14);color:#d9edff;font-size:12px;font-weight:800;white-space:nowrap}
+.cmp-head button:active{background:rgba(143,214,255,.26)}
+#cmpText{margin:0;font-size:14px;line-height:1.62;color:#d7e7f9}
+.visit{display:none;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.55;gap:9px;align-items:flex-start;
+  background:rgba(126,224,192,.09);border:1px solid rgba(126,224,192,.3);color:#c9f4e6}
+.visit.show{display:flex}
+.visit .lab{flex:0 0 auto;font-size:15px;line-height:1.5}
+.visit.trip{background:rgba(143,214,255,.09);border-color:rgba(143,214,255,.3);color:#d9edff}
+.made{display:none;align-items:flex-start;gap:9px;border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.5;
+  background:rgba(255,212,121,.1);border:1px solid rgba(255,212,121,.3);color:#ffe7b0;font-weight:700}
+.made.show{display:flex}
+.made .lab{flex:0 0 auto;font-size:15px;line-height:1.5}
+.cmp-mini{display:none;font-size:12.5px;line-height:1.55;color:#bcd9f2;
+  border-left:2px solid rgba(143,214,255,.5);padding:2px 0 2px 9px}
+.cmp-mini.show{display:block}
+.fact{background:rgba(255,212,121,.09);border:1px solid rgba(255,212,121,.28);color:#ffe7b0}
+.ask{background:rgba(126,224,192,.08);border:1px dashed rgba(126,224,192,.36);color:#c7f3e5}
+.fact .lab,.ask .lab{flex:0 0 auto;font-size:15px;line-height:1.5}
+.read{margin:0 18px 14px;min-height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15.5px;font-weight:800;color:#04211a;background:linear-gradient(180deg,#9aecd2,#54cbaa);
+  box-shadow:0 6px 20px rgba(84,203,170,.25)}
+.read:active{transform:scale(.99)}
+.read.playing{background:linear-gradient(180deg,#ffd9a8,#ffab6a);color:#2a1200;box-shadow:0 6px 20px rgba(255,171,106,.3)}
+
+/* impact stepper */
+#impact{margin:2px 0 0;display:none;flex-direction:column;gap:8px}
+#impact.show{display:flex}
+.stepper{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.step-btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(22,30,50,.7);
+  color:var(--dim);font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;padding:0 9px;text-align:left}
+.step-btn b{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.09);
+  font-size:11.5px;flex:0 0 auto;color:#cfd9ec}
+.step-btn[aria-pressed="true"]{color:#241000;background:var(--gold);border-color:var(--gold)}
+.step-btn[aria-pressed="true"] b{background:rgba(0,0,0,.16);color:#241000}
+.playbtn{min-height:44px;border-radius:12px;border:1px solid rgba(255,212,121,.35);background:rgba(255,212,121,.12);
+  color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.playbtn:active{background:rgba(255,212,121,.2)}
+
+/* site card */
+#siteBack{display:none;align-self:flex-start;min-height:38px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--dim);font-size:13px;font-weight:700}
+#card.site #siteBack{display:block}
+#card.site #eraBody{display:none}
+#card.site #siteBody{display:flex}
+#siteBody{display:none;flex-direction:column;gap:10px}
+.tagRow{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;color:var(--mint);border:1px solid rgba(126,224,192,.32);
+  background:rgba(126,224,192,.1);border-radius:999px;padding:4px 9px}
+
+/* ---------- this era's places ---------- */
+.pinlist{display:none;flex-direction:column;gap:7px}
+.pinlist.show{display:flex}
+.pinhead{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12px;font-weight:800;color:#bfe3ff;letter-spacing:-.01em}
+.pinhead span:last-child{color:var(--dim);font-weight:700}
+.pinchips{display:flex;flex-wrap:wrap;gap:5px}
+.pinchip{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px 0 8px;border-radius:999px;
+  border:1px solid rgba(255,212,121,.32);background:rgba(255,212,121,.1);color:#ffe7b0;
+  font-size:12.5px;font-weight:700;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.pinchip b{font-weight:800;color:var(--gold);font-size:13px;line-height:1}
+.pinchip:active{transform:scale(.98)}
+.pinchip.sel{background:var(--gold);border-color:var(--gold);color:#241000}
+.pinchip.sel b{color:#241000}
+
+/* ---------- timeline ---------- */
+footer{position:relative;z-index:5;padding:4px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(4,6,13,.96),rgba(4,6,13,.35))}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(16,23,40,.7);
+  color:var(--dim);font-size:13px;font-weight:700;white-space:nowrap;transition:background .15s,color .15s}
+.chip[aria-current="true"]{color:#08131f;background:var(--accent);border-color:var(--accent)}
+.timeline{display:flex;align-items:center;gap:10px}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(16,23,40,.75);
+  color:var(--ink);font-size:20px;display:grid;place-items:center;flex:0 0 auto}
+.nav:disabled{opacity:.35}
+input[type="range"]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:transparent;margin:0}
+input[type="range"]::-webkit-slider-runnable-track{height:12px;border-radius:8px;background:var(--track);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;
+  background:#fff;border:4px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.5),0 0 16px var(--accent)}
+input[type="range"]::-moz-range-track{height:12px;border-radius:8px;background:var(--track)}
+input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--accent)}
+.playmode{width:52px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(16,23,40,.75);
+  color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto}
+.playmode.on{color:#08131f;background:var(--gold);border-color:var(--gold)}
+.foot-note{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:rgba(166,182,209,.72);padding:6px 2px 0}
+.foot-note span:last-child{text-align:right}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px), (orientation:portrait){
+  header{padding:6px 10px 2px;gap:8px;flex-wrap:nowrap}
+  .brand h1{font-size:15px}
+  .brand .sub{display:none}
+  .brand .orb{width:22px;height:22px}
+  .modes{margin-left:auto;width:auto;order:0}
+  .mode{padding:0 10px;font-size:12.5px;min-height:42px}
+  .mode .ico{font-size:14px}
+  main{flex-direction:column;padding:0;min-height:0}
+  #stage{flex:1 1 auto;min-height:0}
+  #card{width:auto;margin:0 8px 6px;max-height:46%;flex:0 0 auto;align-self:stretch;min-height:0}
+  #card.site{max-height:66%}
+  .card-scroll{padding:12px 14px 4px;gap:8px}
+  .eyebrow{font-size:11px}
+  .time{font-size:13px}
+  #cardTitle{font-size:18.5px}
+  #cardText{font-size:14px;line-height:1.6}
+  .fact,.ask{font-size:13px;padding:7px 10px;line-height:1.55}
+  .read{margin:0 14px 10px;min-height:44px;font-size:14px}
+  footer{padding:2px 10px calc(8px + env(safe-area-inset-bottom))}
+  .chips{padding-bottom:6px}
+  .chip{min-height:36px;font-size:12px;padding:0 11px}
+  .gctrl{right:8px;bottom:8px;gap:6px;flex-direction:row}
+  .gbtn{width:44px;height:44px}
+  .hint{font-size:11.5px;padding:6px 10px;left:8px;bottom:60px;max-width:62%}
+  .yearbadge{left:8px;top:0;padding:3px 10px 5px}
+  .yearbadge b{font-size:18px}
+  .yearbadge span{font-size:10.5px}
+  .arealegend{left:8px;top:64px;max-width:52%;gap:4px}
+  .arealegend span{font-size:10.5px;padding:3px 7px}
+  .navsep{height:22px;margin:0 1px}
+  #cmpText{font-size:13px}
+  .pinchips{gap:5px}
+  .pinchip{min-height:33px;font-size:11.5px;padding:0 9px 0 7px}
+  .visit{font-size:12.5px;padding:8px 10px}
+  .made{font-size:12.5px;padding:8px 10px}
+  .foot-note{display:none}
+  .nav{width:40px;height:40px}
+  .playmode{width:44px;height:40px}
+}
+@media (max-width:600px){
+  header{flex-wrap:wrap;row-gap:4px}
+  #stage{min-height:40vh}
+  #card{max-height:50%}
+  .legend{font-size:11.5px;gap:8px}
+  .brand h1{font-size:14.5px}
+  .modes{width:100%;margin-left:0;order:3;gap:4px}
+  .mode{flex:1;justify-content:center;padding:0 2px;font-size:11px;min-height:40px;gap:3px}
+  .mode .ico{font-size:12px}
+  #card{max-height:45%}
+  #card.site{max-height:60%}
+  .stepper{gap:5px}
+  .step-btn{font-size:12px;padding:0 6px}
+}
+@media (max-height:520px){
+  .brand .sub{display:none}
+  .chips{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header>
+  <div class="brand">
+    <span class="orb" aria-hidden="true"></span>
+    <div>
+      <h1>은서의 지구 역사 탐험</h1>
+      <div class="sub">46억 년을 손끝으로</div>
+    </div>
+  </div>
+  <nav class="modes" role="tablist" aria-label="탐험 모드">
+    <button class="mode" role="tab" data-mode="origins" aria-selected="true"><span class="ico">🔥</span>원시 지구</button>
+    <button class="mode" role="tab" data-mode="drift" aria-selected="false"><span class="ico">🌍</span>대륙 이동</button>
+    <button class="mode" role="tab" data-mode="humans" aria-selected="false"><span class="ico">🧭</span>인류의 여행</button>
+    <span class="navsep" aria-hidden="true"></span>
+    <button class="mode hist" role="tab" data-mode="korea" aria-selected="false"><span class="ico">🏛</span>한국사</button>
+    <button class="mode hist" role="tab" data-mode="world" aria-selected="false"><span class="ico">🌏</span>세계사</button>
+    <span class="navsep" aria-hidden="true"></span>
+    <button class="mode" role="tab" data-mode="alive" aria-selected="false"><span class="ico">🌤</span>살아있는 지구</button>
+  </nav>
+</header>
+
+<main>
+  <section id="stage" aria-label="지구본">
+    <div class="yearbadge" id="yearBadge" hidden><b id="ybYear"></b><span id="ybSub"></span></div>
+    <div class="arealegend" id="areaLegend" hidden></div>
+    <div class="hint" id="hint">👆 끌어서 돌리고, 두 손가락으로 크게</div>
+    <div class="gctrl">
+      <button class="gbtn" id="zoomIn" aria-label="확대"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="gbtn" id="zoomOut" aria-label="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button class="gbtn" id="goKorea" aria-label="한반도로 이동"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></button>
+      <button class="gbtn on" id="spinBtn" aria-label="자전 켜기·끄기" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M20 8a8.5 8.5 0 1 0 1 6"/><path d="M20 3.5V8h-4.5"/></svg></button>
+    </div>
+  </section>
+
+  <aside id="card" aria-live="polite">
+    <div class="card-scroll">
+      <button id="siteBack">← 시대 설명으로</button>
+      <div id="eraBody">
+        <div class="eyebrow"><span class="dot"></span><span id="eraName">원시 지구</span></div>
+        <div class="time" id="eraTime">45억 4천만 년 전</div>
+        <h2 id="cardTitle">제목</h2>
+        <p id="cardText">설명</p>
+        <div class="pinlist" id="pinList">
+          <div class="pinhead"><span id="pinHeadLab">📍 이 시대, 눌러서 찾아가요</span><span id="pinCount"></span></div>
+          <div class="pinchips" id="pinChips"></div>
+        </div>
+        <div class="fact"><span class="lab">💡</span><span id="cardFact">재미있는 사실</span></div>
+        <div class="legend" id="cardLegend"></div>
+        <div class="stats" id="cardStats"></div>
+        <div class="ask"><span class="lab">🤔</span><span id="cardAsk">생각해 보기</span></div>
+        <div class="compare" id="compare" hidden>
+          <div class="cmp-head"><span id="cmpLab">🌏 이때 세계는</span><button id="cmpGo">세계사로 보기 →</button></div>
+          <p id="cmpText"></p>
+        </div>
+        <div id="impact">
+          <div class="stepper">
+            <button class="step-btn" data-stage="0" aria-pressed="true"><b>1</b>접근</button>
+            <button class="step-btn" data-stage="1" aria-pressed="false"><b>2</b>충돌</button>
+            <button class="step-btn" data-stage="2" aria-pressed="false"><b>3</b>파편 고리</button>
+            <button class="step-btn" data-stage="3" aria-pressed="false"><b>4</b>달 탄생</button>
+          </div>
+          <button class="playbtn" id="impactPlay">▶ 네 단계 이어 보기</button>
+        </div>
+      </div>
+      <div id="siteBody">
+        <div class="eyebrow"><span class="dot"></span><span id="siteKind">유적</span></div>
+        <div class="time" id="siteTime"></div>
+        <h2 id="siteTitle"></h2>
+        <div class="made" id="siteMade"><span class="lab">🕰</span><span id="siteMadeText"></span></div>
+        <p id="siteText"></p>
+        <div class="fact" id="siteFact"><span class="lab">💡</span><span id="siteFactText"></span></div>
+        <div class="visit trip" id="siteTravel"><span class="lab">✈️</span><span id="siteTravelText"></span></div>
+        <div class="visit" id="siteVisit"><span class="lab">🏛</span><span id="siteVisitText"></span></div>
+        <div class="cmp-mini" id="siteCompare"></div>
+        <div class="tagRow" id="siteTags"></div>
+      </div>
+    </div>
+    <button class="read" id="readBtn">🔊 읽어 주기</button>
+  </aside>
+</main>
+
+<footer>
+  <div class="chips" id="chips" role="tablist" aria-label="시대"></div>
+  <div class="timeline">
+    <button class="nav" id="prevBtn" aria-label="이전 시대">‹</button>
+    <input type="range" id="slider" min="0" max="14" step="1" value="0" aria-label="시대 이동">
+    <button class="nav" id="nextBtn" aria-label="다음 시대">›</button>
+    <button class="playmode" id="autoBtn" aria-label="자동 넘김" aria-pressed="false">▶</button>
+  </div>
+  <div class="foot-note"><span>그림과 옛 나라 영역은 이해를 돕기 위해 단순하게 그린 개략도예요.</span><span>출처: NASA·USGS·Smithsonian·한국민족문화대백과 등 공개 자료를 바탕으로 재구성</span></div>
+</footer>
+
+<script>
+/* =========================================================
+   DATA — 땅 모양, 대륙 이동, 시대 이야기 (모두 이 파일 안에 있음)
+   ========================================================= */
+var LAND = {
+  africa: [[37,10],[33,10],[32,22],[31,32],[24,35],[15,39],[12,43],[11,51],[2,42],[-1,41],[-6,39],[-12,40],[-17,40],[-22,36],[-26,33],[-30,31],[-34,27],[-35,20],[-33,18],[-27,15],[-22,14],[-17,12],[-9,12],[-4,10],[2,9],[5,5],[5,-2],[4,-7],[7,-13],[11,-16],[15,-17],[21,-17],[26,-14],[31,-10],[35,-6],[37,1]],
+  southamerica: [[12,-72],[11,-63],[9,-60],[6,-53],[4,-51],[0,-50],[-3,-43],[-5,-36],[-9,-35],[-13,-38],[-18,-39],[-23,-42],[-25,-48],[-30,-51],[-34,-53],[-38,-57],[-39,-62],[-42,-65],[-47,-66],[-51,-69],[-54,-68],[-55,-66],[-53,-71],[-52,-74],[-48,-75],[-44,-73],[-40,-73],[-36,-72],[-33,-71],[-30,-71],[-26,-70],[-23,-70],[-20,-70],[-16,-74],[-14,-76],[-10,-78],[-5,-81],[-2,-80],[1,-79],[6,-77],[9,-76]],
+  northamerica: [[71,-156],[70,-141],[70,-128],[68,-104],[66,-96],[64,-88],[62,-82],[60,-78],[58,-77],[54,-79],[51,-80],[48,-88],[45,-82],[43,-79],[45,-71],[44,-66],[42,-70],[41,-72],[38,-75],[35,-76],[33,-79],[31,-81],[27,-80],[25,-81],[26,-82],[29,-90],[28,-96],[25,-97],[22,-97],[18,-95],[16,-94],[15,-92],[13,-87],[9,-82],[8,-77],[9,-80],[12,-84],[16,-88],[19,-91],[21,-97],[24,-104],[27,-110],[30,-113],[34,-118],[38,-123],[43,-124],[48,-125],[52,-131],[57,-136],[59,-140],[60,-147],[58,-153],[59,-163],[55,-162],[58,-157],[62,-165],[66,-164],[69,-163]],
+  eurasia: [[43,-9],[44,-1],[47,-2],[49,-4],[50,1],[53,5],[55,8],[57,8],[58,11],[63,10],[66,12],[69,18],[71,25],[70,31],[68,40],[67,47],[70,53],[73,57],[70,63],[71,70],[74,80],[76,90],[76,100],[74,110],[73,120],[71,128],[70,136],[68,145],[66,160],[65,172],[66,180],[62,177],[60,166],[57,157],[53,155],[50,143],[46,138],[42,131],[39,126],[35,126],[34,120],[30,122],[25,119],[21,115],[15,109],[10,105],[3,103],[1,104],[6,99],[11,98],[16,96],[20,92],[22,90],[24,88],[27,89],[27,84],[29,78],[30,74],[27,70],[25,66],[24,62],[25,57],[23,52],[16,52],[13,45],[16,42],[22,38],[26,36],[29,35],[31,34],[33,36],[36,32],[36,28],[37,25],[38,23],[40,20],[41,16],[44,12],[44,8],[43,3],[43,-1]],
+  india: [[24,67],[28,70],[32,74],[35,77],[33,82],[29,88],[26,90],[23,88],[20,86],[16,84],[12,80],[8,77],[9,75],[13,74],[18,73],[21,70]],
+  australia: [[-11,131],[-12,142],[-17,146],[-25,153],[-33,151],[-38,145],[-35,138],[-32,132],[-34,124],[-31,115],[-22,114],[-18,122],[-14,127]],
+  antarctica: [[-70,0],[-72,40],[-70,80],[-68,120],[-72,160],[-70,200],[-68,240],[-70,280],[-72,320],[-70,360],[-90,360],[-90,0]],
+  greenland: [[83,-35],[81,-20],[76,-18],[70,-22],[60,-43],[65,-53],[70,-55],[76,-60],[80,-58],[83,-45]],
+  madagascar: [[-12,49],[-16,50],[-25,47],[-25,44],[-16,44]],
+  japan: [[45,142],[42,141],[38,140],[35,136],[33,131],[31,130],[34,132],[36,137],[40,140],[43,145]],
+  uk: [[58,-5],[54,0],[51,1],[50,-5],[53,-4],[56,-6]],
+  newguinea: [[-1,131],[-2,141],[-6,147],[-9,150],[-8,141],[-4,135]],
+  sumatra: [[5,95],[2,99],[-3,103],[-6,106],[-5,104],[-1,101],[3,97]],
+  borneo: [[6,117],[1,119],[-3,116],[-4,110],[1,109],[5,113]],
+  nz: [[-35,173],[-38,178],[-41,176],[-45,167],[-43,170],[-39,174]]
+};
+
+/* 어느 땅덩어리가 어느 판을 따라 움직이는지 */
+var PLATE_OF = {
+  africa:'africa', madagascar:'africa',
+  southamerica:'sa', northamerica:'na', greenland:'na',
+  eurasia:'eurasia', india:'india', japan:'eurasia', uk:'eurasia', sumatra:'eurasia', borneo:'eurasia',
+  australia:'australia', newguinea:'australia', nz:'australia',
+  antarctica:'antarctica'
+};
+
+/* 대륙 이동 4단계 장면에서 각 판이 얼마나 움직이는지 [위도, 경도] */
+var DRIFT_KEYS = ['gondwana','pangaea','jurassic','now'];
+var DRIFT = {
+  gondwana: { africa:[-35,-5],  sa:[-35,25], na:[-5,60],  eurasia:[-25,0],  antarctica:[10,-160], australia:[-25,-70], india:[-45,-30] },
+  pangaea:  { africa:[-12,-5],  sa:[-12,40], na:[0,62],   eurasia:[9,17],   antarctica:[20,-160], australia:[-28,-78], india:[-42,-38] },
+  jurassic: { africa:[-8,-5],   sa:[-8,25],  na:[8,40],   eurasia:[4,8],    antarctica:[12,-140], australia:[-18,-55], india:[-28,-25] },
+  now:      { africa:[0,0], sa:[0,0], na:[0,0], eurasia:[0,0], antarctica:[0,0], australia:[0,0], india:[0,0] }
+};
+
+/* 초기의 작은 땅덩어리(크라톤) */
+var CRATONS = [
+  [[6,12],[10,20],[7,27],[0,30],[-6,25],[-8,17],[-2,12]],
+  [[62,-108],[66,-96],[60,-88],[54,-96],[56,-104]],
+  [[28,68],[32,78],[26,84],[20,78],[22,70]],
+  [[-18,112],[-22,124],[-29,122],[-31,113],[-25,110]],
+  [[-24,-54],[-28,-46],[-34,-48],[-34,-56],[-28,-58]],
+  [[32,8],[35,18],[30,20],[28,12]],
+  [[-34,20],[-38,26],[-42,22],[-40,16]]
+];
+
+var KOREA = { lat: 36.5, lon: 127.5 };
+
+/* ---------- 인류의 여행 지점 ---------- */
+var SITES_HUMAN = [
+  { id:'old', name:'올두바이 협곡', lat:-3, lon:35.3, min:0, tags:['탄자니아','도구'],
+    text:'아주 오래된 돌도구가 처음 발견된 곳이에요. 이곳 사람들은 돌을 깨서 날카로운 칼을 만들었어요.' },
+  { id:'afar', name:'아파르 계곡', lat:11, lon:40.8, min:0, tags:['에티오피아','루시'],
+    text:'"루시"라는 320만 년 전 여성 조상의 뼈가 여기서 나왔어요. 루시는 두 발로 걸었어요.' },
+  { id:'dmanisi', name:'드마니시', lat:41.3, lon:44.4, min:1, tags:['조지아','호모 에렉투스'],
+    text:'아프리카 밖에서 발견된 가장 오래된 사람 뼈가 있어요. 약 180만 년 전, 사람들이 처음으로 아프리카를 나왔어요.' },
+  { id:'java', name:'자바섬', lat:-7.5, lon:110, min:1, tags:['인도네시아','호모 에렉투스'],
+    text:'"자바 원인" 뼈가 나온 곳이에요. 더운 섬까지 걸어서 갈 수 있었어요.' },
+  { id:'zhoukoudian', name:'베이징 주구점', lat:39.7, lon:115.9, min:1, tags:['중국','불'],
+    text:'동굴에서 불을 피운 흔적이 발견됐어요. 사람들이 추위를 이기고 밤에도 밝게 지낼 수 있게 되었어요.' },
+  { id:'omo', name:'오모 계곡', lat:5, lon:36, min:2, tags:['에티오피아','호모 사피엔스'],
+    text:'지금 우리와 같은 사람(호모 사피엔스)의 가장 오래된 뼈가 나왔어요. 약 23만 년 전이에요.' },
+  { id:'blombos', name:'블롬보스 동굴', lat:-34.4, lon:21.2, min:2, tags:['남아프리카','그림'],
+    text:'7만 5천 년 전 사람이 붉은 흙으로 그림을 그리고 구슬을 만들었어요. 마음을 표현하기 시작한 거예요.' },
+  { id:'sahul', name:'호주 북부', lat:-12, lon:133, min:3, tags:['호주','뗏목'],
+    text:'사람들은 배를 타고 바다를 건너 호주에 닿았어요. 지금까지 알려진 가장 오래된 항해 중 하나예요.' },
+  { id:'bering', name:'베링 육지 다리', lat:65, lon:-170, min:4, tags:['빙하기','육교'],
+    text:'빙하기에는 바닷물이 얼음이 되어 바다가 낮아졌어요. 그래서 아시아와 아메리카가 땅으로 이어졌어요.' },
+  { id:'clovis', name:'클로비스', lat:34.5, lon:-103, min:4, tags:['미국','사냥'],
+    text:'아메리카에 도착한 사람들이 만든 창끝이에요. 매머드를 사냥했어요.' },
+  { id:'seokjangni', name:'공주 석장리', lat:36.5, lon:127.2, min:3, tags:['한국','구석기'],
+    text:'우리나라의 대표적인 구석기 유적이에요. 사람들이 강가에서 돌도구를 만들고 사냥했어요.' },
+  { id:'chauvet', name:'쇼베 동굴', lat:44.4, lon:4.4, min:3, tags:['프랑스','동굴 벽화'],
+    text:'3만 6천 년 전 사람이 동굴 벽에 말과 사자를 그렸어요. 지금도 선명하게 남아 있어요.' }
+];
+
+/* ---------- 살아있는 지구 지점 ---------- */
+var SITES_ALIVE = [
+  { id:'seoul', name:'서울', lat:37.6, lon:127, tags:['한국','온대'],
+    text:'우리가 사는 곳은 사계절이 뚜렷한 온대 기후예요. 여름은 덥고 겨울은 추워요.' },
+  { id:'shanghai', name:'상하이', lat:31.2, lon:121.5, tags:['중국','온대'],
+    text:'은서가 지금 살고 있는 도시예요. 바다 옆에 있어서 습하고 비가 자주 와요.' },
+  { id:'sahara', name:'사하라 사막', lat:23, lon:10, tags:['아프리카','건조'],
+    text:'1년에 비가 거의 오지 않아요. 낮에는 아주 덥고 밤에는 쌀쌀해요.' },
+  { id:'amazon', name:'아마존', lat:-3, lon:-60, tags:['브라질','열대'],
+    text:'1년 내내 덥고 비가 많이 와요. 지구에서 가장 많은 생물이 사는 숲이에요.' },
+  { id:'london', name:'런던', lat:51.5, lon:-0.1, tags:['영국','온대'],
+    text:'위도가 높은데도 따뜻해요. 바다에서 부는 바람이 열을 데려오기 때문이에요.' },
+  { id:'sydney', name:'시드니', lat:-33.9, lon:151.2, tags:['호주','온대'],
+    text:'남반구에 있어서 12월이 여름이에요. 우리와 계절이 반대예요.' },
+  { id:'antarctic', name:'남극', lat:-75, lon:0, tags:['극지','얼음'],
+    text:'지구에서 가장 추운 곳이에요. 얼음이 아주 두껍고, 여름에도 영하예요.' },
+  { id:'nairobi', name:'나이로비', lat:-1.3, lon:36.8, tags:['케냐','적도'],
+    text:'적도 근처라서 1년 내내 따뜻해요. 하지만 높은 산 위라서 아침엔 서늘해요.' }
+];
+
+/* =========================================================
+   DATA — 시대별 이야기와 지구 모습
+   ========================================================= */
+function G(o){
+  var base = { seaT:[46,132,188], seaB:[4,26,52], land:[92,136,92], atm:[130,205,250],
+               magma:0, ice:0, cratons:0, continents:1, clouds:.2, moon:.4,
+               bands:0, night:0, drift:3, routes:0, markers:0 };
+  for (var k in o) base[k] = o[k];
+  return base;
+}
+
+var MODES = {
+  origins: {
+    name:'원시 지구', icon:'🔥', accent:'#ffa86b',
+    track:'linear-gradient(90deg,#ff5a1f,#ffb347,#ffe6b0,#8fe3ff,#7ee0c0)',
+    start:{ lon:10, lat:12 },
+    steps:[
+      { short:'불덩이 지구', time:'45억 4천만 년 전', title:'지구가 막 태어났어요',
+        text:'지구는 아주 뜨거운 불덩이였어요. 돌이 녹아 된 마그마 바다가 출렁였고, 하늘에서는 운석이 비처럼 쏟아졌어요. 이때 지구는 아주 빨리 돌아서 하루가 5시간쯤밖에 안 됐대요.',
+        fact:'지구가 태어났을 때 하루는 5시간! 지금의 24시간보다 훨씬 짧았어요.',
+        ask:'불덩이 지구에 물을 부으면 어떻게 될까요?',
+        stats:[{k:'하루 길이', v:'5시간'},{k:'달', v:'아직 없음'}],
+        g:G({ seaT:[255,196,92], seaB:[122,26,4], land:[72,58,54], atm:[255,152,84], magma:1, continents:0, cratons:0, clouds:0, moon:0, drift:3 }) },
+
+      { short:'달의 탄생', time:'45억 1천만 년 전', title:'테이아가 들이받았어요',
+        text:'화성만 한 작은 행성 "테이아"가 지구와 부딪혔어요. 부딪힌 조각들이 둥글게 모여 달이 되었어요. 처음엔 달이 아주 가까이 있어서 하늘을 꽉 채울 만큼 크게 보였어요.',
+        fact:'달은 1년에 3.8cm씩 멀어지고 있어요. 지금도 조금씩 멀어지는 중!',
+        ask:'달이 없었다면 지구는 어땠을까요?',
+        stats:[{k:'하루 길이', v:'5시간'},{k:'달까지', v:'2만 km'}],
+        impact:true,
+        g:G({ seaT:[255,148,58], seaB:[96,18,2], land:[80,60,52], atm:[255,150,110], magma:.78, continents:0, clouds:0, moon:1, drift:3 }) },
+
+      { short:'첫 바다', time:'42억 년 전', title:'비가 수백만 년 동안 내렸어요',
+        text:'지구가 조금씩 식자 수증기가 구름이 되고, 아주 오랜 시간 비가 내려 바다가 생겼어요. 뜨거운 바다였지만, 이제 물이 있는 행성이 되었어요.',
+        fact:'처음 바다는 100도가 넘는 뜨거운 물이었대요.',
+        ask:'바닷물은 왜 짤까요?',
+        stats:[{k:'하루 길이', v:'6시간'},{k:'달까지', v:'10만 km'}],
+        g:G({ seaT:[56,140,166], seaB:[5,28,48], land:[78,92,84], atm:[126,200,235], magma:.2, continents:0, cratons:1, clouds:.55, moon:.85, drift:3 }) },
+
+      { short:'첫 생명', time:'35억 년 전', title:'아주 작은 생물이 나타났어요',
+        text:'바다 속에서 아주 작은 생물이 태어났어요. 눈으로 볼 수 없을 만큼 작은 미생물이지만, 지구 모든 생명의 조상이에요. 미생물이 층층이 쌓여 만든 돌이 지금도 호주에 남아 있어요.',
+        fact:'생명이 산 시간은 35억 년. 공룡이 산 1억 6천만 년보다 훨씬 길어요.',
+        ask:'눈에 보이지 않는 생물도 우리에게 중요할까요?',
+        g:G({ seaT:[42,126,146], seaB:[4,26,42], land:[86,104,80], atm:[130,210,220], magma:.07, continents:0, cratons:1, clouds:.35, moon:.72, drift:3 }) },
+
+      { short:'산소 대폭발', time:'24억 년 전', title:'숨 쉴 수 있는 하늘이 생겼어요',
+        text:'바다의 미생물이 햇빛으로 양분을 만들면서 산소를 내뿜었어요. 산소는 바다의 철과 만나 녹이 슬었고, 하늘이 맑아지기 시작했어요. 이때부터 산소로 숨 쉬는 생물이 살 수 있게 되었어요.',
+        fact:'그때 만들어진 산소가 쌓여 지금 우리가 숨 쉬는 공기가 되었어요.',
+        ask:'산소가 갑자기 많아지면 옛 생물에게는 어떤 일이 생겼을까요?',
+        g:G({ seaT:[40,112,168], seaB:[4,26,52], land:[92,96,86], atm:[130,200,245], magma:.02, continents:0, cratons:1, clouds:.25, moon:.62, drift:3 }) },
+
+      { short:'눈덩이 지구', time:'7억 년 전', title:'지구가 온통 얼음에 덮였어요',
+        text:'지구가 아주 추워져서 북극부터 남극까지 온몸이 얼음에 덮였어요. 우주에서 보면 커다란 눈덩이 같았대요. 그래도 두꺼운 얼음 아래 바다에는 생명이 살아 있었어요.',
+        fact:'눈덩이 지구가 녹은 뒤에 생명이 갑자기 다양해졌어요.',
+        ask:'얼음 아래에서 어떻게 생명이 살 수 있었을까요?',
+        g:G({ seaT:[208,234,248], seaB:[142,182,214], land:[204,224,238], atm:[190,230,255], ice:1, continents:0, cratons:.5, clouds:.12, moon:.55, drift:3 }) },
+
+      { short:'생명 폭발', time:'5억 4천만 년 전', title:'생명이 한꺼번에 늘어났어요',
+        text:'얼음이 녹고 바다가 따뜻해지자 생명이 눈을 뜨기 시작했어요. 단단한 껍데기와 다리가 있는 생물이 나타났고, "눈"이 생겨 서로를 볼 수 있게 되었어요. 이때 처음으로 여러 동물이 한꺼번에 등장했어요.',
+        fact:'캄브리아기 바다에는 지금은 없는 이상한 모양의 동물이 아주 많았어요.',
+        ask:'동물에게 눈이 생기면 무엇이 달라질까요?',
+        stats:[{k:'하루 길이', v:'21시간'},{k:'달까지', v:'30만 km'}],
+        g:G({ seaT:[46,132,188], seaB:[4,26,52], land:[96,124,84], atm:[130,205,250], magma:0, cratons:0, continents:1, drift:0, clouds:.18, moon:.5 }) }
+    ]
+  },
+
+  drift: {
+    name:'대륙 이동', icon:'🌍', accent:'#7ee0c0',
+    track:'linear-gradient(90deg,#2f7fb8,#57b98b,#c9b06a,#8fd6a8,#5aa9ff)',
+    start:{ lon:58, lat:16 },
+    steps:[
+      { short:'5.4억 캄브리아기', time:'5억 4천만 년 전', title:'남쪽에 큰 땅이 모여 있었어요',
+        text:'아주 먼 옛날, 대륙은 지금과 전혀 다른 자리에 있었어요. 남쪽에는 여러 땅이 모여 큰 덩어리를 이루고, 그 사이로 얕고 따뜻한 바다가 넓게 펼쳐졌어요.',
+        fact:'이 시대의 바다는 지금보다 훨씬 얕고 따뜻했어요.',
+        ask:'대륙이 움직인다는 걸 어떻게 알 수 있을까요?',
+        legend:[{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        g:G({ seaT:[48,132,186], seaB:[4,24,50], land:[104,132,88], drift:0 }) },
+
+      { short:'2.5억 판게아', time:'2억 5천만 년 전', title:'모든 대륙이 하나로 붙었어요',
+        text:'대륙들이 서로 밀고 당기다가 하나로 뭉쳤어요. 이 거대한 땅을 "판게아"라고 불러요. 주변에는 거대한 바다 하나가 지구를 감싸고 있었어요.',
+        fact:'판게아는 "모두"라는 뜻이에요. 하나뿐인 대륙이라는 말이지요.',
+        ask:'하나로 붙은 대륙은 어떻게 다시 갈라졌을까요?',
+        legend:[{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        g:G({ seaT:[40,122,176], seaB:[4,24,48], land:[140,120,80], drift:1 }) },
+
+      { short:'2억 트라이아스기', time:'2억 년 전', title:'판게아가 갈라지기 시작했어요',
+        text:'땅 밑에서 올라온 뜨거운 힘이 판게아를 쪼개기 시작했어요. 갈라진 틈으로 바닷물이 들어와 새로운 바다가 생겼어요. 이 무렵 작은 공룡들이 나타났어요.',
+        fact:'첫 공룡은 지금의 남아메리카 근처에서 태어났어요.',
+        ask:'공룡이 살던 때의 지구는 지금보다 더 뜨거웠을까요?',
+        legend:[{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        g:G({ seaT:[42,126,182], seaB:[4,24,48], land:[124,112,78], drift:1.45 }) },
+
+      { short:'1.5억 쥐라기', time:'1억 5천만 년 전', title:'대서양이 활짝 열렸어요',
+        text:'아메리카가 아프리카에서 점점 멀어지면서 그 사이로 대서양이 열렸어요. 육지에는 거대한 공룡이 가득했고, 하늘에는 익룡이 날았어요.',
+        fact:'쥐라기의 하루는 지금보다 30분쯤 짧았어요.',
+        ask:'1억 5천만 년 뒤에는 대륙이 어떻게 변해 있을까요?',
+        legend:[{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        g:G({ seaT:[44,130,190], seaB:[4,24,50], land:[104,140,86], drift:2 }) },
+
+      { short:'6600만 백악기 끝', time:'6600만 년 전', title:'소행성이 떨어졌어요',
+        text:'공룡이 오래도록 살던 어느 날, 도시만 한 소행성이 멕시코 유카탄 반도에 떨어졌어요. 먼지가 하늘을 덮어 해가 가려졌고, 큰 공룡들은 살아남지 못했어요.',
+        fact:'그때의 흔적이 지금도 멕시코 바다 밑에 남아 있어요.',
+        ask:'공룡이 없었다면 지금 지구에는 누가 살고 있을까요?',
+        legend:[{c:'#ffd479', t:'소행성 충돌 자리', dot:1},{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        g:G({ seaT:[44,128,186], seaB:[4,24,50], land:[96,140,90], drift:2.6, meteor:1 }) },
+
+      { short:'2000만 신생대', time:'2000만 년 전', title:'대륙이 지금 모양이 되었어요',
+        text:'인도가 아시아와 부딪혀 히말라야 산맥이 솟아올랐어요. 대륙들은 거의 지금 자리에 왔고, 포유동물이 크게 늘어났어요.',
+        fact:'인도는 1년에 5cm씩 아시아를 밀어 올리고 있어요.',
+        ask:'히말라야 산은 왜 계속 높아질까요?',
+        legend:[{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        g:G({ seaT:[46,132,192], seaB:[4,26,54], land:[92,132,88], drift:3 }) },
+
+      { short:'지금', time:'오늘', title:'일곱 개의 대륙, 그리고 한반도',
+        text:'지금 지구에는 일곱 개의 큰 대륙이 있어요. 한반도는 아주 오래된 땅으로, 아주 먼 옛날에는 적도 근처를 지나 지금 자리에 왔어요. 대륙은 오늘도 1년에 몇 cm씩 움직이고 있어요.',
+        fact:'한반도는 5억 년 전에 적도 근처에 있었어요. 손톱이 자라는 속도로 움직여 지금 자리에 왔어요.',
+        ask:'한반도는 앞으로 어디로 갈까요?',
+        stats:[{k:'하루 길이', v:'24시간'},{k:'달까지', v:'38만 km'}],
+        legend:[{c:'#7ee0c0', t:'한반도 자리·걸어온 길', dot:1, trail:1}],
+        cam:{ lon:118, lat:26 },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3 }) }
+    ]
+  },
+
+  humans: {
+    name:'인류의 여행', icon:'🧭', accent:'#ffd479',
+    track:'linear-gradient(90deg,#c98a4b,#ffd479,#ffa86b,#7ee0c0,#5aa9ff)',
+    start:{ lon:52, lat:16 },
+    steps:[
+      { short:'700만 년 전', time:'700만 년 전', title:'아프리카에서 두 발로 걷다',
+        text:'아프리카의 숲이 줄어들자, 사람의 먼 조상은 나무에서 내려와 두 발로 걷기 시작했어요. 두 손이 자유로워져 도구를 만들 수 있게 되었어요.',
+        fact:'두 발로 걸으면 손이 자유로워져요. 사람이 커진 비결이에요.',
+        ask:'두 발로 걸으면 어떤 점이 편할까요?',
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, routes:0, markers:0 }) },
+
+      { short:'200만 년 전', time:'200만 년 전', title:'호모 에렉투스, 아프리카를 떠나다',
+        text:'키가 크고 다리가 긴 사람이 나타났어요. 이들은 돌도구를 들고 아프리카를 벗어나 아시아와 유럽으로 퍼져 나갔어요. 지금의 조지아, 인도네시아, 중국까지 걸어갔어요.',
+        fact:'호모 에렉투스는 100만 년 넘게 같은 도구를 쓰며 살았어요.',
+        ask:'처음 아프리카를 떠난 사람들은 왜 떠났을까요?',
+        legend:[{c:'#ffb46e', t:'호모 에렉투스의 길'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, routes:1, markers:1 }) },
+
+      { short:'30만 년 전', time:'30만 년 전', title:'우리, 호모 사피엔스의 탄생',
+        text:'지금 우리와 같은 사람이 아프리카에서 태어났어요. 머리가 커지고, 생각을 말로 나누고, 그림을 그리기 시작했어요.',
+        fact:'지구의 모든 사람은 아프리카의 한 무리에서 이어졌어요.',
+        ask:'사람은 왜 말을 하게 되었을까요?',
+        legend:[{c:'#ffb46e', t:'호모 에렉투스의 길'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, routes:1, markers:1 }) },
+
+      { short:'6만 년 전', time:'6만 년 전', title:'지구 곳곳으로 대이동',
+        text:'사람들이 무리를 지어 바닷가를 따라 걸어가고, 배를 타고 바다를 건넜어요. 유럽에는 동굴 벽화를 남기고, 동아시아에는 4만 년 전에 도착했어요.',
+        fact:'호주까지 배를 타고 건넌 것은 인류 최초의 긴 항해 중 하나예요.',
+        ask:'지도도 나침반도 없이 어떻게 길을 찾았을까요?',
+        legend:[{c:'#ffb46e', t:'호모 에렉투스'},{c:'#7ee0c0', t:'호모 사피엔스'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, routes:2, markers:1 }) },
+
+      { short:'2만 년 전', time:'2만 년 전', title:'빙하기, 육지 다리가 생겼어요',
+        text:'빙하기에는 바닷물이 얼음이 되어 바다가 낮아졌어요. 그래서 지금은 물에 잠긴 땅이 드러나, 아시아와 아메리카가 걸어서 이어졌어요.',
+        fact:'그때 바닷물은 지금보다 120m가량 낮았어요. 아파트 40층 높이예요.',
+        ask:'빙하기가 끝나면 육지 다리는 어떻게 되었을까요?',
+        legend:[{c:'#7ee0c0', t:'호모 사피엔스'},{c:'#ffd479', t:'빙하기 육지 다리'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[98,142,102], drift:3, routes:3, markers:1 }) },
+
+      { short:'지금', time:'지금', title:'인류가 지구 곳곳에 살아요',
+        text:'사람들은 사막, 숲, 높은 산, 얼음 대륙까지 지구 곳곳에 살아요. 서로 다른 모습이지만 모두 같은 인류예요.',
+        fact:'지구에는 지금 80억 명이 넘는 사람이 함께 살고 있어요.',
+        ask:'은서가 살고 싶은 곳은 어디인가요?',
+        legend:[{c:'#7ee0c0', t:'호모 사피엔스'},{c:'#ffd479', t:'빙하기 육지 다리'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, routes:4, markers:1 }) }
+    ]
+  },
+
+  alive: {
+    name:'살아있는 지구', icon:'🌤', accent:'#7fb8ff',
+    track:'linear-gradient(90deg,#7fb8ff,#7ee0c0,#ffd479,#ff9b7a,#a7c7ff)',
+    start:{ lon:60, lat:20 },
+    steps:[
+      { short:'다섯 기후대', time:'오늘의 지구', title:'지구는 다섯 개의 띠로 나뉘어요',
+        text:'적도 근처는 1년 내내 덥고, 극지방은 아주 추워요. 그 사이에는 사계절이 있는 곳이 있어요. 이렇게 기후가 다르기 때문에 사는 동물과 식물도 달라요.',
+        fact:'적도에서 극지방으로 갈수록 기온이 낮아지는 까닭은 햇빛이 비스듬히 들어오기 때문이에요.',
+        ask:'우리 집 근처는 어느 기후대에 속할까요?',
+        legend:[{c:'#96beff', t:'극지'},{c:'#6edcb4', t:'온대'},{c:'#ffcd6e', t:'열대'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:1, night:0 }) },
+
+      { short:'낮과 밤', time:'오늘의 지구', title:'지구가 돌아서 낮과 밤이 생겨요',
+        text:'지구는 하루에 한 번씩 스스로 돌아요. 태양을 향한 쪽은 낮이 되고, 반대쪽은 밤이 돼요. 지구가 돌지 않으면 한쪽은 계속 낮, 다른 쪽은 계속 밤이에요.',
+        fact:'지구는 1초에 465m씩 돌고 있어요. 눈치채지 못할 만큼 빠르지요.',
+        ask:'지구가 반대로 돌면 어떻게 될까요?',
+        stats:[{k:'하루', v:'24시간'},{k:'지구 한 바퀴', v:'약 4만 km'}],
+        legend:[{c:'#ffd479', t:'해가 비치는 낮'},{c:'#2b3f6b', t:'밤'}],
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:1 }) },
+
+      { short:'세계 여행', time:'오늘의 지구', title:'지구 곳곳을 눌러 보세요',
+        text:'지구본 위의 점을 누르면 그곳이 어떤 곳인지 알려 줘요. 같은 지구인데도 사는 모습이 이렇게 달라요.',
+        fact:'지구에는 사막, 숲, 초원, 얼음, 바다가 모두 있어요.',
+        ask:'가 보고 싶은 곳은 어디인가요?',
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:0, markers:2 }) }
+    ]
+  }
+};
+
+/* ---------- 사람들이 걸어간 길 ---------- */
+var ROUTES = {
+  erectus: [[2,36],[8,40],[14,44],[20,48],[25,55],[28,62],[28,68],[24,72],[18,76],[12,80],[6,86],[0,94],[-4,102],[-6,109],[-7,116],[-8,124],[-7,131]],
+  erectusNorth: [[28,68],[34,76],[38,86],[40,98],[40,108],[39.7,115.9]],
+  sapiensCoast: [[2,36],[6,40],[11,44],[16,50],[20,58],[24,66],[26,72],[22,78],[16,84],[10,90],[4,96],[-1,102],[-4,110],[-7,118],[-9,126],[-11,134],[-14,140],[-18,145],[-24,150],[-30,150],[-34,148]],
+  sapiensEurope: [[26,45],[33,40],[39,32],[44,24],[47,16],[50,8],[50,2]],
+  sapiensEast: [[30,58],[36,64],[42,70],[47,78],[51,88],[55,100],[58,114],[61,130],[64,148],[65,165],[65,178],[63,-172],[57,-158],[49,-144],[40,-132],[32,-120],[24,-108],[16,-98],[8,-88],[-2,-80],[-12,-74],[-22,-68],[-31,-62]],
+  bering: [[66,170],[65,-178],[64,-165]]
+};
+
+/* =========================================================
+   DATA — 대륙 이동: 시대별로 만들어진 지형 · 여행지
+   plate = 그 지형이 실려 있는 판. 판이 움직인 만큼 핀도 함께 움직입니다.
+   ========================================================= */
+var DRIFT_PINS = [
+
+  /* ---------- 0. 5억 4천만 년 전 · 곤드와나 ---------- */
+  [
+    { name:'울루루 (에어즈 록)', lat:-25.34, lon:131.03, plate:'australia',
+      kind:'지형', made:'약 5억 5천만 년 전 · 캄브리아기 얕은 바다',
+      tags:['호주','사암','세계유산'],
+      text:'지금은 사막 한가운데 우뚝 선 붉은 바위지만, 5억 5천만 년 전 이곳은 얕은 바다였어요. 바닥에 모래가 두껍게 쌓여 단단한 사암이 되었고, 뒤에 땅이 솟으면서 그 층이 거의 수직으로 세워졌어요. 주변의 무른 암석이 다 깎여 나가고 단단한 바위 하나만 남아 지금의 거대한 돔이 되었어요.',
+      fact:'높이 348m, 둘레는 9.4km예요. 우리가 보는 것은 바위의 꼭대기뿐이고 나머지는 땅속에 묻혀 있어요. 해질 무렵에는 바위 전체가 불타는 듯 붉게 변해요.',
+      travel:'호주 앨리스스프링스에서 차로 4~5시간. 일출과 일몰 때 색이 가장 아름다워요. 원주민 아난구에게 성스러운 곳이라 안내된 길로만 다녀야 해요.',
+      visit:'호주 노던준주 울루루-카타추타 국립공원' },
+    { name:'태백 구문소', lat:37.10, lon:129.03, plate:'eurasia',
+      kind:'지형', made:'약 5억 년 전 · 고생대 조선누층군',
+      tags:['한국','석회암','삼엽충'],
+      text:'구문소의 절벽은 고생대 초 얕은 바다에 쌓인 석회암과 셰일이에요. 바다 생물의 껍데기와 뼈가 가라앉아 두꺼운 층이 되었고, 나중에 땅이 밀려 올라가며 층이 거의 수직으로 서 버렸어요. 낙동강 상류의 물이 그 층을 따라 깎아 지금의 좁은 협곡과 폭포가 되었어요.',
+      fact:'절벽을 자세히 보면 삼엽충과 완족류 화석이 보여요. 5억 년 전 바다가 지금은 강가 절벽이 된 거예요.',
+      travel:'강원 태백시 동점동. 태백 시내에서 차로 20분쯤이에요. 낙동강이 시작되는 황지연못과 함께 둘러보기 좋아요.',
+      visit:'강원 태백 구문소 (낙동강 발원지 근처)' }
+  ],
+
+  /* ---------- 1. 2억 5천만 년 전 · 판게아 ---------- */
+  [
+    { name:'윈난 석림', lat:24.80, lon:103.33, plate:'eurasia', star:1,
+      kind:'지형', made:'약 2억 7천만 년 전 · 페름기 얕은 바다',
+      tags:['중국','카르스트','세계유산'],
+      text:'석림의 돌기둥은 2억 7천만 년 전 페름기 바다에 쌓인 석회암이에요. 따뜻하고 얕은 바다에서 산호와 조개가 살다 죽어 두꺼운 석회암이 되었고, 땅이 융기해 바다가 물러난 뒤 빗물과 지하수가 갈라진 틈을 오랜 시간 녹여 내며 돌기둥만 남겼어요. 이렇게 물이 석회암을 녹여 만든 지형을 카르스트라고 불러요.',
+      fact:'돌기둥이 3만 개가 넘고 가장 높은 것은 30m가 넘어요. 2007년 세계자연유산이 되었어요.',
+      travel:'윈난성 쿤밍에서 버스로 1시간 반. 돌 사이 길이 미로 같아서 지도가 있어도 헤매요. 돌기둥이 사랑을 기다린다는 아시마 전설이 전해져요.',
+      visit:'중국 윈난성 쿤밍 석림' },
+    { name:'구이린', lat:25.27, lon:110.29, plate:'eurasia',
+      kind:'지형', made:'약 3억 년 전 · 고생대 바다 석회암',
+      tags:['중국','카르스트','강'],
+      text:'구이린의 뾰족한 봉우리들도 바다에서 태어났어요. 고생대 바다에 쌓인 석회암이 융기한 뒤 리장강과 빗물이 수백만 년 동안 녹여 내 깎아 만든 카르스트 봉우리예요. 봉우리 사이를 강이 굽이쳐 흐르는 풍경으로 유명해요.',
+      fact:'중국 20위안 지폐 뒷면에 그려진 풍경이 바로 구이린의 리장강이에요.',
+      travel:'광시좡족자치구 구이린. 구이린에서 양숴까지 리장강 유람선을 타면 봉우리 사이를 지나가요.',
+      visit:'중국 광시 구이린' },
+    { name:'그랜드 캐니언', lat:36.10, lon:-112.10, plate:'na',
+      kind:'지형', made:'약 2억 7천만 년 전까지 쌓인 지층',
+      tags:['미국','지층','세계유산'],
+      text:'그랜드 캐니언의 절벽에는 고생대 바다의 모래와 석회암이 수억 년 동안 층층이 쌓여 있어요. 판게아가 만들어지던 무렵 이곳은 바다와 사막을 오갔고, 그 기록이 지층으로 남았어요. 뒤에 콜로라도강이 500만 년 넘게 파 내려가면서 그 지층이 절벽으로 드러났어요.',
+      fact:'깊이 1.6km, 폭 29km예요. 계곡 맨 아래 지층은 약 20억 년 전 것이라, 한 번 내려가면 지구 20억 년을 거꾸로 걷는 셈이에요.',
+      travel:'미국 애리조나주. 남쪽 사우스림에서 해가 뜰 때 절벽이 붉게 물드는 장면이 가장 유명해요.',
+      visit:'미국 애리조나 그랜드 캐니언 국립공원' }
+  ],
+
+  /* ---------- 2. 2억 년 전 · 트라이아스기 ---------- */
+  [
+    { name:'장자제', lat:29.32, lon:110.43, plate:'eurasia',
+      kind:'지형', made:'약 3억 8천만 년 전 모래 · 트라이아스기 융기',
+      tags:['중국','사암','세계유산'],
+      text:'장자제의 돌기둥은 약 3억 8천만 년 전 데본기 바닷가에 쌓인 석영 모래가 굳은 사암이에요. 트라이아스기에 땅이 융기해 산이 되었고, 이후 갈라진 틈으로 물과 바람이 들어가 무른 부분을 씻어 내면서 3,000개가 넘는 돌기둥만 남았어요.',
+      fact:'영화 《아바타》의 떠 있는 산 "할렐루야 마운틴"은 이곳의 남천기둥에서 영감을 받았어요.',
+      travel:'후난성 장자제. 999계단 천문산과 유리 다리, 우링위안의 백룡 엘리베이터가 유명해요.',
+      visit:'중국 후난성 장자제 우링위안' },
+    { name:'페트리파이드 포레스트', lat:34.90, lon:-109.80, plate:'na',
+      kind:'지형', made:'약 2억 2천만 년 전 · 트라이아스기 강',
+      tags:['미국','규화목','화석'],
+      text:'트라이아스기 이곳에는 키가 60m가 넘는 거대한 나무들이 자랐어요. 홍수가 나무를 휩쓸어 진흙에 묻자 나무 세포에 규소가 스며들어 통나무가 단단한 석영으로 변했어요. 그 뒤 땅이 융기하고 깎이면서 돌나무들이 드러났어요.',
+      fact:'나이테와 나무결이 그대로 남아 있고, 철과 망간 때문에 빨강·보라·노랑의 무지개색을 띠어요.',
+      travel:'미국 애리조나주. 국립공원 안의 무지개 사막(Painted Desert)과 함께 둘러보세요.',
+      visit:'미국 애리조나 페트리파이드 포레스트 국립공원' }
+  ],
+
+  /* ---------- 3. 1억 5천만 년 전 · 쥐라기 ---------- */
+  [
+    { name:'아치스 · 모뉴먼트 밸리', lat:38.70, lon:-109.60, plate:'na',
+      kind:'지형', made:'약 1억 6천만 년 전 · 쥐라기 사막',
+      tags:['미국','사암','사막'],
+      text:'쥐라기 이곳은 거대한 사막이었어요. 바람이 실어 온 붉은 모래가 두껍게 쌓여 단단한 사암이 되었고, 그 아래 소금층이 물에 녹아 내리자 위의 사암이 갈라지고 무너졌어요. 비와 바람이 틈을 넓혀 2,000개가 넘는 아치를 만들었고, 바로 남쪽 모뉴먼트 밸리에는 더 오래된 붉은 지층이 기둥으로 남았어요.',
+      fact:'아치스에는 자연 아치가 2,000개 넘게 있어요. 랜드스케이프 아치의 다리 길이는 88m로 북아메리카에서 가장 길어요.',
+      travel:'미국 유타주 모압. 아치스에서 차로 3시간이면 모뉴먼트 밸리의 거대한 기둥들이 나와요.',
+      visit:'미국 유타 아치스 국립공원 · 애리조나 모뉴먼트 밸리' },
+    { name:'요세미티', lat:37.75, lon:-119.60, plate:'na',
+      kind:'지형', made:'중생대 마그마 · 신생대 융기와 빙하',
+      tags:['미국','화강암','국립공원'],
+      text:'쥐라기부터 백악기까지 이 해안에서는 바다판이 대륙 아래로 들어가며 마그마가 솟았어요. 마그마는 땅속 깊은 곳에서 천천히 식어 단단한 화강암 덩어리가 되었고, 신생대에 땅이 융기한 뒤 빙하가 깎아 지금의 거대한 화강암 돔이 되었어요.',
+      fact:'엘캐피탄 암벽은 높이가 900m나 돼요. 화강암이 이렇게 높이 솟은 곳은 세계에서 드물어요.',
+      travel:'미국 캘리포니아 요세미티 국립공원. 봄과 초여름에 폭포수가 가장 세요.',
+      visit:'미국 캘리포니아 요세미티 국립공원' }
+  ],
+
+  /* ---------- 4. 6,600만 년 전 · 소행성 충돌 ---------- */
+  [
+    { name:'유카탄 반도', lat:21.40, lon:-89.50, plate:'na',
+      kind:'지형', made:'6600만 년 전 · 소행성 충돌',
+      tags:['멕시코','충돌구','세노테'],
+      text:'6600만 년 전 지름 10km의 소행성이 바로 이곳에 떨어졌어요. 지름 180km의 거대한 충돌구가 생기고 먼지가 하늘을 덮어 공룡이 사라졌어요. 충돌구 위에 쌓인 얕은 바다의 석회암이 융기한 뒤, 지하수가 석회암을 녹여 내며 동굴 천장이 무너져 세노테라는 물웅덩이가 생겼어요.',
+      fact:'충돌구는 육지와 바다 밑에 반쯤 묻혀 있어서 땅을 파 보지 않고는 보이지 않아요. 치첸이차의 성스러운 세노테는 마야인들이 비를 기원하며 제사를 지낸 곳이에요.',
+      travel:'멕시코 유카탄주 메리다. 세노테에서 수영하고, 칙술루브 충돌구 가장자리에 서 볼 수 있어요.',
+      visit:'멕시코 유카탄 반도' },
+    { name:'앨버타 공룡 주립공원', lat:50.70, lon:-111.50, plate:'na',
+      kind:'지형', made:'약 7500만 년 전 · 백악기 강과 늪',
+      tags:['캐나다','공룡 화석','세계유산'],
+      text:'백악기 이곳은 큰 강이 흐르는 평원이었어요. 죽은 공룡이 진흙에 묻혀 뼈가 화석이 되었고, 빙하기가 끝난 뒤 강물이 무른 지층을 깎아 계곡(배드랜즈)이 열리면서 화석이 드러났어요.',
+      fact:'40종이 넘는 공룡 화석이 수백 점 나왔어요. 지금도 비가 오면 새 화석이 드러나요.',
+      travel:'캐나다 앨버타주 드럼헬러. 화석 발굴 현장을 안내해 주는 투어가 있어요.',
+      visit:'캐나다 앨버타 공룡 주립공원' },
+    { name:'고성 상족암', lat:34.95, lon:128.36, plate:'eurasia',
+      kind:'지형', made:'약 1억 년 전 · 백악기 호수',
+      tags:['한국','공룡 발자국','천연기념물'],
+      text:'백악기 이곳은 공룡이 다니던 넓은 호수였어요. 호숫가 진흙에 공룡 발자국이 찍히고 그 위에 모래가 덮여 굳으면서 발자국이 화석으로 남았어요. 땅이 융기하고 바닷물이 깎아 내자 발자국이 있는 지층이 해안 절벽으로 드러났어요.',
+      fact:'발자국이 여러 지층에서 수천 개 나왔어요. 발자국 층 사이에는 물결 자국과 빗방울 자국도 함께 남아 있어요.',
+      travel:'경남 고성군 상족암군립공원. 썰물 때 절벽 아래로 발자국을 보러 갈 수 있어요.',
+      visit:'경남 고성 상족암 (덕명리 공룡발자국 화석)' },
+    { name:'장예 단샤', lat:38.90, lon:100.50, plate:'eurasia',
+      kind:'지형', made:'약 1억 년 전 · 백악기 붉은 퇴적층',
+      tags:['중국','퇴적암','지질공원'],
+      text:'백악기 이곳은 호수와 사막이 번갈아 있던 분지였어요. 붉은 모래와 진흙이 층층이 쌓여 사암과 이암이 되었고, 신생대에 산이 솟으면서 지층이 비스듬히 기울었어요. 철과 망간 같은 광물이 공기와 물을 만나 색이 변해 무지개 줄무늬가 생겼어요.',
+      fact:'비가 온 뒤 햇빛이 비치면 색이 가장 선명해요. 층마다 색이 다른 건 그때의 날씨와 환경이 계속 바뀌었다는 뜻이에요.',
+      travel:'간쑤성 장예. 해 질 무렵 전망대에 오르면 붉은 산줄기가 가장 진하게 물들어요.',
+      visit:'중국 간쑤성 장예 단샤 국가지질공원' }
+  ],
+
+  /* ---------- 5. 2000만 년 전 · 신생대 ---------- */
+  [
+    { name:'히말라야', lat:28.00, lon:86.90, plate:'eurasia',
+      kind:'지형', made:'약 5000만 년 전부터 · 인도 대륙 충돌',
+      tags:['네팔','티베트','조산 운동'],
+      text:'약 5000만 년 전 인도 대륙이 유라시아와 부딪혔어요. 두 대륙 사이 바다(테티스)가 사라지고 바다 밑에 쌓여 있던 지층이 밀려 올라가 지구에서 가장 높은 산맥이 되었어요. 인도는 지금도 1년에 5cm씩 밀어 올리고 있어요.',
+      fact:'에베레스트 꼭대기에서 바다 생물 화석이 나와요. 이 산은 한때 바다 밑이었어요.',
+      travel:'네팔 카트만두에서 비행기로 히말라야를 보거나, 안나푸르나 트레킹으로 산 아래 마을에 머물러요.',
+      visit:'네팔 · 티베트 히말라야' },
+    { name:'로키 산맥 (밴프)', lat:51.40, lon:-116.20, plate:'na',
+      kind:'지형', made:'약 8000만~5000만 년 전 · 판 충돌',
+      tags:['캐나다','빙하','국립공원'],
+      text:'북아메리카 서쪽에서 판이 부딪혀 바다에 쌓였던 지층이 겹겹이 밀려 올라갔어요. 신생대에 산이 더 솟았고, 빙하기의 빙하가 골짜기를 파 내며 뾰족한 봉우리와 호수를 만들었어요.',
+      fact:'레이크 루이스의 에메랄드빛은 빙하가 갈아낸 암석 가루가 물에 떠 있기 때문이에요.',
+      travel:'캐나다 앨버타 밴프 국립공원. 레이크 루이스는 이른 아침이 조용하고 물빛이 가장 곱게 보여요.',
+      visit:'캐나다 밴프 · 레이크 루이스' },
+    { name:'옐로스톤', lat:44.60, lon:-110.50, plate:'na',
+      kind:'지형', made:'지금도 진행 중 · 뜨거운 마그마 위',
+      tags:['미국','간헐천','화산'],
+      text:'맨틀 깊은 곳에서 올라온 뜨거운 기둥(플룸)이 이 지역 땅 아래에 있어요. 그 열로 지하수가 데워져 간헐천과 온천이 되고, 64만 년 전에는 거대한 화산이 터져 분지가 꺼졌어요.',
+      fact:'올드페이스풀은 약 90분마다 물기둥을 30~55m 높이로 뿜어요.',
+      travel:'미국 와이오밍주. 간헐천이 터질 예상 시각이 입구에 붙어 있어요.',
+      visit:'미국 옐로스톤 국립공원' },
+    { name:'하와이 화산', lat:19.60, lon:-155.50, plate:'none',
+      kind:'지형', made:'지금도 진행 중 · 열점 위를 지나는 판',
+      tags:['미국','열점','화산'],
+      text:'태평양판이 땅 밑의 뜨거운 열점 위를 지나가면서 화산이 하나씩 생겼어요. 판이 조금씩 움직여 화산이 열점에서 벗어나면 불이 꺼지고, 그 자리에 새 화산이 생겨 섬들이 줄지어 늘어서요.',
+      fact:'마우나케아는 바다 밑부터 재면 1만 m가 넘어 지구에서 가장 높은 산이에요.',
+      travel:'미국 하와이 하와이섬. 킬라우에아 화산은 지금도 용암을 뿜어요.',
+      visit:'미국 하와이 화산 국립공원' },
+    { name:'주자이거우', lat:33.20, lon:103.90, plate:'eurasia',
+      kind:'지형', made:'약 300만 년 전부터 · 히말라야 조산 운동',
+      tags:['중국','호수','세계유산'],
+      text:'히말라야가 솟으면서 중국 서쪽 땅도 함께 융기했어요. 석회암 지대가 융기하고 빙하와 물이 깎아 계곡이 생겼고, 물에 녹은 탄산칼슘이 호수 바닥을 덮어 물이 에메랄드색으로 빛나요.',
+      fact:'계곡에 호수가 100개가 넘어요. 물속에 잠긴 나무는 탄산칼슘에 덮여 썩지 않고 오래 남아 있어요.',
+      travel:'쓰촨성 주자이거우. 9~10월 단풍이 물에 비치는 모습이 가장 아름다워요.',
+      visit:'중국 쓰촨성 주자이거우' },
+    { name:'황산', lat:30.13, lon:118.17, plate:'eurasia',
+      kind:'지형', made:'약 1억 3천만 년 전 화강암 · 신생대 융기',
+      tags:['중국','화강암','세계유산'],
+      text:'중생대에 땅속에서 식은 화강암이 신생대 융기로 솟아올랐어요. 빙하와 바람, 물이 수직으로 갈라진 틈을 깎아 내면서 뾰족한 기둥과 그 위의 소나무가 만들어졌어요.',
+      fact:'운해가 산을 덮는 "구름 바다"가 유명하고, 바위 틈에서 자라는 소나무를 영객송이라 불러요.',
+      travel:'안후이성 황산. 케이블카로 올라가 일출을 보고 걸어 내려오는 코스가 인기예요.',
+      visit:'중국 안후이성 황산' },
+    { name:'제주도', lat:33.36, lon:126.53, plate:'eurasia',
+      kind:'지형', made:'약 180만 년 전부터 · 화산 폭발',
+      tags:['한국','화산','주상절리'],
+      text:'제주도는 바다 밑에서 화산이 폭발해 만들어진 섬이에요. 성산일출봉은 얕은 바다에서 화산이 터져 쌓인 응회구이고, 주상절리는 뜨거운 용암이 식으면서 부피가 줄어 갈라진 육각 기둥이에요.',
+      fact:'주상절리 기둥이 육각형인 건 식으면서 갈라진 금이 120도로 만나기 때문이에요.',
+      travel:'제주 서귀포 대포동 주상절리대. 성산일출봉은 해가 뜰 때 올라가야 이름값을 해요.',
+      visit:'제주 성산일출봉 · 대포동 주상절리대' },
+    { name:'한탄강', lat:38.05, lon:127.25, plate:'eurasia',
+      kind:'지형', made:'약 50만 년 전부터 · 화산 용암',
+      tags:['한국','현무암','세계지질공원'],
+      text:'추가령 열곡을 따라 화산이 터져 용암이 흘러나왔어요. 용암이 좁은 골짜기를 메우고 굳어 현무암 대지가 되었고, 한탄강 물이 그 현무암을 깎아 절벽과 폭포를 만들었어요.',
+      fact:'용암이 만든 절벽 위로 강이 흐르는 드문 풍경이에요. 2020년 유네스코 세계지질공원이 되었어요.',
+      travel:'경기 연천 재인폭포와 포천 한탄강 주상절리길. 겨울에는 얼음 절벽도 볼거리예요.',
+      visit:'경기 연천 · 포천 한탄강' }
+  ],
+
+  /* ---------- 6. 오늘 ---------- */
+  [
+    { name:'독도 · 울릉도', lat:37.24, lon:131.87, plate:'eurasia',
+      kind:'지형', made:'약 460만~250만 년 전 · 동해 밑 화산',
+      tags:['한국','화산섬','동해'],
+      text:'동해 바닷속에서 화산이 폭발해 솟은 섬이에요. 독도는 약 460만 년 전부터, 울릉도는 약 250만 년 전부터 여러 차례 분출하며 만들어졌어요.',
+      fact:'울릉도의 조면암과 독도의 응회암은 암석이 달라요. 두 섬이 서로 다른 화산 활동으로 만들어졌기 때문이에요.',
+      travel:'울릉도에서 독도 유람선으로 1시간 40분. 날씨가 좋아야 배가 들어갈 수 있어요.',
+      visit:'경북 울릉도 · 독도' },
+    { name:'싱벨리르', lat:64.26, lon:-21.13, plate:'none',
+      kind:'지형', made:'지금도 갈라지는 중 · 대서양 중앙 해령',
+      tags:['아이슬란드','판의 경계','국립공원'],
+      text:'대서양 한가운데에서 두 판이 갈라지며 생긴 해령이 아이슬란드 위로 드러난 곳이에요. 북아메리카판과 유라시아판이 1년에 약 2cm씩 벌어져, 걸어서 두 대륙 사이를 오갈 수 있어요.',
+      fact:'930년에 이곳에서 세계에서 가장 오래된 의회 가운데 하나인 알팅이 열렸어요.',
+      travel:'아이슬란드 레이캬비크에서 차로 1시간. 판이 갈라진 틈 사이 길을 걸어 보세요.',
+      visit:'아이슬란드 싱벨리르 국립공원' },
+    { name:'우유니 소금사막', lat:-20.13, lon:-67.49, plate:'sa',
+      kind:'지형', made:'약 1만 년 전 · 옛 바다가 마름',
+      tags:['볼리비아','소금사막','거울'],
+      text:'안데스 산맥이 솟으면서 옛 바다가 산에 갇혔어요. 그 바다가 서서히 마르면서 소금이 두꺼운 껍질로 굳어 지구에서 가장 넓은 소금사막이 되었어요.',
+      fact:'비가 오면 얇은 물이 거울이 되어 하늘과 사람이 그대로 비쳐요.',
+      travel:'볼리비아 우유니. 12월~3월 우기에 거울 사막을 볼 수 있어요.',
+      visit:'볼리비아 우유니 소금사막' },
+    { name:'카파도키아', lat:38.65, lon:34.83, plate:'eurasia',
+      kind:'지형', made:'약 1000만 년 전부터 · 화산재와 바람',
+      tags:['튀르키예','응회암','세계유산'],
+      text:'주변 화산이 뿜은 화산재가 두껍게 쌓여 무른 응회암이 되었고, 그 위를 단단한 현무암이 덮었어요. 비와 바람이 무른 부분을 먼저 깎아 내자 단단한 돌모자를 쓴 기둥(요정 굴뚝)만 남았어요.',
+      fact:'이 무른 바위를 파서 사람이 동굴 도시를 만들었어요. 카이마클리 지하도시는 8층까지 이어져요.',
+      travel:'튀르키예 카파도키아. 새벽에 열기구를 타면 골짜기가 한눈에 보여요.',
+      visit:'튀르키예 카파도키아' },
+    { name:'게이랑에르 피오르', lat:62.10, lon:7.20, plate:'eurasia',
+      kind:'지형', made:'약 250만 년 전부터 · 빙하기 빙하',
+      tags:['노르웨이','빙하','세계유산'],
+      text:'빙하기에 빙하가 골짜기를 U자 모양으로 깊게 깎았어요. 빙하가 녹은 뒤 바닷물이 골짜기로 들어와 수백 m 깊이의 좁고 긴 바다, 피오르가 되었어요.',
+      fact:'절벽에서 물줄기가 일곱 가닥으로 떨어지는 일곱 자매 폭포가 있어요.',
+      travel:'노르웨이 게이랑에르. 여름에 피오르 유람선을 타면 폭포 아래까지 가요.',
+      visit:'노르웨이 게이랑에르 피오르' }
+  ]
+];
+
+/* 시대마다 카메라가 핀을 가장 잘 보여 주는 자리 (판 이동 반영) */
+var DRIFT_CAMS = [
+  { lon:100,  lat:-20 },
+  { lon:118,  lat:22  },
+  { lon:120,  lat:25  },
+  { lon:-75,  lat:42  },
+  { lon:-55,  lat:22  },
+  { lon:100,  lat:26, zoom:1.3 },
+  { lon:45,   lat:28  }
+];
+
+(function(){
+  var steps = MODES.drift.steps;
+  DRIFT_PINS.forEach(function(list, i){
+    if (!steps[i]) return;
+    steps[i].pins = list;
+    if (DRIFT_CAMS[i]) steps[i].cam = DRIFT_CAMS[i];
+  });
+})();
+
+/* =========================================================
+   DATA — 한국사 · 세계사 연표 (15시대 · 한 시대를 두 눈으로)
+   hist-a.js : 1~5시대   ·   hist-b.js : 6~10시대   ·   hist-c.js : 11~15시대 + 모드 조립
+   모든 내용은 이 파일 안에만 있습니다. 외부 호출 없음.
+   ========================================================= */
+
+/* 한반도 모양 — 한국사 모드에서 크게 보여 주는 반도 */
+var KOREA_PEN = [
+  [43.0,130.4],[42.6,130.6],[42.3,130.2],[41.9,129.9],[41.5,129.6],[41.1,129.3],
+  [40.7,129.0],[40.3,128.6],[39.9,128.2],[39.5,127.9],[39.1,128.0],[38.8,128.3],
+  [38.5,128.6],[38.2,128.9],[37.9,129.2],[37.6,129.4],[37.2,129.4],[36.9,129.5],
+  [36.5,129.5],[36.1,129.6],[35.7,129.5],[35.3,129.4],[35.0,129.2],[34.8,128.9],
+  [34.6,128.6],[34.4,128.2],[34.3,127.8],[34.5,127.4],[34.6,127.0],[34.4,126.7],
+  [34.2,126.4],[34.5,126.3],[34.8,126.4],[35.1,126.3],[35.4,126.5],[35.7,126.4],
+  [36.0,126.5],[36.3,126.4],[36.6,126.5],[36.9,126.4],[37.2,126.3],[37.5,126.4],
+  [37.8,126.6],[38.0,126.5],[38.2,125.6],[38.4,125.2],[38.7,125.0],[39.0,124.9],
+  [39.3,124.8],[39.6,124.7],[39.9,124.6],[40.2,124.9],[40.5,125.3],[40.7,125.7],
+  [40.9,126.1],[41.2,126.4],[41.5,126.7],[41.8,127.1],[42.0,127.6],[42.2,128.2],
+  [42.4,128.8],[42.6,129.4],[42.8,130.0]
+];
+
+/* 한국사 모드에서 쓰는 이웃 땅 (확대해도 어색하지 않게 따로 그립니다) */
+var KOREA_MAP = {
+  mainland: [[46,107],[46,119],[46.2,130],[45.6,133.5],[44.6,135.4],[43.6,133.6],[43.0,131.6],
+    [42.4,130.6],[41.9,129.7],[41.4,128.4],[41.0,126.6],[40.4,124.7],[39.6,124.4],
+    [39.0,123.0],[38.4,121.6],[37.6,122.2],[37.0,122.6],[36.3,121.3],[35.0,120.2],
+    [34.0,120.0],[32.5,121.2],[31.4,121.9],[30.4,122.2],[29.2,121.8],[27.8,120.9],
+    [26.4,119.8],[25.0,119.0],[23.5,117.5],[22.0,113.0],[21.0,107]],
+  japan: [[45.5,141.7],[43.6,141.4],[41.6,140.2],[40.0,139.6],[38.2,139.0],[36.6,137.2],
+    [35.4,135.8],[34.5,134.8],[33.6,131.6],[32.9,130.2],[33.2,129.6],[33.9,130.6],
+    [34.6,132.6],[35.4,134.4],[36.3,136.4],[37.4,138.4],[39.2,140.4],[41.2,141.8],
+    [43.0,145.6],[45.5,145.6]],
+  jeju: [[33.56,126.14],[33.56,126.96],[33.24,126.96],[33.24,126.14]],
+  islands: [{ lat:37.5, lon:130.9, r:0.0028, name:'울릉도' }, { lat:37.24, lon:131.87, r:0.0018, name:'독도' }]
+};
+
+var HIST = [
+  /* ========== 1. 구석기·신석기 ========== */
+  {
+    chip:'구석기·신석기', year:'약 70만 년 전 ~ 기원전 2000년',
+    k:{
+      title:'한반도에 처음 사람이 살았어요',
+      text:'아주 먼 옛날 한반도에는 큰 강과 울창한 숲이 있었어요. 사람들은 돌을 깨뜨려 만든 뗀석기로 사냥하고 열매를 따 먹으며 무리를 지어 옮겨 다녔어요. 약 1만 년 전부터는 돌을 갈아 만든 간석기를 쓰고, 빗살무늬 토기에 곡식을 담았어요. 조와 피를 심어 먹고 움집에 모여 사는 마을도 생겼어요.',
+      fact:'연천 전곡리에서 나온 주먹도끼는 1978년에 발견되었어요. 그 전까지 사람들은 "동아시아 사람은 주먹도끼를 만들지 않았다"고 믿었는데, 이 발견으로 생각이 바뀌었어요.',
+      ask:'돌도구 하나로 무엇을 할 수 있었을까요?'
+    },
+    w:{
+      title:'사람이 지구 곳곳으로 퍼지고, 농사를 짓기 시작했어요',
+      text:'사람들은 아프리카에서 시작해 아시아와 유럽, 오스트레일리아, 아메리카까지 걸어가고 배를 타고 퍼져 나갔어요. 빙하기에는 바다가 낮아져 아시아와 아메리카가 육지로 이어졌어요. 마지막 빙하기가 끝난 뒤 사람들은 씨앗을 심고 가축을 기르기 시작했어요. 이 큰 변화를 "농업 혁명"이라고 불러요.',
+      fact:'프랑스 알타미라 동굴에는 1만 5천 년 전 사람이 그린 들소 그림이 있어요. 횃불을 흔들며 보면 그림이 움직이는 것처럼 보였대요.',
+      ask:'농사를 짓기 시작하면 사람들의 생활은 무엇이 달라질까요?'
+    },
+    kNote:'이 무렵 세계 사람들은 동굴 벽에 동물 그림을 그리고, 돌과 뼈로 목걸이 같은 장식을 만들었어요.',
+    wNote:'한반도에도 사람이 살기 시작했어요. 강가에서 돌도구를 쓰다가, 나중에는 곡식을 심고 움집에 모여 살았어요.',
+    kPins:[
+      { name:'연천 전곡리', lat:38.02, lon:127.06, kind:'구석기 유적', tags:['경기 연천','주먹도끼'],
+        text:'강가 모래언덕에서 주먹도끼와 찍개가 나왔어요. 아프리카·유럽의 주먹도끼와 만드는 방법이 거의 같아서 세계를 놀라게 했어요.',
+        fact:'1978년에 이곳에서 주먹도끼가 나왔어요. 동아시아에서 주먹도끼가 처음 확인된 곳이에요.',
+        visit:'지금은 연천 전곡리 유적 전시관에서 주먹도끼를 볼 수 있어요.' },
+      { name:'공주 석장리', lat:36.47, lon:127.19, kind:'구석기 유적', tags:['충남 공주','우리나라 첫 구석기'],
+        text:'우리나라에서 처음으로 구석기 유적임이 밝혀진 곳이에요. 사냥 도구와 불을 피운 자리, 음식 찌꺼기가 겹겹이 쌓여 있었어요.',
+        fact:'1964년에 조사가 시작되었어요. 이곳 덕분에 한반도에도 구석기 시대가 있었다는 사실이 널리 알려졌어요.',
+        visit:'지금은 공주 석장리박물관에서 볼 수 있어요.' },
+      { name:'서울 암사동', lat:37.55, lon:127.13, kind:'신석기 마을', tags:['서울','움집'],
+        text:'한강 가에 있던 신석기 마을이에요. 땅을 둥글게 파서 만든 움집과 빗살무늬 토기가 나왔어요.',
+        fact:'움집 한가운데에는 불을 피우는 자리가 있었어요. 겨울에도 따뜻하게 지낼 수 있었어요.',
+        visit:'지금은 서울 암사동 선사주거지에서 움집을 직접 볼 수 있어요.' },
+      { name:'부산 동삼동', lat:35.08, lon:129.04, kind:'신석기 패총', tags:['부산','조개무지'],
+        text:'조개껍데기가 수북이 쌓인 패총이에요. 바다에서 조개와 물고기를 잡아먹고 살았어요.',
+        fact:'조개 껍데기와 물고기 뼈가 그대로 남아 있어, 그때 사람들이 무엇을 먹었는지 알 수 있어요.',
+        visit:'지금은 부산 동삼동 패총전시관에서 볼 수 있어요.' },
+      { name:'양양 오산리', lat:38.03, lon:128.72, kind:'신석기 마을', tags:['강원 양양','8천 년 전'],
+        text:'8천 년 전 신석기 사람들이 살던 마을이에요. 물에 잠긴 땅에서 집자리가 겹겹이 발견되었어요.',
+        fact:'이곳 토기에는 곡식 이삭을 찍은 무늬가 있어요. 그때 이미 곡식을 심었다는 것을 알 수 있어요.',
+        visit:'지금은 양양 오산리 선사유적박물관에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'올두바이 협곡', lat:-3.0, lon:35.3, kind:'인류 화석', tags:['탄자니아','돌도구'],
+        text:'아주 오래된 돌도구가 처음 발견된 곳이에요. 돌을 맞부딪쳐 날카로운 칼을 만들었어요.',
+        fact:'이곳에서 나온 돌도구는 약 180만 년 전 것이에요. 여러 층에서 도구가 쏟아져 나와 세계에서 가장 유명한 구석기 유적이 되었어요.',
+        visit:'지금은 탄자니아의 유적으로 남아 있어요.' },
+      { name:'알타미라 동굴', lat:43.38, lon:-4.12, kind:'동굴 벽화', tags:['스페인','그림'],
+        text:'천장에 들소 그림이 가득한 동굴이에요. 1만 5천 년 전 사람들이 붉은 흙과 숯으로 그렸어요.',
+        fact:'1879년에 어린 딸이 "소가 보여요!" 하고 외쳐서 발견되었어요.',
+        visit:'지금은 스페인 알타미라 박물관에서 복제 동굴을 볼 수 있어요.' },
+      { name:'차탈회위크', lat:37.67, lon:32.83, kind:'농경 마을', tags:['튀르키예','농업 혁명'],
+        text:'9천 년 전 사람들이 밀을 심고 집을 나란히 붙여 만든 마을이에요. 지붕으로 다니며 이웃을 만났어요.',
+        visit:'지금은 튀르키예 차탈회위크 유적에서 집터를 볼 수 있어요.',
+        fact:'이 마을 사람들은 문이 아니라 지붕으로 드나들었어요.' },
+      { name:'베링 육지 다리', lat:65, lon:-170, kind:'빙하기 길', tags:['빙하기','육교'],
+        text:'빙하기에는 바다가 낮아져 아시아와 아메리카가 걸어서 이어졌어요. 사람들은 이 길로 아메리카로 갔어요.',
+        visit:'지금은 그 자리가 바다로 잠겨 있어요. 배를 타고서야 지나갈 수 있어요.',
+        fact:'그때 바다 높이는 지금보다 120m쯤 낮았어요. 아파트 40층 높이예요.' }
+    ],
+    kAreas:[],
+    wAreas:[],
+    kCam:{ lat:36.6, lon:127.8, zoom:6.8 },
+    wCam:{ lat:24, lon:52, zoom:1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[92,138,94], atm:[140,206,248], drift:3, continents:1 })
+  },
+
+  /* ========== 2. 청동기·고조선 ========== */
+  {
+    chip:'청동기·고조선', year:'기원전 2000년 ~ 기원전 108년',
+    k:{
+      title:'고인돌을 세우고, 단군이 고조선을 세웠어요',
+      text:'한반도는 청동기 시대로 들어갔어요. 힘센 사람이 마을을 다스리기 시작하고, 커다란 돌로 만든 무덤인 고인돌을 세웠어요. 비파 모양 동검과 반달돌칼을 쓰고, 벼농사도 지었어요. 옛이야기에는 하늘의 아들 환웅과 곰이 사람이 된 웅녀 사이에서 태어난 단군이 고조선을 세웠다고 해요.',
+      fact:'한반도에만 3만 개가 넘는 고인돌이 있어요. 세계에 남은 고인돌의 절반 가까이가 우리 땅에 있어서 강화·고창·화순 고인돌은 유네스코 세계유산이 되었어요.',
+      ask:'커다란 돌을 어떻게 옮겼을까요?'
+    },
+    w:{
+      title:'큰 강가에 첫 도시와 나라가 생겼어요',
+      text:'나일강, 티그리스·유프라테스강, 인더스강, 황허강 가에는 물이 넉넉했어요. 사람들은 물을 대어 농사를 짓고, 글자를 만들고, 왕이 다스리는 나라를 세웠어요. 이 네 곳을 세계 4대 문명이라고 불러요. 수메르 사람은 쐐기문자로 장부를 적었고, 이집트 사람은 파라오의 무덤인 피라미드를 쌓았어요.',
+      fact:'기자 피라미드 가운데 가장 큰 쿠푸 왕의 피라미드는 처음 높이가 146m였어요. 4,500년이 지난 지금도 서 있어요.',
+      ask:'왜 큰 강 옆에 나라가 생겼을까요?'
+    },
+    kNote:'나일강·티그리스강·인더스강·황허강 가에는 도시와 왕의 나라가 생기고, 글자로 기록을 남기기 시작했어요.',
+    wNote:'한반도는 청동기 시대로, 고인돌을 세우고 마을을 다스리는 사람들이 나타났어요.',
+    kPins:[
+      { name:'강화 부근리 고인돌', lat:37.77, lon:126.44, kind:'탁자식 고인돌', tags:['인천 강화','세계유산'],
+        text:'길이 7m가 넘는 덮개돌을 두 개의 받침돌 위에 올린, 우리나라에서 가장 큰 고인돌이에요.',
+        fact:'덮개돌은 수십 톤이나 돼요. 여러 사람이 힘을 모으고 통나무를 굴려 옮겼을 거예요.',
+        visit:'지금은 강화 고인돌 유적에서 볼 수 있어요. 유네스코 세계유산이에요.' },
+      { name:'고창 죽림리 고인돌', lat:35.52, lon:126.53, kind:'고인돌 무리', tags:['전북 고창','세계유산'],
+        text:'수십 개의 고인돌이 무리를 지어 있어요. 한 마을의 지도자들이 함께 묻힌 곳으로 보여요.',
+        fact:'고창 고인돌 유적에는 크고 작은 고인돌이 수백 개 있어요. 우리나라 고인돌의 여러 모습을 한눈에 볼 수 있는 곳이에요.',
+        visit:'지금은 고창 고인돌 유적에서 볼 수 있어요.' },
+      { name:'화순 도곡리 고인돌', lat:34.97, lon:126.93, kind:'고인돌 무리', tags:['전남 화순','세계유산'],
+        text:'낮은 언덕을 따라 고인돌이 줄지어 있어요. 우리나라 고인돌 가운데 가장 많은 무리 중 하나예요.',
+        fact:'화순에는 고인돌이 500개 넘게 있어요. 낮은 언덕을 따라 줄지어 있어 장관을 이뤄요.',
+        visit:'지금은 화순 고인돌 유적에서 볼 수 있어요.' },
+      { name:'부여 송국리', lat:36.28, lon:126.90, kind:'청동기 마을', tags:['충남 부여','벼농사'],
+        text:'둥근 집들이 모여 있는 청동기 마을 유적이에요. 이런 집 모양을 송국리형 집이라고 불러요.',
+        visit:'지금은 부여 송국리 유적 전시관에서 집터와 유물을 볼 수 있어요.',
+        fact:'이 마을에서는 곡식 껍질을 벗기는 돌확과 반달돌칼이 나왔어요. 벼농사가 시작되었어요.' }
+    ],
+    wPins:[
+      { name:'우르', lat:30.96, lon:46.1, kind:'메소포타미아 도시', tags:['이라크','지구라트'],
+        text:'티그리스·유프라테스강 가에 세워진 큰 도시예요. 하늘에 닿을 듯한 계단 모양 신전 지구라트가 있었어요.',
+        fact:'이곳에서 점토판에 쐐기문자로 적은 장부가 나왔어요. 인류가 남긴 가장 오래된 기록 중 하나예요.',
+        visit:'지금은 이라크의 유적으로 남아 있어요.' },
+      { name:'기자 피라미드', lat:29.98, lon:31.13, kind:'이집트 왕의 무덤', tags:['이집트','파라오'],
+        text:'파라오의 무덤이에요. 돌을 하나하나 쌓아 146m 높이로 만들었어요.',
+        fact:'피라미드는 파라오가 살아 있을 때부터 아주 오랜 세월에 걸쳐 쌓았어요. 안에는 미로 같은 통로와 방이 있어요.',
+        visit:'지금은 이집트 기자에서 직접 볼 수 있어요.' },
+      { name:'모헨조다로', lat:27.33, lon:68.14, kind:'인더스 도시', tags:['파키스탄','계획 도시'],
+        text:'곧은 길과 하수도가 있는, 아주 잘 계획된 도시예요. 4,500년 전에 벌써 집집마다 하수도가 있었어요.',
+        fact:'이 도시에는 커다란 공중 목욕탕이 있었어요. 4,500년 전에도 물을 깨끗하게 쓰는 생활이 있었다는 게 놀라워요.',
+        visit:'지금은 파키스탄의 유적으로 남아 있어요.' },
+      { name:'안양 은허', lat:36.13, lon:114.32, kind:'상나라 도읍', tags:['중국','갑골문'],
+        text:'상나라의 마지막 도읍이에요. 거북 등뼈와 소 뼈에 새긴 글자(갑골문)가 여기서 나왔어요.',
+        visit:'지금은 중국 안양의 은허박물관에서 갑골문을 볼 수 있어요.',
+        fact:'갑골문은 오늘날 한자의 가장 오래된 모습이에요. 점을 치고 그 결과를 새겼어요.' }
+    ],
+    kAreas:[
+      { name:'고조선', c:'#ffcf6e', pts:[[41.6,126.2],[41.8,128.6],[40.6,130.2],[39.2,129.6],[38.3,127.4],[38.6,125.6],[39.8,124.8],[40.9,125.2]] }
+    ],
+    wAreas:[
+      { name:'이집트', c:'#ffd479', pts:[[32.4,29.2],[32.6,32.9],[29.4,33.6],[25.2,33.6],[22.4,31.6],[23.4,29.8],[27.2,29.3],[30.6,29.4]] },
+      { name:'메소포타미아', c:'#ff9b7a', pts:[[38,36.2],[38,44],[34.4,47.6],[30,48.6],[30.6,44],[33,39],[36,36]] },
+      { name:'인더스', c:'#7ee0c0', pts:[[35,69],[34,76],[29,76.5],[24,70],[23,66],[28,64],[32,65]] },
+      { name:'황허', c:'#c9a6ff', pts:[[41,104],[41,114],[37,120],[33,120],[32,112],[34,105],[37,102]] }
+    ],
+    kCam:{ lat:36.5, lon:126.7, zoom:6.4 },
+    wCam:{ lat:24, lon:62, zoom:1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[98,140,94], atm:[142,208,246], drift:3, continents:1 })
+  },
+
+  /* ========== 3. 고조선의 여러 나라 ========== */
+  {
+    chip:'여러 나라의 성장', year:'기원전 108년 ~ 기원후 3세기',
+    k:{
+      title:'고조선 뒤를 이어 여러 나라가 자랐어요',
+      text:'고조선은 기원전 108년 중국 한나라와 싸우다가 무너졌어요. 그 뒤 만주와 한반도에는 부여, 고구려, 동예, 옥저, 삼한 같은 여러 나라가 자랐어요. 나라마다 12월에 영고라는 큰 잔치를 열거나 소도라는 신성한 곳을 두는 등 저마다 다른 풍습을 가졌어요. 삼한은 마한·진한·변한으로 나뉘었고, 변한 사람들은 철을 만들고 일본에까지 팔았어요.',
+      fact:'고조선의 법 여덟 가지 가운데 지금 전해지는 것은 세 가지뿐이에요. "사람을 죽인 사람은 벌을 받는다", "남을 다치게 한 사람은 곡식으로 갚는다", "도둑질한 사람은 노비가 된다"예요.',
+      ask:'나라에는 왜 법이 필요할까요?'
+    },
+    w:{
+      title:'그리스에서 민주정이, 페르시아에서 큰 제국이 생겼어요',
+      text:'그리스의 아테네에서는 시민들이 모여 직접 투표로 나라 일을 정했어요. 올림픽 경기가 시작된 것도 이 무렵이에요. 페르시아는 큰 제국을 만들었지만, 그리스 도시들이 힘을 합쳐 막아냈어요. 그 뒤 알렉산드로스가 그리스와 이집트, 페르시아, 인도 서쪽까지 이어지는 큰 나라를 만들었어요.',
+      fact:'아테네의 파르테논 신전은 2,400년이 지난 지금도 서 있어요. 올림픽은 기원전 776년에 처음 열렸고, 지금도 4년마다 열려요.',
+      ask:'사람들이 함께 모여 결정하면 무엇이 좋을까요?'
+    },
+    kNote:'이 무렵 그리스에서는 사람들이 모여 투표로 나라 일을 정하고, 페르시아와 알렉산드로스의 큰 나라가 흥망했어요.',
+    wNote:'한반도에서는 고조선이 무너진 뒤 부여·삼한 같은 여러 나라가 철기 문화를 꽃피웠어요.',
+    kPins:[
+      { name:'평양 (왕검성 터)', lat:39.03, lon:125.75, kind:'고조선 수도', tags:['평양','도읍'],
+        text:'고조선의 마지막 수도가 평양이었다는 기록이 있어요. 대동강 가에 있던 큰 성이에요.',
+        visit:'지금은 평양에서 옛 성터를 볼 수 있어요.',
+        fact:'고조선은 기원전 108년에 한나라 군대에 무너졌어요. 2,000년 넘게 이어진 나라였어요.' },
+      { name:'강화 마니산', lat:37.61, lon:126.43, kind:'이야기 속 장소', tags:['인천 강화','단군'],
+        text:'단군이 하늘에 제사를 지냈다는 이야기가 전해지는 곳이에요. 강화도의 높은 산 위에 있어요.',
+        fact:'참성단은 돌로 쌓은 제단이에요. 위에서 보면 하늘과 땅이 만나는 단처럼 보여요.',
+        visit:'지금은 마니산에 올라 참성단을 볼 수 있어요.' },
+      { name:'조양 (비파형 동검)', lat:41.57, lon:120.45, kind:'청동기 유적', tags:['만주','동검'],
+        text:'비파 모양 동검이 많이 나온 곳이에요. 고조선 사람들이 쓰던 검과 같은 모양이에요.',
+        visit:'비파형 동검은 국립중앙박물관에서 볼 수 있어요.',
+        fact:'비파형 동검은 고조선의 힘을 보여 주는 대표 유물이에요. 국립중앙박물관에서 볼 수 있어요.' },
+      { name:'부여 (만주 송화강)', lat:43.50, lon:126.00, kind:'부여 나라', tags:['만주','영고'],
+        text:'송화강 가에 있던 부여의 땅이에요. 해마다 12월이면 영고라는 큰 잔치를 열어 하늘에 제사를 지냈어요.',
+        visit:'지금은 중국 지린성 일대에 옛 부여의 흔적이 남아 있어요.',
+        fact:'부여에는 "남의 물건을 훔치면 그 물건의 열두 배를 갚는다"는 법이 있었어요.' },
+      { name:'김해 (변한)', lat:35.24, lon:128.87, kind:'삼한 · 변한', tags:['경남 김해','철'],
+        text:'삼한 가운데 변한의 땅이에요. 이곳 사람들은 철로 낫과 갑옷을 만들었어요.',
+        visit:'지금은 국립김해박물관에서 철기 문화를 볼 수 있어요.',
+        fact:'변한의 철은 중국과 일본에까지 팔려 나갔어요. 덕분에 바닷길 무역이 크게 늘었어요.' }
+    ],
+    wPins:[
+      { name:'아테네', lat:37.98, lon:23.73, kind:'그리스 도시', tags:['그리스','민주정'],
+        text:'시민들이 광장에 모여 직접 투표로 법을 정한 도시예요. 높은 언덕에는 파르테논 신전이 있어요.',
+        fact:'아테네에는 30만 명이 살았지만 투표할 수 있는 사람은 남자 시민뿐이었어요. 여자와 노예는 빠졌어요.',
+        visit:'지금은 그리스 아테네에서 파르테논 신전을 볼 수 있어요.' },
+      { name:'올림피아', lat:37.64, lon:21.63, kind:'올림픽이 열린 곳', tags:['그리스','올림픽'],
+        text:'기원전 776년부터 4년마다 경기를 열었어요. 경기가 열리는 동안에는 전쟁을 멈췄어요.',
+        visit:'지금은 그리스 올림피아 유적에서 옛 경기장 터를 볼 수 있어요.',
+        fact:'옛날 올림픽 우승자의 상은 월계관이었어요. 지금은 금메달을 주지요.' },
+      { name:'페르세폴리스', lat:29.94, lon:52.89, kind:'페르시아 수도', tags:['이란','큰 제국'],
+        text:'페르시아 다리우스 왕이 세운 수도예요. 인도에서 지중해까지 이어지는 큰 제국이었어요.',
+        visit:'지금은 이란 페르세폴리스에서 옛 궁전의 돌기둥을 볼 수 있어요.',
+        fact:'페르시아는 길을 따라 말을 갈아타는 역참을 두어 소식을 빠르게 전했어요.' },
+      { name:'알렉산드리아', lat:31.20, lon:29.92, kind:'알렉산드로스의 도시', tags:['이집트','도서관'],
+        text:'알렉산드로스가 세운 도시예요. 뒤에는 세계의 책을 모은 큰 도서관이 들어섰어요.',
+        visit:'지금은 이집트 알렉산드리아에서 옛 도서관 자리를 볼 수 있어요.',
+        fact:'이 도서관에는 두루마리 책이 40만 권 넘게 있었다고 전해져요.' }
+    ],
+    kAreas:[
+      { name:'고조선', c:'#ffcf6e', pts:[[41.2,125.6],[41.4,127.8],[40.4,129.4],[39.2,128.8],[38.4,127.0],[38.8,125.4],[39.9,124.9],[40.8,125.1]] },
+      { name:'부여', c:'#c9a6ff', pts:[[45.6,124.6],[45.6,128.4],[44.2,129.2],[42.8,127.6],[43.2,125.2],[44.4,124.2]] },
+      { name:'삼한', c:'#7ee0c0', pts:[[37.6,126.4],[37.2,127.8],[36.2,129.2],[35.0,129.4],[34.4,127.8],[35.2,126.2],[36.6,125.9]] }
+    ],
+    wAreas:[
+      { name:'그리스', c:'#7ee0c0', pts:[[41,20],[41,27],[38,28],[36,27],[36,21],[38,20]] },
+      { name:'페르시아', c:'#ff9b7a', pts:[[40,40],[42,52],[40,62],[34,66],[28,62],[26,54],[30,46],[34,40]] },
+      { name:'알렉산드로스의 나라', c:'#ffd479', pts:[[41,20],[42,40],[40,60],[34,72],[28,70],[26,58],[30,44],[34,30],[38,22]] }
+    ],
+    kCam:{ lat:39.9, lon:124.8, zoom:3.4 },
+    wCam:{ lat:33, lon:40, zoom:1.5 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[96,138,92], atm:[142,206,246], drift:3, continents:1 })
+  },
+
+  /* ========== 4. 삼국의 건국 ========== */
+  {
+    chip:'삼국 시대 ①', year:'기원전 37년 ~ 4세기',
+    k:{
+      title:'고구려·백제·신라·가야가 나라를 세웠어요',
+      text:'한반도에 네 나라가 생겼어요. 고구려는 주몽이 압록강 가에서 세웠고, 백제는 온조가 한강 가에, 신라는 박혁거세가 남동쪽 경주에 세웠어요. 남쪽 바닷가에는 김수로가 가야를 세웠어요. 네 나라는 철기와 농사를 바탕으로 힘을 키우고, 서로 땅을 넓히려고 다투었어요.',
+      fact:'신라 금관은 순금으로 만들었어요. 경주에서 나온 금관은 나뭇가지와 사슴뿔 모양 장식이 달려 있고, 높이가 40cm가 넘는 것도 있어요.',
+      ask:'네 나라가 서로 다투지 않고 지낼 방법은 없었을까요?'
+    },
+    w:{
+      title:'로마가 지중해를 다스리고, 비단길이 열렸어요',
+      text:'지중해에는 로마 제국이, 중국에는 한나라가 있었어요. 두 나라는 비단길로 이어져 비단과 말, 생각과 종교를 주고받았어요. 로마는 법과 길, 수도교를 잘 만들어 넓은 땅을 다스렸어요. 인도에서 시작된 불교도 비단길을 따라 중국과 한반도로 왔어요.',
+      fact:'비단길은 7,000km가 넘어요. 낙타를 타고 쉬지 않고 걸어도 서쪽 끝까지 가려면 1년이 걸렸어요.',
+      ask:'길이 이어지면 무엇이 함께 오갈까요?'
+    },
+    kNote:'중국은 한나라, 지중해는 로마 제국이 다스렸어요. 비단길로 동서가 이어지고 불교가 퍼졌어요.',
+    wNote:'한반도는 고구려·백제·신라·가야 네 나라가 다투는 삼국 시대였어요.',
+    kPins:[
+      { name:'국내성 (고구려)', lat:41.04, lon:126.19, kind:'고구려 도읍', tags:['고구려','압록강'],
+        text:'주몽이 세운 고구려가 수도를 옮긴 곳이에요. 압록강 가의 넓은 성이에요.',
+        fact:'광개토대왕비는 이 근처 지안에 서 있어요. 1,600년도 더 전의 이야기가 돌에 새겨져 있어요.',
+        visit:'지금은 중국 지안에서 옛 성터와 광개토대왕비를 볼 수 있어요.' },
+      { name:'위례성 (백제)', lat:37.53, lon:127.12, kind:'백제 도읍', tags:['서울','한강'],
+        text:'온조가 세운 백제의 첫 수도예요. 지금의 서울 풍납토성 자리로 보여요.',
+        fact:'풍납토성은 흙을 다져 만든 큰 성이에요. 성 안에서 궁궐 터와 금으로 만든 장식이 나왔어요.',
+        visit:'지금은 서울 풍납동에서 성벽의 일부를 볼 수 있어요.' },
+      { name:'경주 (서라벌)', lat:35.83, lon:129.22, kind:'신라 도읍', tags:['신라','박혁거세'],
+        text:'박혁거세가 세운 신라의 수도예요. 커다란 무덤들이 모여 있는 대릉원이 있어요.',
+        fact:'서라벌은 ‘해가 비치는 땅’이라는 뜻이에요. 신라 사람들은 금으로 장신구를 많이 만들어 ‘금의 나라’라고도 불렸어요.',
+        visit:'지금은 국립경주박물관과 경주 대릉원에서 볼 수 있어요.' },
+      { name:'김해 (금관가야)', lat:35.24, lon:128.87, kind:'가야', tags:['경남 김해','김수로왕'],
+        text:'김수로가 세웠다는 가야의 첫 나라 자리예요. 철로 만든 갑옷과 투구, 가야금이 나왔어요.',
+        fact:'가야의 철은 일본에도 팔려 나갔어요. 배를 타고 바다 건너 무역을 했어요.',
+        visit:'지금은 김해 대성동고분박물관과 국립김해박물관에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'로마', lat:41.89, lon:12.49, kind:'로마 제국', tags:['이탈리아','콜로세움'],
+        text:'지중해를 둘레로 거대한 나라를 다스린 로마의 수도예요. 콜로세움에서는 큰 경기가 열렸어요.',
+        fact:'로마 사람들은 오늘날 우리가 쓰는 법의 기본을 만들었어요. "법 앞에 모두 평등하다"는 생각도 여기서 시작됐어요.',
+        visit:'지금은 이탈리아 로마에서 콜로세움과 옛 유적을 볼 수 있어요.' },
+      { name:'장안 (한나라)', lat:34.30, lon:108.90, kind:'한나라 수도', tags:['중국','비단길'],
+        text:'한나라의 수도예요. 장건이 이곳에서 서쪽으로 떠나며 비단길이 열렸어요.',
+        visit:'지금은 중국 시안에서 한나라 옛 도시 터를 볼 수 있어요.',
+        fact:'장건은 사신으로 13년 동안 다녀왔어요. 돌아올 때는 처음 함께 간 100명 중 세 명만 남았대요.' },
+      { name:'사마르칸트', lat:39.65, lon:66.96, kind:'비단길 도시', tags:['우즈베키스탄','시장'],
+        text:'동서의 상인들이 만나는 큰 시장 도시였어요. 비단과 말, 유리와 향이 오갔어요.',
+        fact:'사마르칸트에서 종이를 만드는 기술이 널리 퍼졌어요. 이 기술이 유럽으로 가서 책이 크게 늘었어요.',
+        visit:'지금은 우즈베키스탄 사마르칸트에서 옛 도시를 볼 수 있어요.' },
+      { name:'부다가야', lat:24.70, lon:84.99, kind:'불교의 시작', tags:['인도','불교'],
+        text:'부처가 깨달음을 얻었다고 전해지는 곳이에요. 이곳에서 불교가 퍼져 나갔어요.',
+        fact:'부처는 이곳의 큰 보리수 나무 아래에서 깨달음을 얻었다고 전해져요. 그 나무에서 자란 나무가 지금도 있어요.',
+        visit:'지금은 인도 부다가야의 대탑에서 볼 수 있어요.' }
+    ],
+    kAreas:[
+      { name:'고구려', c:'#ff9b7a', pts:[[41.9,126.2],[42.7,128.2],[42.5,130.2],[41.2,130.4],[39.9,129.4],[39.2,128.2],[39.4,126.4],[40.4,125.4],[41.3,125.6]] },
+      { name:'백제', c:'#ffd479', pts:[[38.0,126.8],[37.4,127.6],[36.6,127.4],[36.0,127.0],[36.2,126.2],[37.3,126.1]] },
+      { name:'신라', c:'#7ee0c0', pts:[[36.7,128.4],[36.2,129.4],[35.3,129.4],[34.7,128.8],[35.2,128.0],[36.2,127.7]] },
+      { name:'가야', c:'#c9a6ff', pts:[[35.5,128.6],[35.2,129.1],[34.7,128.9],[34.9,128.3],[35.3,128.2]] }
+    ],
+    wAreas:[
+      { name:'로마 제국', c:'#ffd479', pts:[[45,7],[46,20],[44,31],[40,36],[34,36],[31,30],[30,20],[31,10],[36,0],[39,-7],[42,-6],[44,1]] },
+      { name:'한나라', c:'#ff9b7a', pts:[[40,100],[41,110],[40,118],[36,122],[32,120],[28,112],[26,105],[30,98],[35,96]] }
+    ],
+    paths:[
+      { c:'255,212,121', pts:[[34.3,108.9],[37,100],[40,94],[41,86],[39.65,66.96],[36,58],[33.3,44.4],[36,36],[41,29],[41.9,12.5]] }
+    ],
+    kCam:{ lat:38.3, lon:127.4, zoom:5.6 },
+    wCam:{ lat:27, lon:60, zoom:1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[94,140,96], atm:[140,206,248], drift:3, continents:1 })
+  },
+
+  /* ========== 5. 삼국의 전성기 ========== */
+  {
+    chip:'삼국 시대 ②', year:'4세기 ~ 668년',
+    k:{
+      title:'세 나라가 가장 힘셌던 때, 그리고 큰 전쟁',
+      text:'고구려 광개토대왕은 만주와 한반도 북쪽으로 땅을 크게 넓혔고, 장수왕은 수도를 평양으로 옮겨 남쪽으로 힘을 뻗쳤어요. 백제 근초고왕과 성왕은 한강과 금강 가에서 나라를 일으켰고, 신라 진흥왕은 한강 유역까지 손에 넣었어요. 선덕여왕 때는 첨성대와 황룡사 9층 목탑이 세워졌어요. 고구려는 수나라와 당나라의 큰 군대를 살수와 안시성에서 막아냈어요.',
+      fact:'을지문덕은 612년 살수에서 수나라 군대 30만을 강물로 몰아냈어요. 이 싸움을 살수대첩이라고 해요.',
+      ask:'작은 나라가 큰 나라를 이기려면 무엇이 필요할까요?'
+    },
+    w:{
+      title:'로마가 동서로 갈라지고, 비잔틴이 1,000년을 이어 갔어요',
+      text:'로마 제국은 너무 커져서 동쪽과 서쪽으로 나뉘었어요. 서로마는 476년에 무너졌고, 동로마(비잔틴)는 콘스탄티노폴리스를 수도로 1,000년을 더 이어 갔어요. 유럽에서는 프랑크 왕국이 자라고, 사람들은 성당과 수도원을 세우며 중세의 생활을 만들었어요.',
+      fact:'비잔틴의 성 소피아 성당은 537년에 지었어요. 돔 지름이 31m나 되어, 1,000년 동안 세계에서 가장 큰 성당이었어요.',
+      ask:'나라가 너무 커지면 어떤 어려움이 생길까요?'
+    },
+    kNote:'이 무렵 로마 제국은 동서로 갈라지고, 서로마는 무너져 유럽의 중세가 시작되었어요.',
+    wNote:'한반도에서는 고구려·백제·신라가 전성기를 맞아 서로 땅을 넓히려 다투었어요.',
+    kPins:[
+      { name:'광개토대왕비', lat:41.08, lon:126.19, kind:'고구려 비석', tags:['고구려','광개토대왕'],
+        text:'광개토대왕의 업적을 새긴 큰 비석이에요. 높이 6m가 넘고, 1,700여 자의 글자가 새겨져 있어요.',
+        fact:'비석에는 신라를 도와 왜를 물리친 이야기도 적혀 있어요.',
+        visit:'지금은 중국 지안에서 볼 수 있어요.' },
+      { name:'충주 고구려비', lat:37.02, lon:127.95, kind:'고구려 비석', tags:['충북 충주','장수왕'],
+        text:'고구려가 남쪽으로 내려와 세운 비석이에요. 장수왕 때 만들어진 것으로 보여요.',
+        visit:'지금은 충주 고구려비전시관에서 볼 수 있어요.',
+        fact:'한반도 안에서 발견된 유일한 고구려 비석이에요.' },
+      { name:'평양 (장수왕 천도)', lat:39.03, lon:125.75, kind:'고구려 수도', tags:['평양','남진'],
+        text:'장수왕이 427년에 수도를 옮긴 곳이에요. 고구려는 이곳에서 남쪽으로 힘을 뻗쳤어요.',
+        fact:'장수왕은 수도를 옮긴 뒤 남쪽으로 땅을 넓혀 한강까지 차지했어요. 백제의 수도 한성을 함락시킨 것도 이때예요.',
+        visit:'지금도 평양에 안학궁 터와 옛 성벽이 남아 있어요.' },
+      { name:'살수 (청천강)', lat:39.75, lon:125.65, kind:'큰 싸움터', tags:['을지문덕','살수대첩'],
+        text:'612년 을지문덕이 수나라 군대를 물리친 곳이에요. 좁은 강길로 적을 끌어들여 크게 이겼어요.',
+        visit:'지금은 청천강 가에서 옛 싸움터를 돌아볼 수 있어요.',
+        fact:'을지문덕은 "너희가 오면 죽고, 돌아가면 살 것이다"라는 시를 보내 적의 기운을 꺾었어요.' },
+      { name:'무령왕릉', lat:36.46, lon:127.11, kind:'백제 왕의 무덤', tags:['충남 공주','벽돌무덤'],
+        text:'백제 무령왕과 왕비를 모신 무덤이에요. 벽돌로 만든 무덤으로, 도굴되지 않아 유물이 그대로 나왔어요.',
+        fact:'1971년에 발견되었어요. 무덤 안에서 왕의 이름이 적힌 돌이 나와, 누구의 무덤인지 알게 되었어요.',
+        visit:'지금은 공주 무령왕릉과 국립공주박물관에서 볼 수 있어요.' },
+      { name:'부여 능산리 (금동대향로)', lat:36.28, lon:126.92, kind:'백제 유물', tags:['충남 부여','향로'],
+        text:'백제 금동대향로가 나온 절터예요. 향을 피우면 봉황과 신선 모양 사이로 연기가 올라왔어요.',
+        fact:'높이 64cm의 향로에 산과 물, 새와 신선이 가득 새겨져 있어요. 국립부여박물관에 있어요.',
+        visit:'지금은 국립부여박물관에서 금동대향로를 볼 수 있어요.' },
+      { name:'익산 미륵사지', lat:36.01, lon:127.03, kind:'백제 절터', tags:['전북 익산','석탑'],
+        text:'백제 무왕 때 세운 큰 절터예요. 우리나라에서 가장 오래된 돌탑인 미륵사지 석탑이 있어요.',
+        fact:'미륵사지 석탑은 20여 년의 수리를 거쳐 2019년에 다시 모습을 드러냈어요.',
+        visit:'지금은 익산 미륵사지에서 석탑과 절터를 볼 수 있어요.' },
+      { name:'단양 적성비', lat:36.98, lon:128.36, kind:'신라 비석', tags:['충북 단양','진흥왕'],
+        text:'신라 진흥왕이 한강 유역을 차지한 뒤 세운 비석이에요. 새로 얻은 땅을 다스린 기록이 있어요.',
+        visit:'지금은 단양 적성비전시관에서 볼 수 있어요.',
+        fact:'진흥왕은 이 밖에도 북한산·창녕·황초령·마운령에 비석을 세웠어요.' },
+      { name:'경주 첨성대·황룡사', lat:35.834, lon:129.219, kind:'신라의 하늘과 절', tags:['경주','선덕여왕'],
+        text:'선덕여왕 때 세운 첨성대는 하늘의 별을 보던 건물이에요. 가까운 자리에는 9층 목탑이 있던 황룡사 터가 있어요.',
+        fact:'첨성대는 돌 362개로 쌓았다고 전해져요. 1년의 날 수와 비슷해요. 황룡사 9층 목탑은 몽골 침입 때 불탔어요.',
+        visit:'지금은 경주 첨성대와 황룡사 역사문화관에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'콘스탄티노폴리스', lat:41.01, lon:28.98, kind:'비잔틴 수도', tags:['튀르키예','성 소피아'],
+        text:'동로마(비잔틴) 제국의 수도예요. 성 소피아 성당이 이곳에 있어요.',
+        fact:'이 도시는 오늘날 이스탄불이라고 불러요. 아시아와 유럽이 만나는 자리에 있어요.',
+        visit:'지금은 튀르키예 이스탄불에서 성 소피아를 볼 수 있어요.' },
+      { name:'로마 (서로마의 끝)', lat:41.90, lon:12.49, kind:'서로마 멸망', tags:['이탈리아','476년'],
+        text:'476년 서로마 제국의 마지막 황제가 물러났어요. 유럽의 중세가 이때부터 시작되었다고 해요.',
+        fact:'서로마가 무너진 뒤에도 동로마는 1,000년을 더 이어 갔어요. 그래서 ‘로마는 하루아침에 무너지지 않았다’고 말해요.',
+        visit:'지금은 이탈리아 로마에서 옛 유적을 볼 수 있어요.' },
+      { name:'아헨', lat:50.78, lon:6.08, kind:'프랑크 왕국', tags:['독일','카롤루스'],
+        text:'카롤루스 대제가 다스린 프랑크 왕국의 중심 도시예요. 큰 성당을 세우고 학교를 만들었어요.',
+        visit:'지금은 독일 아헨 대성당에서 카롤루스의 왕좌를 볼 수 있어요. 유네스코 세계유산이에요.',
+        fact:'카롤루스 대제는 스스로 글을 배우려고 노력했어요. 잠잘 때 머리맡에 글자 연습판을 두었다고 해요.' }
+    ],
+    kAreas:[
+      { name:'고구려', c:'#ff9b7a', pts:[[43.0,130.0],[42.7,129.4],[41.6,129.7],[40.6,129.1],[39.6,128.4],[38.9,128.0],[38.5,128.3],[38.3,127.0],[38.5,126.2],[38.3,125.2],[39.3,124.8],[40.3,124.7],[41.2,126.2],[42.2,127.3],[42.7,128.6]] },
+      { name:'백제', c:'#ffd479', pts:[[38.3,127.0],[37.5,127.7],[36.6,127.5],[35.8,127.1],[35.2,126.6],[34.6,126.6],[34.8,126.1],[36.0,126.0],[37.3,126.0],[38.2,125.5],[38.3,126.2]] },
+      { name:'신라', c:'#7ee0c0', pts:[[38.4,127.6],[37.6,128.2],[37.0,129.2],[36.2,129.5],[35.4,129.3],[34.8,128.9],[35.2,127.9],[36.0,127.6],[36.8,127.6],[37.7,127.9]] },
+      { name:'가야', c:'#c9a6ff', pts:[[35.5,128.5],[35.3,129.0],[34.8,128.7],[35.0,128.2],[35.4,128.2]] }
+    ],
+    wAreas:[
+      { name:'비잔틴 제국', c:'#7ee0c0', pts:[[44,14],[45,30],[42,42],[38,46],[33,42],[30,34],[31,26],[36,18],[41,14]] },
+      { name:'프랑크 왕국', c:'#ffd479', pts:[[54,4],[54,14],[50,18],[46,16],[43,8],[45,2],[50,2]] }
+    ],
+    kCam:{ lat:38.5, lon:127.3, zoom:6.6 },
+    wCam:{ lat:40, lon:22, zoom:1.5 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[92,142,100], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 6. 남북국 시대 ========== */
+  {
+    chip:'남북국 시대', year:'668년 ~ 926년',
+    k:{
+      title:'하나 된 신라, 그리고 만주의 발해',
+      text:'김춘추와 김유신은 당나라와 손잡고 백제(660년)와 고구려(668년)를 차례로 합쳤어요. 문무왕 때는 당나라 군대까지 몰아내고 676년 삼국을 통일했어요. 경주는 큰 도시로 자라 불국사와 석굴암이 세워졌고, 장보고는 청해진을 세워 바다 무역을 이끌었어요. 만주에서는 대조영이 698년 발해를 세워 고구려의 뒤를 이었어요.',
+      fact:'석굴암의 부처님은 아침 햇살이 방 안 깊이 비치도록 방향을 맞추어 새겼다고 해요. 발해는 9세기에 "바다 동쪽의 으뜸 나라"라는 뜻으로 해동성국이라 불렸어요.',
+      ask:'두 나라가 이웃해서 지내려면 무엇이 필요할까요?'
+    },
+    w:{
+      title:'당나라는 장안에, 이슬람은 바그다드에 사람을 모았어요',
+      text:'당나라는 장안을 세계에서 가장 큰 도시로 키웠어요. 배를 타고 온 여러 나라 상인들이 비단과 도자기를 사 갔어요. 아라비아에서는 이슬람이 시작되어 서아시아와 북아프리카로 퍼졌고, 바그다드에는 학자들이 모여드는 지혜의 집이 있었어요. 인도에서 만든 숫자와 0도 이슬람 학자들을 거쳐 유럽으로 전해졌어요.',
+      fact:'장안에는 100만 명이 넘게 살았대요. 저마다 다른 옷을 입은 여러 나라 사람이 함께 다니는 국제 도시였어요.',
+      ask:'다른 나라 책을 옮겨 읽으면 무엇이 좋을까요?'
+    },
+    kNote:'세계에서는 이슬람이 빠르게 퍼지고, 중국 당나라는 장안을 큰 도시로 키웠어요.',
+    wNote:'한반도에서는 신라가 삼국을 통일하고, 만주에는 발해가 생겼어요.',
+    kPins:[
+      { name:'경주 불국사·석굴암', lat:35.79, lon:129.33, kind:'신라의 절', tags:['경주','세계유산'],
+        text:'신라 사람들이 부처님께 바친 절이에요. 석굴암은 둥근 돌방 안에 부처님을 정교하게 새겼어요.',
+        fact:'불국사와 석굴암은 751년 무렵 김대성이라는 사람의 뜻으로 지었다고 전해져요.',
+        visit:'지금은 경주 불국사와 석굴암에서 볼 수 있어요. 유네스코 세계유산이에요.' },
+      { name:'문무왕릉 (대왕암)', lat:35.74, lon:129.48, kind:'통일신라 왕릉', tags:['경주','삼국 통일'],
+        text:'삼국을 통일한 문무왕의 무덤이에요. 유언대로 동해 바다의 작은 바위섬에 묻혔어요.',
+        fact:'문무왕은 "내가 죽으면 나라를 지키는 용이 되겠다"고 했어요. 그래서 대왕암이라 불러요.',
+        visit:'지금은 경주 감포 앞바다에서 대왕암을 볼 수 있어요.' },
+      { name:'청해진 (완도)', lat:34.30, lon:126.75, kind:'바다 무역 기지', tags:['전남 완도','장보고'],
+        text:'장보고가 828년에 세운 바다 무역 기지예요. 신라·당·일본을 잇는 배들이 이곳에 드나들었어요.',
+        fact:'장보고는 바다 위의 도둑을 없애 배가 안전하게 다닐 수 있게 했어요.',
+        visit:'지금은 완도 장보고 기념관에서 볼 수 있어요.' },
+      { name:'발해 동모산', lat:43.36, lon:128.24, kind:'발해 건국지', tags:['만주','대조영'],
+        text:'대조영이 698년 발해를 세운 곳이에요. 고구려 사람들과 말갈 사람들이 함께 모였어요.',
+        visit:'지금은 중국 둔화에 발해 건국을 기리는 비가 서 있어요.',
+        fact:'발해는 스스로 고구려의 옛 땅을 되찾았다고 말했어요. 그래서 고구려를 잇는 나라로 여겼어요.' },
+      { name:'발해 상경성', lat:44.10, lon:129.40, kind:'발해 수도', tags:['만주','해동성국'],
+        text:'발해가 수도를 옮긴 큰 성이에요. 바둑판처럼 반듯한 길과 큰 궁궐이 있었어요.',
+        fact:'당시 중국 사람들은 발해를 해동성국, 곧 바다 동쪽의 으뜸 나라라고 불렀어요.',
+        visit:'지금은 중국 헤이룽장성에서 옛 성터를 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'장안 (당)', lat:34.30, lon:108.90, kind:'당나라 수도', tags:['중국','국제 도시'],
+        text:'당나라의 수도예요. 세계 여러 나라 사람들이 오가는, 당시 가장 큰 도시였어요.',
+        fact:'장안에는 신라 사람들이 모여 사는 마을도 있었어요. 지금의 시안이 그 자리예요.',
+        visit:'지금은 중국 시안에서 옛 성벽과 대안탑을 볼 수 있어요.' },
+      { name:'바그다드', lat:33.31, lon:44.36, kind:'이슬람 수도', tags:['이라크','지혜의 집'],
+        text:'이슬람 제국의 수도예요. 세계의 책을 모은 지혜의 집에서 학자들이 함께 공부했어요.',
+        visit:'지금은 이라크 바그다드에서 옛 지혜의 집 자리를 찾아볼 수 있어요.',
+        fact:'그리스 책을 아랍어로 옮기던 이곳에서 수학과 별자리 공부가 크게 발전했어요.' },
+      { name:'코르도바', lat:37.88, lon:-4.78, kind:'이슬람 도시', tags:['스페인','도서관'],
+        text:'유럽 쪽으로 퍼진 이슬람의 큰 도시예요. 큰 도서관과 사원이 있어 유럽 학생들이 찾아왔어요.',
+        visit:'지금은 스페인 코르도바 대사원에서 이슬람 시대 건물을 볼 수 있어요.',
+        fact:'이곳 도서관에는 책이 40만 권 있었다고 전해져요.' },
+      { name:'나라 (헤이조쿄)', lat:34.68, lon:135.80, kind:'일본의 수도', tags:['일본','당의 문화'],
+        text:'일본이 당나라의 제도를 본떠 만든 수도예요. 견당사를 보내 배우러 다녔어요.',
+        visit:'지금은 일본 나라에서 옛 수도 흔적과 큰 부처님을 볼 수 있어요.',
+        fact:'이 도시는 당나라 장안을 본떠 바둑판 모양으로 만들었어요.' }
+    ],
+    kAreas:[
+      { name:'통일신라', c:'#7ee0c0', pts:[[38.6,128.4],[38.3,129.4],[37.2,129.6],[36.0,129.6],[35.0,129.4],[34.3,127.6],[34.8,126.4],[36.5,126.2],[37.5,126.6],[38.2,127.5]] },
+      { name:'발해', c:'#c9a6ff', pts:[[44.6,129.2],[44.6,132.8],[43.4,133.4],[42.4,131.2],[41.2,129.8],[40.4,130.0],[40.8,126.8],[42.2,126.2],[43.6,127.4]] }
+    ],
+    wAreas:[
+      { name:'이슬람 제국', c:'#7ee0c0', pts:[[40,-8],[42,12],[40,26],[38,40],[35,50],[30,60],[24,62],[18,55],[14,48],[16,38],[24,32],[30,24],[34,12],[37,2]] },
+      { name:'당', c:'#ff9b7a', pts:[[41,100],[42,112],[40,120],[36,122],[30,120],[26,110],[28,100],[34,96]] }
+    ],
+    kCam:{ lat:40.5, lon:128.0, zoom:3.6 },
+    wCam:{ lat:28, lon:62, zoom:1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[92,142,100], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 7. 고려 전기 ========== */
+  {
+    chip:'고려 전기', year:'918년 ~ 1170년',
+    k:{
+      title:'왕건이 세운 고려, 거란을 물리치다',
+      text:'왕건은 918년 고려를 세우고 936년 후삼국을 통일했어요. 고려는 개성을 수도로 삼고 북쪽으로 땅을 넓히며 나라를 다스렸어요. 거란이 여러 번 쳐들어왔지만 서희는 말로 담판해 강동 6주를 얻었고, 강감찬은 귀주에서 크게 이겼어요. 윤관은 별무반이라는 군대를 만들어 동북 9성을 세웠어요.',
+      fact:'서희는 993년 거란 장수 소손녕과 말로 싸워 이겼어요. 거란 군대는 싸우지도 못하고 물러갔어요.',
+      ask:'말로 하는 싸움에서 이기려면 무엇이 필요할까요?'
+    },
+    w:{
+      title:'유럽에서는 십자군 전쟁이, 도시에는 대학이 생겼어요',
+      text:'유럽의 기사들이 예루살렘을 차지하려고 십자군 전쟁을 벌였어요. 성당을 크게 짓고 도시에는 대학이 생겨 학생들이 멀리서도 모여들었어요. 이 무렵 종이와 나침반, 화약 같은 동양의 발명품이 유럽으로 전해졌어요.',
+      fact:'십자군 전쟁은 200년 가까이 이어졌어요. 유럽 사람들은 이 전쟁을 겪으며 동양의 물건과 생활을 알게 되었어요.',
+      ask:'멀리 다른 나라와 물건을 바꾸면 무엇이 좋을까요?'
+    },
+    kNote:'유럽에서는 십자군 전쟁이 일어나고, 도시마다 대학과 큰 성당이 세워졌어요.',
+    wNote:'한반도는 고려였어요. 고려는 거란을 물리치며 북쪽으로 땅을 넓혔어요.',
+    kPins:[
+      { name:'개성 (송악)', lat:37.97, lon:126.55, kind:'고려 수도', tags:['고려','개성'],
+        text:'고려의 수도예요. 송도라고도 불렀고, 상인들이 모이는 큰 도시였어요.',
+        fact:'고려는 개성에 시전이라는 큰 시장을 두고 나라에서 관리했어요. 송나라 상인들이 찾아오는 큰 무역 도시였어요.',
+        visit:'지금은 북한 개성에서 만월대 궁터를 볼 수 있어요.' },
+      { name:'흥화진 (강동 6주)', lat:40.10, lon:124.40, kind:'외교 담판의 땅', tags:['서희','압록강'],
+        text:'서희가 담판으로 얻어 낸 강동 6주의 하나예요. 압록강 아래쪽의 중요한 성이에요.',
+        visit:'지금은 압록강 아래쪽에 옛 성터가 남아 있어요.',
+        fact:'서희는 "우리 나라도 고구려의 옛 땅을 되찾는 것"이라고 말해 거란을 설득했어요.' },
+      { name:'귀주', lat:39.95, lon:125.20, kind:'큰 싸움터', tags:['강감찬','귀주대첩'],
+        text:'1019년 강감찬이 거란 군대를 크게 물리친 곳이에요. 이 싸움을 귀주대첩이라고 해요.',
+        visit:'지금은 평안북도 구성에 귀주대첩을 기리는 비가 있어요.',
+        fact:'귀주에서 이긴 뒤 거란군이 두고 간 낙타를 개경 성 밖에 매어 두고 먹이를 주지 않았다는 이야기가 전해져요.' },
+      { name:'동북 9성 (함흥)', lat:39.90, lon:127.55, kind:'북방 개척', tags:['윤관','별무반'],
+        text:'윤관이 별무반을 이끌고 여진을 물리친 뒤 세운 성이에요. 9개의 성을 쌓아 땅을 지켰어요.',
+        visit:'지금은 함흥 일대에 옛 성터가 남아 있어요.',
+        fact:'동북 9성은 여진이 계속 되찾으려 해서 2년 만에 돌려주었어요.' }
+    ],
+    wPins:[
+      { name:'예루살렘', lat:31.78, lon:35.22, kind:'십자군 전쟁', tags:['유럽','종교'],
+        text:'세 종교가 모두 소중히 여기는 도시예요. 이곳을 두고 십자군 전쟁이 일어났어요.',
+        fact:'예루살렘은 유대교·기독교·이슬람교가 모두 성스럽게 여기는 도시예요. 그래서 지금도 한 도시를 두고 서로 다른 믿음이 마주해요.',
+        visit:'지금은 예루살렘 옛 도시에서 옛 성벽을 볼 수 있어요.' },
+      { name:'파리', lat:48.86, lon:2.35, kind:'중세 도시', tags:['프랑스','대학'],
+        text:'큰 성당과 대학이 있는 도시로 자랐어요. 노트르담 성당은 1163년에 짓기 시작했어요.',
+        visit:'지금은 파리 노트르담 성당에서 중세 건축을 볼 수 있어요.',
+        fact:'당시 대학에서는 라틴어로 수업을 했어요. 나라가 달라도 같은 말로 공부했어요.' },
+      { name:'런던', lat:51.50, lon:-0.12, kind:'중세 도시', tags:['영국','마그나 카르타'],
+        text:'1215년 왕의 힘을 줄이는 마그나 카르타가 만들어진 도시예요. "왕도 법을 지켜야 한다"는 약속이었어요.',
+        visit:'지금은 런던 대영도서관에서 마그나 카르타의 옛 사본을 볼 수 있어요.',
+        fact:'마그나 카르타는 오늘날 "법이 왕보다 위에 있다"는 생각의 시작이 되었어요.' }
+    ],
+    kAreas:[
+      { name:'고려', c:'#ffcf6e', pts:[[40.6,126.4],[40.6,128.6],[39.4,129.6],[38.4,128.4],[38.0,127.2],[37.4,127.6],[36.4,127.4],[35.0,127.0],[34.4,126.5],[35.0,125.8],[36.8,125.9],[38.0,125.0],[39.4,125.0],[40.2,125.8]] }
+    ],
+    wAreas:[
+      { name:'십자군 국가', c:'#ffd479', pts:[[37,35],[36,37],[32,36],[31,34],[34,33],[36,34]] },
+      { name:'신성 로마 제국', c:'#7ee0c0', pts:[[54,6],[54,14],[49,16],[45,13],[45,6],[49,4]] },
+      { name:'프랑스 왕국', c:'#ff9b7a', pts:[[51,-2],[51,6],[47,7],[43,3],[45,-2],[49,-2]] }
+    ],
+    kCam:{ lat:39.6, lon:125.8, zoom:4.2 },
+    wCam:{ lat:44, lon:18, zoom:1.7 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,138,94], atm:[142,206,246], drift:3, continents:1 })
+  },
+
+  /* ========== 8. 대몽항쟁과 고려 문화 ========== */
+  {
+    chip:'대몽항쟁·고려 문화', year:'1231년 ~ 1392년',
+    k:{
+      title:'강화도에서 39년, 팔만대장경을 새겼어요',
+      text:'몽골이 1231년에 쳐들어오자 고려는 이듬해 수도를 강화도로 옮겼어요. 섬에서 39년 동안 맞서 싸우며, 부처님의 힘으로 나라를 지키려고 팔만대장경을 나무판에 새겼어요. 삼별초는 항복한 뒤에도 진도와 제주에서 끝까지 싸웠어요. 공민왕은 원의 간섭에서 벗어나려고 나라의 이름과 제도를 되찾았어요.',
+      fact:'팔만대장경은 나무판이 8만여 장이에요. 700년 넘게 해인사에서 지켜 왔고, 글자가 하나도 틀리지 않았다고 해요.',
+      ask:'큰 나라가 쳐들어올 때 작은 나라는 어떻게 맞설 수 있을까요?'
+    },
+    w:{
+      title:'몽골 제국이 유라시아를 하나로 이었어요',
+      text:'칭기즈칸이 1206년 몽골의 여러 부족을 하나로 모았어요. 몽골 제국은 한반도에서 유럽 가까이까지 이어지는, 역사상 가장 넓은 땅을 다스렸어요. 길이 이어지자 마르코 폴로 같은 사람이 동방으로 오고, 종이와 화약, 인쇄술이 서쪽으로 전해졌어요. 하지만 사람과 함께 병도 퍼져 나갔어요.',
+      fact:'몽골은 역참을 두어 말을 갈아타며 소식을 전했어요. 하루에 300km 넘게 달릴 수 있었대요.',
+      ask:'넓은 땅을 다스리려면 무엇이 필요할까요?'
+    },
+    kNote:'아시아에서는 몽골 제국이 세상을 흔들었어요. 고려도 그 몽골에 39년 동안 맞섰어요.',
+    wNote:'한반도는 고려였어요. 고려는 강화도로 수도를 옮기고 팔만대장경을 만들었어요.',
+    kPins:[
+      { name:'강화도 (고려 궁궐)', lat:37.72, lon:126.45, kind:'몽골에 맞선 섬', tags:['인천 강화','39년'],
+        text:'몽골이 쳐들어오자 고려는 수도를 이 섬으로 옮겼어요. 궁궐과 성곽을 새로 지었어요.',
+        fact:'바다를 건너야 하는 섬이라 몽골 기병이 쉽게 오지 못했어요.',
+        visit:'지금은 강화 고려궁지와 성곽을 볼 수 있어요.' },
+      { name:'해인사', lat:35.80, lon:128.10, kind:'팔만대장경', tags:['경남 합천','세계유산'],
+        text:'몽골의 침입을 부처님의 힘으로 물리치려고 만든 팔만대장경을 간직한 절이에요.',
+        fact:'장경판전은 바람이 잘 통하도록 지어, 나무판이 700년을 견딜 수 있었어요.',
+        visit:'지금은 합천 해인사에서 볼 수 있어요. 유네스코 세계유산이에요.' },
+      { name:'진도 (삼별초)', lat:34.38, lon:126.26, kind:'끝까지 싸운 군대', tags:['전남 진도','삼별초'],
+        text:'몽골에 항복한 뒤에도 삼별초가 이곳에 성을 쌓고 끝까지 싸웠어요. 나중에는 제주로 옮겨 갔어요.',
+        fact:'삼별초는 처음에는 최씨 정권을 지키는 군대였어요. 몽골에 맞설 때는 나라를 지키는 군대가 되었어요.',
+        visit:'지금은 진도 용장성 터에서 옛 성을 볼 수 있어요.' },
+      { name:'개성 (공민왕)', lat:37.97, lon:126.55, kind:'자주를 되찾은 왕', tags:['고려','공민왕'],
+        text:'공민왕이 원의 간섭에서 벗어나려고 나라를 고친 곳이에요. 쌍성총관부를 되찾고 친원 세력을 몰아냈어요.',
+        visit:'지금은 북한 개성에서 고려 왕릉과 옛 궁터를 볼 수 있어요.',
+        fact:'공민왕은 원의 옷과 머리 모양을 버리고 우리 옷을 입게 했어요.' },
+      { name:'진포 (군산)', lat:36.00, lon:126.70, kind:'화약의 첫 승리', tags:['전북 군산','최무선'],
+        text:'1380년 최무선이 만든 화포로 왜구의 배를 물리친 곳이에요.',
+        visit:'지금은 군산 앞바다에 진포대첩 기념탑이 있어요.',
+        fact:'최무선은 여러 번 실패한 끝에 화약을 만드는 데 성공했어요. 이 싸움이 화포를 쓴 첫 큰 승리예요.' },
+      { name:'청주 흥덕사', lat:36.63, lon:127.45, kind:'직지의 고향', tags:['충북 청주','금속활자'],
+        text:'1377년 금속활자로 직지심체요절을 찍어 낸 절터예요.',
+        fact:'직지는 지금 남아 있는 세계에서 가장 오래된 금속활자 책이에요. 프랑스 국립도서관에 있어요.',
+        visit:'지금은 청주 고인쇄박물관에서 직지와 인쇄 문화를 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'카라코룸', lat:47.20, lon:102.80, kind:'몽골 제국 수도', tags:['몽골','초원'],
+        text:'몽골 제국의 수도예요. 초원에서 말을 타고 세계로 달려간 제국의 중심이었어요.',
+        visit:'지금은 몽골 카라코룸에 옛 수도 터가 남아 있어요.',
+        fact:'이곳에는 여러 나라에서 온 사신과 상인들이 모여 살았어요.' },
+      { name:'대도 (베이징)', lat:39.90, lon:116.40, kind:'원나라 수도', tags:['중국','쿠빌라이'],
+        text:'쿠빌라이 칸이 세운 원나라의 수도예요. 마르코 폴로가 "세계에서 가장 큰 도시"라고 적었어요.',
+        visit:'지금은 베이징에서 원나라 성벽 터를 볼 수 있어요.',
+        fact:'마르코 폴로는 17년 동안 원나라에서 일하며 여러 곳을 여행했어요.' },
+      { name:'베네치아', lat:45.44, lon:12.34, kind:'무역 도시', tags:['이탈리아','마르코 폴로'],
+        text:'바다 위에 세운 무역 도시예요. 마르코 폴로가 이곳에서 동방으로 길을 떠났어요.',
+        fact:'베네치아 사람들은 물속에 말뚝을 박아 집을 지었어요. 지금도 배가 택시처럼 사람을 실어 날라요.',
+        visit:'지금은 이탈리아 베네치아에서 곤돌라가 다니는 물길을 볼 수 있어요.' }
+    ],
+    kAreas:[
+      { name:'고려', c:'#ffcf6e', pts:[[40.6,126.4],[40.6,128.6],[39.4,129.6],[38.4,128.4],[38.0,127.2],[37.4,127.6],[36.4,127.4],[35.0,127.0],[34.4,126.5],[35.0,125.8],[36.8,125.9],[38.0,125.0],[39.4,125.0],[40.2,125.8]] }
+    ],
+    wAreas:[
+      { name:'몽골 제국', c:'#d8a6ff', pts:[[55,50],[55,80],[54,100],[51,118],[48,130],[45,132],[41,127],[37,120],[32,118],[27,112],[24,102],[26,92],[30,84],[33,74],[34,64],[33,54],[36,46],[40,45],[45,46],[50,44]] }
+    ],
+    kCam:{ lat:36.6, lon:127.0, zoom:5.6 },
+    wCam:{ lat:36, lon:76, zoom:1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,138,94], atm:[142,206,246], drift:3, continents:1 })
+  },
+
+  /* ========== 9. 조선 건국과 세종 ========== */
+  {
+    chip:'조선 건국·세종', year:'1392년 ~ 1450년',
+    k:{
+      title:'한양에 세운 조선, 백성을 위한 글자를 만들었어요',
+      text:'이성계는 1392년 조선을 세우고, 정도전의 도움을 받아 1394년 수도를 한양으로 옮겼어요. 경복궁과 종묘를 세우고 나라의 법과 제도를 새로 만들었어요. 세종대왕은 1443년 백성이 쉽게 글을 읽도록 훈민정음을 만들었어요. 집현전을 두어 학자들과 책을 펴냈고, 장영실에게 시계와 비를 재는 기구를 만들게 했어요.',
+      fact:'측우기는 1441년에 만들었어요. 비가 얼마나 왔는지 재어 기록한 나라는 당시 조선뿐이었어요.',
+      ask:'세종대왕은 왜 새 글자를 만들었을까요?'
+    },
+    w:{
+      title:'피렌체에서 르네상스가 꽃피고, 책이 빠르게 퍼졌어요',
+      text:'이탈리아 피렌체에서는 옛 그리스·로마의 글과 그림을 다시 공부하는 르네상스가 시작되었어요. 레오나르도 다빈치와 미켈란젤로가 그림과 조각, 기계를 연구했어요. 독일에서는 구텐베르크가 금속활자로 책을 찍어 내, 책이 손으로 베끼던 때보다 훨씬 빠르게 퍼졌어요.',
+      fact:'구텐베르크가 1455년에 찍은 성경은 한 번에 180부쯤 만들어졌어요. 그전에는 책 한 권을 몇 달씩 손으로 베껴야 했어요.',
+      ask:'책이 빨리 퍼지면 세상은 어떻게 달라질까요?'
+    },
+    kNote:'유럽에서는 르네상스가 시작되고, 금속활자로 책을 찍어 내기 시작했어요.',
+    wNote:'한반도는 조선이었어요. 세종대왕이 한글을 만들고, 측우기로 비를 쟀어요.',
+    kPins:[
+      { name:'경복궁·한양', lat:37.58, lon:126.977, kind:'조선 수도', tags:['서울','정도전'],
+        text:'조선의 수도 한양이에요. 정도전이 설계하고 1395년에 경복궁을 지었어요.',
+        fact:'한양은 산과 강이 둘러싼 곳에 자리 잡았어요. 그래서 "배산임수" 좋은 터라고 했어요.',
+        visit:'지금은 서울 경복궁과 광화문에서 볼 수 있어요.' },
+      { name:'종묘', lat:37.574, lon:126.994, kind:'조선의 제사 공간', tags:['서울','세계유산'],
+        text:'조선 왕과 왕비의 신위를 모신 곳이에요. 해마다 종묘대제를 열어 조상을 기렸어요.',
+        fact:'종묘의 긴 건물 정전은 세계에서 가장 긴 단일 목조 건물 중 하나예요.',
+        visit:'지금은 서울 종묘에서 볼 수 있어요. 유네스코 세계유산이에요.' },
+      { name:'여연 (4군)', lat:41.40, lon:126.55, kind:'북방 개척', tags:['최윤덕','압록강'],
+        text:'세종 때 최윤덕이 여진을 물리치고 세운 4군의 하나예요. 압록강 상류에 성을 쌓았어요.',
+        fact:'4군은 압록강 상류의 여연·자성·우예·무창이에요. 세종은 이곳에 사람들을 옮겨 살게 했어요.',
+        visit:'지금은 압록강 상류에 옛 성터가 남아 있어요.' },
+      { name:'온성 (6진)', lat:42.44, lon:129.63, kind:'북방 개척', tags:['김종서','두만강'],
+        text:'김종서가 두만강 가에 세운 6진의 하나예요. 오늘날 우리나라 북쪽 끝 경계가 이때 만들어졌어요.',
+        visit:'지금은 두만강 건너 온성에 옛 성이 남아 있어요.',
+        fact:'김종서는 "땅을 얻는 것보다 백성을 지키는 것이 먼저"라고 말했어요.' },
+      { name:'세종대왕릉 (영릉)', lat:37.31, lon:127.62, kind:'세종의 무덤', tags:['경기 여주','훈민정음'],
+        text:'한글을 만든 세종대왕이 잠든 곳이에요. 지금의 경기도 여주에 있어요.',
+        fact:'영릉은 처음에는 다른 곳에 있었어요. 1469년에 지금의 여주로 옮겨졌어요.',
+        visit:'지금은 여주 영릉에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'피렌체', lat:43.77, lon:11.25, kind:'르네상스', tags:['이탈리아','예술'],
+        text:'레오나르도 다빈치와 미켈란젤로가 꿈을 키운 도시예요. 그림과 조각, 과학이 함께 꽃피었어요.',
+        fact:'피렌체의 큰 성당 돔은 지붕을 받치는 기둥 없이 1436년에 완성되었어요.',
+        visit:'지금은 이탈리아 피렌체에서 우피치 미술관을 볼 수 있어요.' },
+      { name:'마인츠', lat:50.00, lon:8.27, kind:'금속활자', tags:['독일','구텐베르크'],
+        text:'구텐베르크가 금속활자로 책을 찍은 도시예요. 활자를 하나씩 만들어 조립했어요.',
+        fact:'구텐베르크는 쇠를 녹여 글자 하나하나를 만들었어요. 활자를 다시 쓸 수 있게 되자 책값이 크게 내려갔어요.',
+        visit:'지금은 마인츠 구텐베르크 박물관에서 옛 인쇄기를 볼 수 있어요.' },
+      { name:'로마 (바티칸)', lat:41.90, lon:12.45, kind:'르네상스 예술', tags:['이탈리아','미켈란젤로'],
+        text:'미켈란젤로가 시스티나 성당 천장에 큰 그림을 그린 곳이에요. 4년 동안 혼자 누워서 그렸어요.',
+        visit:'지금은 바티칸 시스티나 성당에서 천장화를 볼 수 있어요.',
+        fact:'미켈란젤로는 조각가였지만, 교황의 부탁으로 천장화를 그려야 했어요.' }
+    ],
+    kAreas:[
+      { name:'조선', c:'#7ee0c0', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+    ],
+    wAreas:[
+      { name:'이탈리아 도시 국가', c:'#ffd479', pts:[[46,7],[46,13],[43,14],[40,18],[38,16],[38,12],[41,9],[44,7]] },
+      { name:'신성 로마 제국', c:'#7ee0c0', pts:[[54,6],[54,15],[49,17],[45,13],[45,6],[49,4]] }
+    ],
+    kCam:{ lat:40.4, lon:128.0, zoom:3.9 },
+    wCam:{ lat:46, lon:10, zoom:1.8 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 10. 임진왜란과 병자호란 ========== */
+  {
+    chip:'임진왜란·병자호란', year:'1592년 ~ 1637년',
+    k:{
+      title:'바다에서 이기고, 성에서 버텼어요',
+      text:'1592년 일본이 쳐들어오자(임진왜란) 이순신은 거북선과 판옥선으로 한산도에서 크게 이겼어요. 권율은 행주산성에서, 김시민은 진주성에서 적을 막았고, 곽재우 같은 의병도 곳곳에서 일어났어요. 1597년 명량에서는 13척의 배로 수백 척을 물리쳤어요. 1636년에는 청나라가 쳐들어와(병자호란) 인조가 남한산성에서 45일을 버텼어요.',
+      fact:'명량해전에서 이순신은 좁은 울돌목의 빠른 물살을 이용했어요. 적 배들이 서로 부딪쳐 크게 무너졌어요.',
+      ask:'이순신은 적은 배로 어떻게 큰 함대를 이겼을까요?'
+    },
+    w:{
+      title:'배를 타고 대서양을 건너, 세계가 이어졌어요',
+      text:'유럽 사람들이 배를 타고 대서양을 건너 아메리카와 아시아로 갔어요. 콜럼버스는 1492년 아메리카에 닿았고, 바스쿠 다 가마는 아프리카를 돌아 인도에 갔어요. 마젤란의 배는 3년 만에 처음으로 지구를 한 바퀴 돌았어요. 이때부터 세계의 물건과 사람, 생각이 바다를 건너 오갔어요.',
+      fact:'마젤란이 떠난 배 5척 중 1척만 돌아왔어요. 265명 중 18명만 살아서 고향 땅을 밟았대요.',
+      ask:'새 땅을 찾아간 사람들에게 어떤 일이 일어났을까요?'
+    },
+    kNote:'이 무렵 유럽은 배를 타고 아메리카·아시아로 가는 대항해시대였어요.',
+    wNote:'한반도는 임진왜란과 병자호란을 겪으며 큰 어려움을 이겨 내고 있었어요.',
+    kPins:[
+      { name:'부산진성', lat:35.13, lon:129.05, kind:'전쟁의 시작', tags:['부산','임진왜란'],
+        text:'1592년 일본 군대가 처음 쳐들어온 곳이에요. 부산진의 장수 정발이 끝까지 싸웠어요.',
+        fact:'전쟁은 7년 동안 이어졌어요. 이순신이 바다를 지켜 적의 보급로를 끊은 것이 큰 힘이 되었어요.',
+        visit:'지금은 부산 자성대 공원에서 옛 성터를 볼 수 있어요.' },
+      { name:'한산도', lat:34.79, lon:128.42, kind:'이순신의 승리', tags:['경남 통영','학익진'],
+        text:'1592년 이순신이 거북선과 판옥선으로 왜선을 크게 이긴 곳이에요.',
+        fact:'날개 모양으로 배를 늘어놓는 학익진으로 적을 둘러쌌어요. 이 싸움으로 남해의 길이 열렸어요.',
+        visit:'지금은 통영 한산도에 이충무공 유적과 이순신 공원이 있어요.' },
+      { name:'행주산성', lat:37.60, lon:126.83, kind:'권율의 승리', tags:['경기 고양','행주대첩'],
+        text:'1593년 권율이 군사와 백성들이 힘을 모아 적을 물리친 곳이에요.',
+        fact:'이때 여자들이 치마에 돌을 담아 나르며 도왔다고 해서 "행주치마"라는 말이 생겼어요.',
+        visit:'지금은 고양 행주산성에서 볼 수 있어요.' },
+      { name:'진주성', lat:35.19, lon:128.08, kind:'김시민의 승리', tags:['경남 진주','진주대첩'],
+        text:'1592년 김시민이 3,800명의 군사로 큰 적을 막아낸 곳이에요.',
+        fact:'진주대첩은 임진왜란의 세 대첩 가운데 하나예요. 김시민은 이 싸움에서 다쳐 세상을 떠났어요.',
+        visit:'지금은 진주성과 국립진주박물관에서 볼 수 있어요.' },
+      { name:'명량 (울돌목)', lat:34.55, lon:126.30, kind:'13척의 승리', tags:['전남 진도','명량대첩'],
+        text:'1597년 이순신이 13척의 배로 수백 척의 적을 물리친 곳이에요.',
+        visit:'지금은 진도 울돌목에 명량대첩 기념탑이 있어요.',
+        fact:'울돌목은 물살이 아주 세고 좁은 길이에요. 이 물길을 이용해 큰 배들을 가둔 것이 승리의 비결이에요.' },
+      { name:'의령', lat:35.32, lon:128.26, kind:'의병의 땅', tags:['경남 의령','곽재우'],
+        text:'곽재우가 가장 먼저 의병을 일으킨 곳이에요. 붉은 옷을 입고 싸워 홍의장군이라 불렸어요.',
+        visit:'지금은 의령에 곽재우 기념관이 있어요.',
+        fact:'곽재우의 의병은 나라가 어려울 때 백성도 함께 싸울 수 있다는 것을 보여 주었어요.' },
+      { name:'남한산성', lat:37.48, lon:127.18, kind:'병자호란의 성', tags:['경기 광주','인조'],
+        text:'1636년 청나라 군대가 쳐들어오자 인조와 백성들이 이 성에 모여 45일을 버텼어요.',
+        fact:'추위와 굶주림 때문에 결국 성문을 열었어요. 이때 인조가 삼전도에서 청 태종에게 무릎을 꿇었어요.',
+        visit:'지금은 광주 남한산성에서 성곽을 걸어 볼 수 있어요. 유네스코 세계유산이에요.' }
+    ],
+    wPins:[
+      { name:'팔로스 항구', lat:37.20, lon:-6.90, kind:'대항해 출발지', tags:['스페인','콜럼버스'],
+        text:'콜럼버스가 1492년에 배 세 척을 타고 떠난 항구예요. 서쪽으로 가면 인도가 나온다고 믿었어요.',
+        visit:'지금은 스페인 팔로스 항구에 콜럼버스 기념비가 있어요.',
+        fact:'콜럼버스는 끝까지 자기가 인도에 갔다는 생각을 바꾸지 않았어요.' },
+      { name:'리스본', lat:38.71, lon:-9.14, kind:'항해의 나라', tags:['포르투갈','다 가마'],
+        text:'바스쿠 다 가마가 아프리카를 돌아 인도로 떠난 나라의 수도예요. 항해 학교도 이곳에 있었어요.',
+        fact:'리스본의 항해 학교에서는 별자리와 바람을 읽는 법을 가르쳤어요. 먼 바다로 나가는 사람에게 꼭 필요한 공부였어요.',
+        visit:'지금은 리스본 벨렝탑에서 항해 기념비를 볼 수 있어요.' },
+      { name:'칼리컷', lat:11.25, lon:75.78, kind:'인도 도착지', tags:['인도','후추'],
+        text:'다 가마가 1498년에 도착한 인도의 항구예요. 유럽 사람들이 그토록 찾던 후추와 향신료가 있었어요.',
+        visit:'지금은 인도 코지코드(옛 칼리컷)에 다 가마 도착 기념비가 있어요.',
+        fact:'당시 후추는 같은 무게의 금과 맞바꿀 만큼 비쌌어요.' },
+      { name:'세비야', lat:37.39, lon:-5.99, kind:'세계 일주', tags:['스페인','마젤란'],
+        text:'마젤란의 배가 1519년에 떠나 1522년 돌아온 항구예요. 처음으로 지구를 한 바퀴 돈 항해였어요.',
+        visit:'지금은 세비야 인디아스 문서관에서 옛 항해 기록을 볼 수 있어요.',
+        fact:'살아 돌아온 18명은 대서양과 태평양을 모두 건넌 사람들이 되었어요.' }
+    ],
+    kAreas:[
+      { name:'조선', c:'#7ee0c0', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+    ],
+    wAreas:[
+      { name:'스페인·포르투갈', c:'#ffd479', pts:[[43,-9],[43,-2],[41,3],[37,-1],[36,-6],[38,-9],[41,-9]] }
+    ],
+    paths:[
+      { c:'255,212,121', pts:[[37.2,-6.9],[28.5,-16.2],[24,-30],[25,-52],[24,-70],[23,-78]] },
+      { c:'126,224,192', pts:[[38.7,-9.1],[28,-13],[15,-25],[5,-5],[-1,8],[-10,30],[-25,37],[-26,33],[10,50],[20,65]] }
+    ],
+    kCam:{ lat:36.3, lon:127.6, zoom:5.6 },
+    wCam:{ lat:22, lon:8, zoom:1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 11. 조선 후기 ========== */
+  {
+    chip:'조선 후기', year:'17세기 ~ 18세기',
+    k:{
+      title:'영조와 정조, 그리고 백성의 문화',
+      text:'영조는 나라 사람들이 고르게 잘 살도록 탕평책을 쓰고 군포의 부담을 줄였어요. 정조는 규장각을 세워 인재를 기르고 수원 화성을 쌓았어요. 정약용은 거중기를 만들고 목민심서를 썼으며, 박지원은 열하일기를 남겼어요. 김정호는 대동여지도를 그렸고, 김홍도와 신윤복은 사람들의 생활을 그림에 담았어요. 판소리와 한글 소설도 백성에게 큰 사랑을 받았어요.',
+      fact:'수원 화성은 2년 8개월 만에 완성되었어요. 정약용이 만든 기중기로 무거운 돌을 들어 올려 성을 쌓았어요.',
+      ask:'백성의 생활을 그림으로 남기면 무엇을 알 수 있을까요?'
+    },
+    w:{
+      title:'왕의 힘을 줄이고, 국민이 나라를 다스리려 했어요',
+      text:'유럽에서는 왕의 힘을 줄이고 국민이 나라를 다스리려는 움직임이 일어났어요. 영국은 1689년 권리장전으로 왕의 힘을 줄였고, 미국은 1776년 영국에서 독립을 선언했어요. 프랑스에서는 1789년 백성들이 바스티유 감옥을 부수고 혁명을 일으켰어요. "자유와 평등"이라는 말이 세상을 바꾸기 시작했어요.',
+      fact:'프랑스 혁명 때 나온 "사람은 태어날 때부터 자유롭고 평등하다"는 말은 오늘날 인권 선언의 바탕이 되었어요.',
+      ask:'국민이 나라를 다스리면 무엇이 달라질까요?'
+    },
+    kNote:'유럽에서는 국민이 나라를 다스리려는 시민혁명이 일어나고 있었어요.',
+    wNote:'한반도는 조선 후기였어요. 영조와 정조가 나라를 고치고, 백성의 문화가 꽃피었어요.',
+    kPins:[
+      { name:'수원 화성', lat:37.29, lon:127.01, kind:'정조의 새 도시', tags:['경기 수원','세계유산'],
+        text:'정조가 아버지의 무덤 곁에 세운 계획 도시예요. 성곽과 성문이 잘 남아 있어요.',
+        fact:'화성에는 정약용이 만든 기중기와 도르래가 쓰였어요. 1796년에 완성되었어요.',
+        visit:'지금은 수원 화성 성곽을 걸어 볼 수 있어요. 유네스코 세계유산이에요.' },
+      { name:'규장각', lat:37.581, lon:126.981, kind:'정조의 도서관', tags:['서울','인재 양성'],
+        text:'정조가 1776년에 세운 왕실 도서관이에요. 젊은 학자들이 이곳에서 공부하며 나라 일을 도왔어요.',
+        fact:'규장각에는 지금도 조선 시대의 책과 기록 20만 점이 넘게 보관되어 있어요.',
+        visit:'지금은 서울대학교 규장각한국학연구원에서 볼 수 있어요.' },
+      { name:'다산초당', lat:34.58, lon:126.78, kind:'정약용의 집', tags:['전남 강진','실학'],
+        text:'정약용이 강진에서 18년 동안 머물며 공부한 집이에요. 이곳에서 목민심서를 비롯한 많은 책을 썼어요.',
+        fact:'정약용은 물레바퀴와 도르래로 거중기를 만들어 화성 공사에 썼어요.',
+        visit:'지금은 강진 다산초당에서 볼 수 있어요.' },
+      { name:'전주 (판소리)', lat:35.82, lon:127.15, kind:'백성의 노래', tags:['전북 전주','판소리'],
+        text:'판소리가 크게 사랑받던 고장이에요. 북 장단에 맞추어 이야기를 노래로 들려주었어요.',
+        fact:'판소리 한 마당은 여섯 시간 넘게 이어지기도 했어요. 지금은 다섯 마당이 전해져요.',
+        visit:'지금은 전주 소리문화관에서 판소리를 들을 수 있어요.' },
+      { name:'안동 하회마을', lat:36.54, lon:128.52, kind:'양반 마을', tags:['경북 안동','탈춤'],
+        text:'조선 시대 집들이 그대로 남아 있는 마을이에요. 이웃 마을과 탈춤으로 이야기를 나누었어요.',
+        fact:'하회탈은 사람 얼굴을 재미있게 새긴 나무탈이에요. 웃는 얼굴과 화난 얼굴이 함께 있어요.',
+        visit:'지금은 안동 하회마을과 하회세계탈박물관에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'런던', lat:51.50, lon:-0.12, kind:'권리장전', tags:['영국','의회'],
+        text:'1689년 권리장전으로 왕이 마음대로 세금을 걷을 수 없게 되었어요. 의회의 힘이 커졌어요.',
+        visit:'지금은 런던 의사당에서 영국 의회의 오랜 역사를 볼 수 있어요.',
+        fact:'권리장전은 "왕도 법을 지켜야 한다"는 약속을 글로 남긴 것이에요.' },
+      { name:'필라델피아', lat:39.95, lon:-75.16, kind:'미국 독립', tags:['미국','독립선언'],
+        text:'1776년 미국이 영국에서 독립을 선언한 도시예요. 자유의 종이 이곳에 있어요.',
+        fact:'독립선언문에는 "모든 사람은 평등하게 태어났다"고 적혀 있어요.',
+        visit:'지금은 미국 필라델피아에서 독립기념관을 볼 수 있어요.' },
+      { name:'파리', lat:48.86, lon:2.35, kind:'프랑스 혁명', tags:['프랑스','바스티유'],
+        text:'1789년 백성들이 왕의 독재에 맞서 일어난 곳이에요. 바스티유 감옥을 무너뜨리며 시작되었어요.',
+        fact:'혁명 뒤 프랑스는 ‘국민의 나라’를 뜻하는 삼색기를 만들었어요. 오늘날 프랑스 국기도 이 삼색기예요.',
+        visit:'지금은 파리 바스티유 광장에 혁명 기념 기둥이 서 있어요.' }
+    ],
+    kAreas:[
+      { name:'조선', c:'#7ee0c0', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+    ],
+    wAreas:[
+      { name:'영국', c:'#ffd479', pts:[[55,-6],[55,-1],[51,1],[50,-5],[53,-4]] },
+      { name:'미국', c:'#7ee0c0', pts:[[45,-84],[45,-68],[38,-74],[32,-80],[31,-88],[36,-92],[42,-90]] },
+      { name:'프랑스', c:'#ff9b7a', pts:[[51,-2],[51,6],[47,7],[43,3],[45,-2],[49,-2]] }
+    ],
+    kCam:{ lat:36.3, lon:127.6, zoom:5.8 },
+    wCam:{ lat:42, lon:-40, zoom:1.2 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 12. 개항기·대한제국 ========== */
+  {
+    chip:'개항기·대한제국', year:'1863년 ~ 1910년',
+    k:{
+      title:'문을 열고, 나라를 지키려 했어요',
+      text:'흥선대원군은 서원을 줄이고 경복궁을 다시 지었으며 외국과의 교류를 막았어요. 1866년 프랑스와 1871년 미국의 배가 쳐들어왔지만 강화도에서 막아냈어요(병인양요·신미양요). 그러나 1876년 강화도 조약으로 나라의 문이 열렸어요. 1884년 갑신정변, 1894년 동학 농민 운동과 갑오개혁을 거치며 나라를 고치려는 움직임이 이어졌어요. 1897년 고종은 대한제국을 세웠고, 서재필과 독립협회는 독립문을 세우고 만민공동회를 열었어요.',
+      fact:'독립문은 옛 중국 사신을 맞던 영은문 자리에 세웠어요. "이제는 다른 나라에 기대지 않겠다"는 뜻이에요.',
+      ask:'나라의 문을 열면 좋은 점과 걱정되는 점은 무엇일까요?'
+    },
+    w:{
+      title:'기계가 일을 하고, 기차가 달리기 시작했어요',
+      text:'영국에서는 증기기관을 갖춘 공장이 생기고 기차가 달리기 시작했어요. 기계가 사람 대신 물건을 만들자 값이 싸지고, 도시로 일하러 오는 사람이 늘었어요. 이 큰 변화를 산업혁명이라고 불러요. 하지만 공장에서 오래 일하는 어린이들처럼 힘든 일도 생겼어요.',
+      fact:'1825년 영국에서 처음으로 기차가 사람을 태우고 달렸어요. 시속 24km쯤이었어요.',
+      ask:'기계가 일을 대신하면 사람들의 생활은 어떻게 달라질까요?'
+    },
+    kNote:'유럽에서는 기계로 물건을 만드는 산업혁명이 일어나, 세상이 빠르게 바뀌고 있었어요.',
+    wNote:'한반도는 나라의 문을 열고 대한제국을 세우며 자주를 지키려 했어요.',
+    kPins:[
+      { name:'광성보 (신미양요)', lat:37.66, lon:126.53, kind:'싸움터', tags:['인천 강화','어재연'],
+        text:'1871년 미국 배가 쳐들어왔을 때 어재연과 조선 군사들이 끝까지 싸운 곳이에요.',
+        fact:'이때 광성보의 깃발이 미국에 빼앗겼어요. 2007년에야 우리나라로 돌아왔어요.',
+        visit:'지금은 강화 광성보에서 옛 성과 포대를 볼 수 있어요.' },
+      { name:'연무당 (강화도 조약)', lat:37.75, lon:126.49, kind:'조약 체결지', tags:['인천 강화','1876년'],
+        text:'1876년 조선과 일본이 강화도 조약을 맺은 자리예요. 부산과 원산, 인천의 항구가 열렸어요.',
+        visit:'지금은 강화도 조약 체결지에 기념 표석이 있어요.',
+        fact:'이 조약에는 "일본이 우리 해안을 마음대로 재어도 된다"는 불평등한 내용이 들어 있었어요.' },
+      { name:'우정총국', lat:37.574, lon:126.981, kind:'갑신정변', tags:['서울','김옥균'],
+        text:'1884년 김옥균이 우정총국 개국 잔치에서 정변을 일으킨 곳이에요. 새 나라를 꿈꾸었지만 사흘 만에 끝났어요.',
+        fact:'청군이 들어오자 정변은 사흘 만에 무너졌어요. 그래서 "3일천하"라는 말이 생겼어요.',
+        visit:'지금은 서울 우정총국 터에 기념 표석이 있어요.' },
+      { name:'황토현 (동학)', lat:35.62, lon:126.85, kind:'동학 농민 운동', tags:['전북 정읍','전봉준'],
+        text:'1894년 전봉준이 이끄는 동학 농민군이 관군을 크게 이긴 곳이에요.',
+        fact:'농민군은 "사람을 죽이지 않고, 가축을 해치지 않는다"는 약속을 지키며 움직였어요.',
+        visit:'지금은 정읍 황토현 전적지에 기념탑이 서 있어요.' },
+      { name:'우금치', lat:36.47, lon:127.12, kind:'동학의 마지막 싸움', tags:['충남 공주','동학'],
+        text:'1894년 동학 농민군이 일본군과 관군을 막으려다 크게 패한 곳이에요.',
+        visit:'지금은 공주 우금치에 동학농민혁명 기념탑이 서 있어요.',
+        fact:'이 싸움 뒤 동학 농민 운동은 힘을 잃었지만, "사람이 사람답게 사는 세상"이라는 꿈은 이어졌어요.' },
+      { name:'덕수궁', lat:37.565, lon:126.975, kind:'대한제국', tags:['서울','고종'],
+        text:'고종이 대한제국을 세우고 나라를 다스린 곳이에요. 지금도 석조전과 중화전이 남아 있어요.',
+        fact:'대한제국이 세워질 때 궁 이름이 덕수궁으로 바뀌었어요. 그전에는 경운궁이라고 불렀어요.',
+        visit:'지금은 서울 덕수궁에서 볼 수 있어요.' },
+      { name:'독립문', lat:37.574, lon:126.959, kind:'독립협회', tags:['서울','서재필'],
+        text:'서재필과 독립협회가 1897년에 세운 문이에요. 독립문 앞에서 만민공동회를 열어 백성의 목소리를 냈어요.',
+        fact:'독립협회는 2만 명이 넘는 사람이 모인 만민공동회를 여러 번 열었어요.',
+        visit:'지금은 서울 독립문에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'맨체스터', lat:53.48, lon:-2.24, kind:'산업혁명', tags:['영국','면 공장'],
+        text:'면 공장과 증기 기관이 가득했던 도시예요. 기계가 사람 대신 옷감을 짰어요.',
+        visit:'지금은 맨체스터 산업박물관에서 옛 방직기를 볼 수 있어요.',
+        fact:'이곳 사람들은 공장 연기를 보고 "비가 와도 놀라지 않는다"고 했다는 이야기가 있어요.' },
+      { name:'스톡턴', lat:54.57, lon:-1.32, kind:'첫 철도', tags:['영국','기차'],
+        text:'1825년 스톡턴과 달링턴을 잇는 철도가 처음 열렸어요. 증기 기관차가 짐과 사람을 실어 날랐어요.',
+        visit:'지금은 스톡턴-달링턴 철도 기념관에서 옛 기차를 볼 수 있어요.',
+        fact:'처음에는 증기 기관차가 짐차를 끌고, 사람이 탄 객차는 말이 끌었어요.' },
+      { name:'버밍엄', lat:52.48, lon:-1.90, kind:'공장 도시', tags:['영국','금속'],
+        text:'철물과 기계를 만드는 공장이 모인 도시로 자랐어요. 산업혁명의 일꾼들이 이곳으로 몰려왔어요.',
+        visit:'지금은 버밍엄 박물관에서 산업혁명 시대의 공구를 볼 수 있어요.',
+        fact:'사람들이 도시로 몰려오자 집이 부족해 여럿이 한 집에 살기도 했어요.' }
+    ],
+    kAreas:[
+      { name:'대한제국', c:'#ffd479', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+    ],
+    wAreas:[
+      { name:'영국', c:'#ffd479', pts:[[55,-6],[55,-1],[51,1],[50,-5],[53,-4]] },
+      { name:'독일 제국', c:'#c9a6ff', pts:[[54,7],[54,15],[48,15],[47,8],[50,6]] }
+    ],
+    kCam:{ lat:37.0, lon:127.0, zoom:6.2 },
+    wCam:{ lat:52, lon:-2, zoom:2.4 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 13. 일제강점기 ① ========== */
+  {
+    chip:'일제강점기 ①', year:'1905년 ~ 1919년',
+    k:{
+      title:'나라를 빼앗기고, 온 백성이 만세를 외쳤어요',
+      text:'1905년 을사늑약으로 외교권을 빼앗기고, 1910년 나라를 완전히 빼앗겼어요. 안중근은 1909년 하얼빈에서 침략의 앞잡이 이토 히로부미를 쏘았어요. 1919년 3월 1일에는 탑골공원에서 시작한 만세 운동이 온 나라로 퍼졌고, 유관순 같은 어린 학생도 아우내 장터에서 만세를 외쳤어요. 같은 해 대한민국 임시정부가 상하이에 세워졌어요.',
+      fact:'3·1운동은 두 달 넘게 이어졌어요. 약 200만 명이 만세를 외쳤고, 이 소식은 세계에 알려졌어요.',
+      ask:'나라를 잃은 사람들의 마음은 어땠을까요?'
+    },
+    w:{
+      title:'제1차 세계대전이 유럽을 뒤흔들었어요',
+      text:'1914년 사라예보에서 일어난 사건이 불씨가 되어 제1차 세계대전이 시작되었어요. 유럽 여러 나라가 둘로 갈라 싸우면서 1,700만 명 넘게 목숨을 잃었어요. 1918년 전쟁이 끝나자 베르사유 조약으로 다시 평화를 약속했어요. 3·1운동도 이 무렵 세계에 알려졌어요.',
+      fact:'전쟁이 끝난 1919년, 파리에서 세계 평화를 위해 나라들이 처음으로 함께 모였어요.',
+      ask:'큰 전쟁이 끝난 뒤에는 무엇이 가장 필요할까요?'
+    },
+    kNote:'이 무렵 유럽은 제1차 세계대전으로 큰 아픔을 겪고 있었어요.',
+    wNote:'한반도는 일제에 나라를 빼앗기고, 3·1운동으로 온 백성이 만세를 외쳤어요.',
+    kPins:[
+      { name:'중명전 (을사늑약)', lat:37.566, lon:126.973, kind:'나라를 빼앗긴 자리', tags:['서울','을사늑약'],
+        text:'1905년 을사늑약이 맺어진 곳이에요. 대한제국의 외교권이 일본에 넘어갔어요.',
+        fact:'을사늑약이 체결되자 여러 신하가 "죽음을 무릅쓰고 반대한다"는 상소를 올렸어요.',
+        visit:'지금은 덕수궁 중명전에서 그 기록을 볼 수 있어요.' },
+      { name:'하얼빈역', lat:45.76, lon:126.62, kind:'안중근 의사', tags:['만주','안중근'],
+        text:'1909년 안중근이 이토 히로부미를 쏜 곳이에요. 이듬해 뤼순 감옥에서 순국했어요.',
+        fact:'안중근은 감옥에서 "동양 평화를 위해 싸웠다"는 글을 남겼어요.',
+        visit:'지금은 하얼빈역에 안중근 의사 기념관이 있어요.' },
+      { name:'탑골공원', lat:37.571, lon:126.988, kind:'3·1운동의 시작', tags:['서울','만세'],
+        text:'1919년 3월 1일, 이곳에 모인 사람들이 독립선언서를 읽고 만세를 외쳤어요.',
+        fact:'팔각정 앞에서 "대한 독립 만세" 소리가 터지자, 사람들이 거리로 쏟아져 나갔어요.',
+        visit:'지금은 서울 탑골공원에 3·1운동 기념탑이 있어요.' },
+      { name:'아우내 장터', lat:36.79, lon:127.13, kind:'유관순', tags:['충남 천안','만세'],
+        text:'1919년 4월 1일, 아직 어린 학생이던 유관순이 이곳 장터에서 만세를 외쳤어요. 사람들이 그를 따라 함께 만세를 불렀어요.',
+        fact:'유관순은 일본 헌병에게 잡혀 서대문형무소에 갇혔고, 이듬해 감옥에서 세상을 떠났어요. 아직 어린 나이였어요.',
+        visit:'지금은 천안 아우내 장터에 유관순 열사 기념관이 있어요.' },
+      { name:'상하이 임시정부', lat:31.22, lon:121.47, kind:'대한민국 임시정부', tags:['중국 상하이','김구'],
+        text:'1919년 4월 11일, 상하이에 대한민국 임시정부가 세워졌어요. 나라를 되찾을 때까지 이어 간 정부예요.',
+        fact:'임시정부는 지금 대한민국 헌법에서 "그 정신을 이어받는다"고 밝히고 있어요.',
+        visit:'지금은 상하이 임시정부 청사를 둘러볼 수 있어요.' },
+      { name:'서대문형무소', lat:37.575, lon:126.962, kind:'일제의 감옥', tags:['서울','독립운동'],
+        text:'일제에 맞선 사람들이 갇혔던 감옥이에요. 유관순도 이곳에 갇혔어요.',
+        fact:'감옥 안에서도 사람들은 노래를 지어 부르며 마음을 지켰어요.',
+        visit:'지금은 서대문형무소역사관으로 남아 있어요.' }
+    ],
+    wPins:[
+      { name:'사라예보', lat:43.86, lon:18.41, kind:'제1차 세계대전', tags:['보스니아','1914년'],
+        text:'1914년 이곳에서 오스트리아 황태자가 총에 맞으며 제1차 세계대전이 시작되었어요.',
+        fact:'총을 쏜 사람은 열아홉 살 청년 가브릴로 프린치프였어요. 오스트리아가 보스니아를 차지한 것에 분노했대요.',
+        visit:'지금은 사라예보에 그 자리를 알리는 다리가 남아 있어요.' },
+      { name:'베르됭', lat:49.16, lon:5.38, kind:'큰 전투', tags:['프랑스','참호전'],
+        text:'1916년 프랑스와 독일이 10개월 넘게 싸운 곳이에요. 수십만 명이 다치거나 죽었어요.',
+        visit:'지금은 베르됭 전쟁기념관에서 참호와 옛 무기를 볼 수 있어요.',
+        fact:'이 싸움에서 처음으로 비행기와 탱크가 함께 쓰였어요.' },
+      { name:'베르사유', lat:48.80, lon:2.13, kind:'평화 조약', tags:['프랑스','1919년'],
+        text:'1919년 전쟁을 끝내는 베르사유 조약이 맺어진 곳이에요. 독일이 많은 책임을 지게 되었어요.',
+        visit:'지금은 베르사유 궁전에서 조약이 맺어진 거울의 방을 볼 수 있어요.',
+        fact:'이 조약이 독일 사람들의 마음을 상하게 해, 뒤에 또 다른 전쟁의 씨앗이 되었어요.' }
+    ],
+    kAreas:[
+      { name:'대한제국', c:'#ffd479', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+    ],
+    wAreas:[
+      { name:'독일 제국', c:'#c9a6ff', pts:[[54,7],[54,15],[48,15],[47,8],[50,6]] },
+      { name:'오스트리아-헝가리', c:'#ff9b7a', pts:[[49,10],[49,20],[45,26],[42,22],[43,15],[46,10]] }
+    ],
+    kCam:{ lat:38.0, lon:124.0, zoom:2.6 },
+    wCam:{ lat:48, lon:12, zoom:2.0 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 14. 일제강점기 ② · 광복 ========== */
+  {
+    chip:'일제강점기 ②', year:'1920년 ~ 1945년',
+    k:{
+      title:'만주와 상하이에서 이어 간 독립운동',
+      text:'1920년 홍범도의 대한독립군이 봉오동에서, 김좌진의 북로군정서가 청산리에서 일본 군대를 크게 물리쳤어요. 1932년에는 윤봉길이 상하이 홍커우 공원에서 폭탄을 던져 침략을 세계에 알렸어요. 1940년에는 충칭에서 한국광복군이 만들어졌고, 1945년 8월 15일 마침내 광복을 맞았어요. 하지만 나라는 곧 38선으로 갈라졌어요.',
+      fact:'청산리 전투에서 김좌진의 부대는 6일 동안 여러 번 싸워 큰 승리를 거두었어요. 이 소식은 온 나라에 용기를 주었어요.',
+      ask:'조국을 되찾기 위해 무엇을 할 수 있었을까요?'
+    },
+    w:{
+      title:'제2차 세계대전, 그리고 유엔의 탄생',
+      text:'1939년 독일의 침공으로 제2차 세계대전이 시작되었어요. 전쟁은 유럽과 아시아, 아프리카까지 번졌고, 원자폭탄이 히로시마에 떨어져 수많은 사람이 목숨을 잃었어요. 1945년 전쟁이 끝나자 세계는 다시는 같은 일이 없도록 유엔을 만들었어요.',
+      fact:'유엔은 1945년 51개 나라가 함께 약속하며 시작했어요. 지금은 190개가 넘는 나라가 가입해 있어요.',
+      ask:'세계가 함께 평화를 지키려면 어떤 약속이 필요할까요?'
+    },
+    kNote:'이 무렵 세계는 제2차 세계대전을 겪고, 다시는 전쟁이 없도록 유엔을 만들었어요.',
+    wNote:'한반도는 만주와 상하이에서 독립운동을 이어 가다 1945년 광복을 맞았어요.',
+    kPins:[
+      { name:'봉오동', lat:43.30, lon:129.70, kind:'독립군의 승리', tags:['만주','홍범도'],
+        text:'1920년 6월 홍범도의 대한독립군이 일본 군대를 물리친 곳이에요.',
+        fact:'봉오동 전투에서 홍범도의 부대는 300명도 되지 않는 병력으로 일본 군대를 크게 물리쳤어요. 청산리 대첩과 함께 독립군의 큰 승리로 기억돼요.',
+        visit:'지금은 만주 봉오동에 전투 기념비가 서 있어요.' },
+      { name:'청산리', lat:42.70, lon:129.20, kind:'독립군의 승리', tags:['만주','김좌진'],
+        text:'1920년 10월 김좌진이 이끄는 북로군정서가 일본 군대를 크게 무찌른 곳이에요.',
+        fact:'김좌진은 "대한 독립이 되찾아질 때까지 싸우겠다"고 했어요. 이 전투로 독립군은 일본이 두려워하는 존재가 되었어요.',
+        visit:'지금은 만주 청산리에 기념비가 있어요.' },
+      { name:'홍커우 공원', lat:31.27, lon:121.48, kind:'윤봉길 의거', tags:['중국 상하이','1932년'],
+        text:'1932년 4월 29일, 윤봉길이 이 공원에서 폭탄을 던져 침략의 앞잡이들을 크게 다치게 했어요. 일본은 물론 세계도 이 소식을 들었어요.',
+        fact:'윤봉길은 중국 사람들도 자유를 되찾기를 바라는 마음으로 이 일을 했어요. 중국에서도 그를 영웅으로 기려요.',
+        visit:'지금은 상하이 홍커우 공원에 윤봉길 의사 기념관이 있어요.' },
+      { name:'충칭 (한국광복군)', lat:29.56, lon:106.55, kind:'광복군', tags:['중국 충칭','1940년'],
+        text:'1940년 대한민국 임시정부가 이곳에서 한국광복군을 만들었어요. 우리 이름으로 된 군대였어요.',
+        visit:'지금은 충칭에 한국광복군 기념관이 있어요.',
+        fact:'광복군은 일본이 항복한 뒤 국내로 들어와 조국의 광복을 함께 기뻐했어요.' },
+      { name:'신간회 (서울)', lat:37.570, lon:126.99, kind:'민족 운동', tags:['서울','1927년'],
+        text:'1927년 여러 사람이 힘을 모아 만든 단체예요. "힘을 모아 서로 돕자"는 뜻을 내걸었어요.',
+        visit:'지금은 서울에 신간회를 기억하는 표석이 있어요.',
+        fact:'신간회는 3만 명이 넘는 사람으로 늘어났고, 광주학생운동을 도왔어요.' },
+      { name:'광주학생운동', lat:35.15, lon:126.91, kind:'학생 운동', tags:['광주','1929년'],
+        text:'1929년 광주에서 학생들이 일본인 학생과 다투는 일로 시작된 시위가 전국으로 퍼졌어요.',
+        fact:'1929년 11월 광주에서 시작된 시위는 이듬해까지 전국으로 퍼졌어요. 학생들도 나라의 주인이 될 수 있다는 것을 보여 주었어요.',
+        visit:'지금은 광주에 학생운동 기념탑이 있어요.' }
+    ],
+    wPins:[
+      { name:'스탈린그라드', lat:48.71, lon:44.51, kind:'제2차 세계대전', tags:['러시아','겨울 전투'],
+        text:'1942년부터 이듬해까지 이어진 큰 싸움이에요. 독일 군대가 처음으로 크게 밀렸어요.',
+        visit:'지금은 볼고그라드에 큰 전투 기념비가 서 있어요.',
+        fact:'이 싸움에서 수십만 명이 다치거나 목숨을 잃었어요. 전쟁의 흐름이 바뀐 큰 싸움이었어요.' },
+      { name:'노르망디', lat:49.34, lon:-0.45, kind:'전쟁의 흐름', tags:['프랑스','1944년'],
+        text:'1944년 6월 미국·영국 군대가 배를 타고 프랑스 해안에 올라 유럽을 되찾기 시작했어요.',
+        fact:'바다에 인공 항구를 띄워 보급품을 나눴어요. 하루 만에 15만 명이 해안에 올랐대요.',
+        visit:'지금은 노르망디 해안에 상륙작전 기념관이 있어요.' },
+      { name:'히로시마', lat:34.39, lon:132.45, kind:'원자폭탄', tags:['일본','평화'],
+        text:'1945년 8월 6일 원자폭탄이 떨어진 곳이에요. 도시가 한순간에 무너지고 많은 사람이 목숨을 잃었어요.',
+        fact:'원자폭탄이 떨어진 뒤에도 사람들은 다시 이 도시에 모여 살기 시작했어요. 지금은 평화를 가르치는 도시가 되었어요.',
+        visit:'지금은 히로시마 평화기념공원에서 그날의 기록을 볼 수 있어요.' },
+    ],
+    kAreas:[
+      { name:'대한제국', c:'#ffd479', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+    ],
+    wAreas:[],
+    kCam:{ lat:36.0, lon:118.0, zoom:2.2 },
+    wCam:{ lat:40, lon:65, zoom:1.15 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[138,208,250], drift:3, continents:1 })
+  },
+
+  /* ========== 15. 광복 이후 오늘 ========== */
+  {
+    chip:'오늘의 대한민국', year:'1945년 ~ 오늘',
+    k:{
+      title:'전쟁을 이겨 내고, 오늘의 대한민국이 되었어요',
+      text:'1948년 대한민국 정부가 세워졌고, 1950년 6·25 전쟁이 일어나 3년 동안 이어졌어요. 인천상륙작전으로 전세를 바꾸었고, 1953년 휴전선이 생겼어요. 1960년 4·19 혁명으로 부정선거 정권이 물러났고, 경부고속도로를 놓으며 산업화가 빠르게 진행되었어요. 1980년 5·18 민주화운동과 1987년 6월 민주항쟁을 거쳐 국민이 대통령을 직접 뽑게 되었어요. 1988년 서울올림픽을 열었고, 지금은 반도체와 K-문화로 세계와 만나며 누리호를 우주로 보냈어요.',
+      fact:'2021년 누리호가 우리 기술로 만들어져 우주로 올라갔어요. 1톤 넘는 실용 위성을 쏘아 올린 세계 일곱 번째 나라가 되었어요.',
+      ask:'은서는 우리나라의 어떤 점이 자랑스러운가요?'
+    },
+    w:{
+      title:'냉전, 우주 시대, 그리고 인터넷',
+      text:'제2차 세계대전이 끝난 뒤 미국과 소련이 힘을 겨루는 냉전이 시작되었어요. 1961년 베를린에 장벽이 세워졌다가 1989년에 무너졌고, 1991년에는 소련이 사라졌어요. 1969년 아폴로 11호가 사람을 달에 내려보냈고, 1990년대에는 인터넷으로 지구 반대편과 바로 이야기하게 되었어요. 오늘은 스마트폰과 인공지능이 세계를 잇고 있어요.',
+      fact:'아폴로 11호가 달에 남긴 발자국은 아직 달에 있어요. 달에는 바람도 비도 없어서 지워지지 않아요.',
+      ask:'우주로 사람이 여행하는 시대에는 무엇이 달라질까요?'
+    },
+    kNote:'세계는 냉전을 지나 달에 사람을 보내고, 인터넷과 인공지능의 시대로 들어왔어요.',
+    wNote:'한반도는 6·25 전쟁과 민주화를 거쳐 오늘의 대한민국이 되었어요.',
+    kPins:[
+      { name:'판문점', lat:37.956, lon:126.68, kind:'휴전선', tags:['분단','평화'],
+        text:'1953년 전쟁을 멈춘 뒤 남과 북을 가르는 선이 생겼어요. 지금도 그 선은 남아 있어요.',
+        fact:'휴전선을 사이에 두고 남과 북이 마주 서 있는 판문점은 세계에서 유일한 곳이에요.',
+        visit:'지금은 판문점과 통일대교에서 볼 수 있어요.' },
+      { name:'인천 (월미도)', lat:37.475, lon:126.59, kind:'인천상륙작전', tags:['인천','1950년'],
+        text:'1950년 9월 유엔 군대가 인천에 상륙해 전쟁의 흐름을 바꾸었어요.',
+        fact:'바닷물이 많이 들어오는 때를 골라 상륙했어요. 물때를 읽은 것이 작전의 비결이었어요.',
+        visit:'지금은 인천 월미도에 인천상륙작전기념관이 있어요.' },
+      { name:'4·19민주묘지', lat:37.63, lon:127.01, kind:'4·19 혁명', tags:['서울','1960년'],
+        text:'1960년 부정선거에 맞서 일어난 학생과 시민들이 잠든 곳이에요.',
+        fact:'4·19 혁명으로 이승만 대통령이 물러났어요. 학생들이 나라를 바꾼 첫 큰 일이었어요.',
+        visit:'지금은 서울 4·19민주묘지에서 볼 수 있어요.' },
+      { name:'경부고속도로 (양재)', lat:37.47, lon:127.04, kind:'산업화', tags:['서울','1970년'],
+        text:'1970년 서울과 부산을 잇는 고속도로가 열렸어요. 428km를 2년 반 만에 놓았어요.',
+        visit:'지금은 양재에 경부고속도로 기념비가 있어요.',
+        fact:'고속도로가 열리자 서울에서 부산까지 하루 만에 갈 수 있게 되었어요.' },
+      { name:'광주 (5·18)', lat:35.15, lon:126.91, kind:'민주화 운동', tags:['광주','1980년'],
+        text:'1980년 5월 시민들이 민주주의를 지키려고 함께 일어났어요.',
+        fact:'시민들은 서로 밥을 나누고 피를 수혈하며 함께 버텼어요.',
+        visit:'지금은 광주 5·18민주화운동기념관에서 볼 수 있어요.' },
+      { name:'서울시청 (6월 민주항쟁)', lat:37.565, lon:126.977, kind:'민주항쟁', tags:['서울','1987년'],
+        text:'1987년 6월, 온 나라 사람들이 거리로 나와 대통령 직선제를 외쳤어요.',
+        fact:'이 항쟁으로 국민이 대통령을 직접 뽑는 선거가 시작되었어요.',
+        visit:'지금은 서울광장에서 그날의 함성을 기억해요.' },
+      { name:'잠실 (88 올림픽)', lat:37.515, lon:127.073, kind:'올림픽', tags:['서울','1988년'],
+        text:'1988년 서울올림픽이 열린 곳이에요. 160개 나라가 서울에 모였어요.',
+        fact:'개막식에서 "손에 손 잡고"가 울려 퍼지며 세계가 서울을 보았어요.',
+        visit:'지금은 잠실 올림픽공원에서 그때의 기억을 볼 수 있어요.' },
+      { name:'나로우주센터 (고흥)', lat:34.43, lon:127.53, kind:'우주', tags:['전남 고흥','누리호'],
+        text:'2021년 우리 기술로 만든 누리호가 이곳에서 우주로 올라갔어요.',
+        fact:'누리호는 1.5톤짜리 인공위성을 지구 궤도에 올릴 수 있는 큰 로켓이에요.',
+        visit:'지금은 고흥 나로우주센터 우주과학관에서 볼 수 있어요.' }
+    ],
+    wPins:[
+      { name:'베를린', lat:52.52, lon:13.40, kind:'냉전과 통일', tags:['독일','장벽'],
+        text:'도시를 가르던 베를린 장벽이 1989년에 무너졌어요. 가족들이 다시 만났어요.',
+        fact:'장벽은 1961년에 세워져 28년 동안 도시를 갈랐어요.',
+        visit:'지금은 베를린 장벽 기념관에서 벽 조각을 볼 수 있어요.' },
+      { name:'케이프커내버럴', lat:28.50, lon:-80.60, kind:'달 착륙', tags:['미국','아폴로'],
+        text:'1969년 아폴로 11호가 달로 떠난 곳이에요. 인류가 처음으로 다른 별에 발을 디뎠어요.',
+        fact:'달에 처음 발을 디딘 닐 암스트롱은 "한 사람에게는 작은 걸음이지만 인류에게는 큰 도약"이라고 말했어요.',
+        visit:'지금은 미국 케네디우주센터에서 볼 수 있어요.' },
+      { name:'실리콘밸리', lat:37.40, lon:-122.10, kind:'인터넷', tags:['미국','컴퓨터'],
+        text:'컴퓨터와 인터넷을 만든 회사들이 모인 곳이에요. 지금 우리가 쓰는 앱도 여기서 시작됐어요.',
+        visit:'지금은 샌프란시스코 근처 컴퓨터 역사박물관에서 옛 컴퓨터를 볼 수 있어요.',
+        fact:'1991년에 누구나 쓸 수 있는 웹이 만들어지면서 인터넷이 빠르게 퍼졌어요.' },
+      { name:'뉴욕', lat:40.75, lon:-73.97, kind:'오늘의 세계 도시', tags:['미국','유엔 본부'],
+        text:'유엔 본부가 있어 세계 여러 나라 대표가 모이는 도시예요. 큰 빌딩이 늘어선 거리에는 세계 곳곳에서 온 사람들이 살아요.',
+        fact:'유엔 본부 앞에는 가입한 나라의 국기가 나란히 서 있어요.',
+        visit:'지금은 미국 뉴욕에서 유엔 본사 건물을 볼 수 있어요.' }
+    ],
+    kAreas:[
+      { name:'대한민국', c:'#7ee0c0', pts:[[38.4,128.4],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.0],[34.4,126.4],[35.5,126.3],[37.0,126.2],[38.0,125.9],[38.3,126.8]] }
+    ],
+    wAreas:[],
+    kCam:{ lat:36.3, lon:127.2, zoom:6.0 },
+    wCam:{ lat:35, lon:-55, zoom:1.1 },
+    g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], atm:[136,206,250], drift:3, continents:1 })
+  }
+];
+
+/* ---------- 두 모드를 같은 연표로 만든다 (같은 번호 = 같은 시대) ---------- */
+(function(){
+  function makeStep(h, side){
+    var korean = (side === 'korea');
+    var s = korean ? h.k : h.w;
+    var cam = (korean ? h.kCam : h.wCam) || {};
+    return {
+      short: h.chip,
+      time: h.year,
+      title: s.title,
+      text: s.text,
+      fact: s.fact,
+      ask: s.ask,
+      pins: (korean ? h.kPins : h.wPins) || [],
+      areas: (korean ? h.kAreas : h.wAreas) || [],
+      paths: korean ? [] : (h.paths || []),
+      koreaLabel: korean ? '' : h.chip,
+      compare: korean
+        ? { lab:'🌏 이때 세계는', text:h.kNote, go:'world', goLabel:'세계사로 보기 →' }
+        : { lab:'🏛 이때 한반도는', text:h.wNote, go:'korea', goLabel:'한국사로 보기 →' },
+      cam: { lat: cam.lat, lon: cam.lon, zoom: cam.zoom || 1 },
+      forceCam: true,
+      g: h.g
+    };
+  }
+  MODES.korea = {
+    name:'한국사', icon:'🏛', accent:'#ffcf6e',
+    track:'linear-gradient(90deg,#c9a24a,#eac98a,#8fe0c8,#8fd6ff,#5aa9ff)',
+    start:{ lon:127.6, lat:36.4, zoom:6.4 },
+    steps: HIST.map(function(h){ return makeStep(h, 'korea'); })
+  };
+  MODES.world = {
+    name:'세계사', icon:'🌏', accent:'#8fd6ff',
+    track:'linear-gradient(90deg,#ffb46e,#ffd479,#8fe0c8,#8fd6ff,#a7c7ff)',
+    start:{ lon:45, lat:20, zoom:1 },
+    steps: HIST.map(function(h){ return makeStep(h, 'world'); })
+  };
+})();
+
+/* =========================================================
+   GLOBE — 캔버스 지구본 렌더러 (외부 라이브러리 없음)
+   ========================================================= */
+var App = (function(){
+  'use strict';
+  var TAU = Math.PI * 2, D2R = Math.PI / 180;
+  var cvs = document.getElementById('sky');
+  var ctx = cvs.getContext('2d');
+  var starCvs = document.getElementById('stars');
+  var starCtx = starCvs.getContext('2d');
+  var stage = document.getElementById('stage');
+  var W = 0, H = 0, DPR = 1;
+  var starCan = null, noiseCan = null;
+
+  var st = {
+    mode:'korea', idx:0, fade:1,
+    lon:10, lat:12, tLon:10, tLat:12,
+    zoom:1, tZoom:1,
+    spin:true, dragging:false,
+    vel:0,
+    impact:{ stage:0, tt:0, playing:false },
+    meteorT:0,
+    showTrail:true,
+    sel:null, hover:null,
+    started:0
+  };
+
+  var vis = {
+    seaT:[255,196,92], seaB:[122,26,4], land:[72,58,54], atm:[255,152,84],
+    magma:1, ice:0, cratons:0, continents:0, clouds:0, moon:0,
+    bands:0, night:0, routes:0, drift:3, meteor:0, markers:0
+  };
+  var tgt = JSON.parse(JSON.stringify(vis));
+  var hit = [];
+  var siteCb = null;
+  var stageRect = {left:0, top:0, width:800, height:600};
+  var cx = 400, cy = 300, R = 200;
+
+  /* ---------- helpers ---------- */
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function rgb(c){ return 'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')'; }
+  function rgba(c,a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')'; }
+  function mixC(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+  function seedRand(seed){ var s = seed; return function(){ s = (s*1664525 + 1013904223) % 4294967296; return s/4294967296; }; }
+  function smoothstep(e0,e1,x){ var t = clamp((x-e0)/(e1-e0),0,1); return t*t*(3-2*t); }
+
+  /* ---------- projection ---------- */
+  function project(lat, lon, noPush){
+    var la = lat*D2R, lo = (lon - st.lon)*D2R;
+    var x = Math.cos(la)*Math.sin(lo);
+    var y = Math.sin(la);
+    var z = Math.cos(la)*Math.cos(lo);
+    var a = st.lat*D2R, ca = Math.cos(a), sa = Math.sin(a);
+    var y2 = y*ca - z*sa;
+    var z2 = y*sa + z*ca;
+    var sx = x, sy = y2;
+    if (z2 < 0 && !noPush){
+      var r = Math.hypot(x, y2) || 1;
+      sx = x/r; sy = y2/r;
+    }
+    return { x: cx + R*sx, y: cy - R*sy, z: z2, v: z2 > 0 };
+  }
+
+  /* 대륙 이동 값 (연속) */
+  function plateShift(plate, driftFloat){
+    var i = clamp(Math.floor(driftFloat), 0, 2);
+    var f = clamp(driftFloat - i, 0, 1);
+    var a = DRIFT[DRIFT_KEYS[i]][plate] || [0,0];
+    var b = DRIFT[DRIFT_KEYS[i+1]][plate] || [0,0];
+    return [lerp(a[0],b[0],f), lerp(a[1],b[1],f)];
+  }
+  function shifted(pts, plate){
+    var s = plateShift(plate, vis.drift);
+    if (!s[0] && !s[1]) return pts;
+    return pts.map(function(p){ return [p[0]+s[0], p[1]+s[1]]; });
+  }
+
+  /* ---------- canvas sizing ---------- */
+  function resize(){
+    var rawDpr = window.devicePixelRatio || 1;
+    DPR = Math.min(rawDpr, (Math.min(window.innerWidth, window.innerHeight) > 720 ? 1.35 : 2));
+    W = window.innerWidth; H = window.innerHeight;
+    cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
+    cvs.style.width = W+'px'; cvs.style.height = H+'px';
+    starCvs.width = Math.round(W*DPR); starCvs.height = Math.round(H*DPR);
+    starCvs.style.width = W+'px'; starCvs.style.height = H+'px';
+    measure();
+    buildStars();
+  }
+  function measure(){
+    var r = stage.getBoundingClientRect();
+    stageRect = { left:r.left, top:r.top, width:r.width, height:r.height };
+  }
+
+  function buildStars(){
+    var c = starCtx;
+    c.setTransform(DPR,0,0,DPR,0,0);
+    c.clearRect(0,0,W,H);
+    var g = c.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#04060e'); g.addColorStop(.55,'#060b18'); g.addColorStop(1,'#04060d');
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+    // nebula
+    var nebs = [[.18,.22,'rgba(72,58,150,.20)'],[.82,.12,'rgba(30,86,140,.18)'],[.62,.82,'rgba(120,60,120,.12)'],[.3,.72,'rgba(30,90,120,.12)']];
+    nebs.forEach(function(n){
+      var rg = c.createRadialGradient(W*n[0], H*n[1], 0, W*n[0], H*n[1], Math.max(W,H)*0.45);
+      rg.addColorStop(0, n[2]); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = rg; c.fillRect(0,0,W,H);
+    });
+    var rnd = seedRand(20260123);
+    var n = Math.round(W*H/2600);
+    for (var i=0;i<n;i++){
+      var x = rnd()*W, y = rnd()*H, r = rnd();
+      var rad = r>0.985 ? 1.8 : (r>0.9 ? 1.15 : 0.7);
+      var a = 0.18 + rnd()*0.75;
+      var hue = rnd();
+      c.beginPath(); c.arc(x,y,rad,0,TAU);
+      c.fillStyle = hue>0.93 ? 'rgba(255,214,170,'+a+')' : (hue>0.86 ? 'rgba(180,214,255,'+a+')' : 'rgba(255,255,255,'+a+')');
+      c.fill();
+    }
+    // 흐릿한 별무리
+    for (var k=0;k<5;k++){
+      var mx = rnd()*W, my = rnd()*H;
+      var mg = c.createRadialGradient(mx,my,0,mx,my,90);
+      mg.addColorStop(0,'rgba(190,215,255,.10)'); mg.addColorStop(1,'rgba(190,215,255,0)');
+      c.fillStyle = mg; c.beginPath(); c.arc(mx,my,90,0,TAU); c.fill();
+    }
+    // grain
+    noiseCan = document.createElement('canvas');
+    noiseCan.width = 96; noiseCan.height = 96;
+    var nc = noiseCan.getContext('2d');
+    var id = nc.createImageData(96,96);
+    for (var j=0;j<id.data.length;j+=4){
+      var v = 120 + rnd()*110;
+      id.data[j]=v; id.data[j+1]=v; id.data[j+2]=v; id.data[j+3]= 24 + rnd()*26;
+    }
+    nc.putImageData(id,0,0);
+  }
+
+  /* ---------- target from step ---------- */
+  function applyStep(immediate){
+    var mode = MODES[st.mode];
+    var step = mode.steps[st.idx];
+    var g = step.g;
+    tgt.seaT = g.seaT.slice(); tgt.seaB = g.seaB.slice();
+    tgt.land = g.land.slice(); tgt.atm = g.atm.slice();
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','drift','meteor','markers'].forEach(function(k){
+      tgt[k] = g[k] === undefined ? 0 : g[k];
+    });
+    if (immediate){
+      for (var k in tgt) vis[k] = (Array.isArray(tgt[k]) ? tgt[k].slice() : tgt[k]);
+    }
+    st.fade = 0;
+    st.impact.stage = 0; st.impact.tt = 0; st.impact.playing = false;
+    st.meteorT = 0;
+  }
+
+  /* ---------- drawing pieces ---------- */
+  function drawSphereBase(){
+    var g = ctx.createRadialGradient(cx - R*.38, cy - R*.44, R*.06, cx, cy, R*1.04);
+    g.addColorStop(0, rgb(mixC(vis.seaT, [255,255,255], .22)));
+    g.addColorStop(.42, rgb(vis.seaT));
+    g.addColorStop(.82, rgb(mixC(vis.seaT, vis.seaB, .72)));
+    g.addColorStop(1, rgb(vis.seaB));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  }
+
+  var MAGMA = null;
+  function magmaSpots(){
+    if (MAGMA) return MAGMA;
+    var rnd = seedRand(777), arr = [];
+    for (var i=0;i<34;i++){
+      arr.push({ lat:(rnd()*160-80), lon:(rnd()*360-180), r:(0.035+rnd()*0.1), hot:rnd()>0.42, ph:rnd()*TAU });
+    }
+    MAGMA = arr; return arr;
+  }
+
+  function drawMagma(t){
+    var a = vis.magma;
+    if (a < 0.02) return;
+    var spots = magmaSpots();
+    // 어두운 지각 조각
+    ctx.save();
+    spots.forEach(function(s){
+      if (s.hot) return;
+      var p = project(s.lat, s.lon, true);
+      if (p.z <= 0.02) return;
+      var rr = R*s.r*(0.9 + 0.7*p.z);
+      var gg = ctx.createRadialGradient(p.x, p.y, rr*0.15, p.x, p.y, rr);
+      gg.addColorStop(0, 'rgba(66,32,22,'+(0.62*a)+')');
+      gg.addColorStop(.62,'rgba(48,22,16,'+(0.42*a)+')');
+      gg.addColorStop(1, 'rgba(30,14,10,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, TAU); ctx.fill();
+    });
+    // 타오르는 틈
+    ctx.globalCompositeOperation = 'lighter';
+    spots.forEach(function(s){
+      if (!s.hot) return;
+      var p = project(s.lat, s.lon, true);
+      if (p.z <= 0.02) return;
+      var rr = R*s.r*(0.55 + 0.5*p.z);
+      var pulse = 0.68 + 0.32*Math.sin(t*1.6 + s.ph);
+      var gg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rr);
+      gg.addColorStop(0, 'rgba(255,'+(216+26*pulse|0)+',150,'+(0.55*a*pulse)+')');
+      gg.addColorStop(.42,'rgba(255,126,38,'+(0.26*a)+')');
+      gg.addColorStop(1, 'rgba(255,60,0,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, TAU); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function drawGraticule(){
+    ctx.save();
+    ctx.lineWidth = Math.max(.6, Math.min(R*0.0035, 1.8));
+    ctx.strokeStyle = 'rgba(210,235,255,'+(0.11*(1-vis.ice*0.55))+')';
+    var step = (st.mode === 'korea') ? 10 : 30, i, j, p, started;
+    for (var la=-60; la<=60; la+=step){
+      started = false; ctx.beginPath();
+      for (var lo=-180; lo<=180; lo+=4){
+        p = project(la, lo, true);
+        if (p.z > 0){ if (!started){ ctx.moveTo(p.x,p.y); started = true; } else ctx.lineTo(p.x,p.y); }
+        else started = false;
+      }
+      ctx.stroke();
+    }
+    for (var lo2=-180; lo2<180; lo2+=step){
+      /* 경도선은 같은 간격으로 */
+      started = false; ctx.beginPath();
+      for (var la2=-88; la2<=88; la2+=4){
+        p = project(la2, lo2, true);
+        if (p.z > 0){ if (!started){ ctx.moveTo(p.x,p.y); started = true; } else ctx.lineTo(p.x,p.y); }
+        else started = false;
+      }
+      ctx.stroke();
+    }
+    // 적도
+    ctx.strokeStyle = 'rgba(255,235,190,.20)';
+    ctx.lineWidth = Math.max(.8, Math.min(R*0.005, 2));
+    started = false; ctx.beginPath();
+    for (var lo3=-180; lo3<=180; lo3+=3){
+      p = project(0, lo3, true);
+      if (p.z > 0){ if (!started){ ctx.moveTo(p.x,p.y); started = true; } else ctx.lineTo(p.x,p.y); }
+      else started = false;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function rawPoint(lat, lon){
+    var la = lat*D2R, lo = (lon - st.lon)*D2R;
+    var x = Math.cos(la)*Math.sin(lo);
+    var y = Math.sin(la);
+    var z = Math.cos(la)*Math.cos(lo);
+    var a = st.lat*D2R, ca = Math.cos(a), sa = Math.sin(a);
+    return { x: x, y: y*ca - z*sa, z: y*sa + z*ca };
+  }
+  function rimCross(a, b){
+    var t = a.z / (a.z - b.z);
+    var x = a.x + (b.x-a.x)*t, y = a.y + (b.y-a.y)*t;
+    var r = Math.hypot(x,y) || 1;
+    return { x: x/r, y: y/r, z: 0 };
+  }
+  function scr(p){ return { x: cx + R*p.x, y: cy - R*p.y }; }
+
+  /* 반구(앞면)로 잘라 낸 다각형 경로. 뒤쪽 정점을 가장자리로 접지 않아 구멍이 생기지 않는다. */
+  function polyPath(pts){
+    var n = pts.length, raw = [], vis = [], i, anyVis = false;
+    for (i=0;i<n;i++){
+      raw[i] = rawPoint(pts[i][0], pts[i][1]);
+      vis[i] = raw[i].z > 0;
+      if (vis[i]) anyVis = true;
+    }
+    if (!anyVis) return false;
+
+    var seq = [];
+    var allVis = true;
+    for (i=0;i<n;i++){ if (!vis[i]) { allVis = false; break; } }
+
+    if (allVis){
+      for (i=0;i<n;i++){ var q = scr(raw[i]); if (i===0) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y); }
+      ctx.closePath();
+      return true;
+    }
+
+    for (i=0;i<n;i++){
+      var j = (i+1)%n;
+      if (vis[i] && vis[j]) seq.push(raw[i]);
+      else if (vis[i] && !vis[j]) { seq.push(raw[i]); seq.push(rimCross(raw[i], raw[j])); }
+      else if (!vis[i] && vis[j]) { seq.push(rimCross(raw[i], raw[j])); seq.push(raw[j]); }
+    }
+    if (seq.length < 3) return false;
+
+    // 가장자리 점에서 시작하도록 회전
+    var firstRim = -1;
+    for (i=0;i<seq.length;i++){ if (Math.abs(seq[i].z) < 1e-6){ firstRim = i; break; } }
+    if (firstRim > 0) seq = seq.slice(firstRim).concat(seq.slice(0, firstRim));
+
+    var p0 = scr(seq[0]);
+    ctx.moveTo(p0.x, p0.y);
+    for (i=1;i<seq.length;i++){ var p1 = scr(seq[i]); ctx.lineTo(p1.x, p1.y); }
+
+    // 마지막 점과 첫 점이 모두 가장자리면, 짧은 쪽 원호로 닫는다
+    var last = seq[seq.length-1];
+    if (Math.abs(last.z) < 1e-6 && Math.abs(seq[0].z) < 1e-6){
+      var aA = Math.atan2(last.y, last.x), aB = Math.atan2(seq[0].y, seq[0].x);
+      var d = aB - aA;
+      while (d > Math.PI) d -= TAU;
+      while (d < -Math.PI) d += TAU;
+      var steps = Math.max(2, Math.ceil(Math.abs(d)/0.08));
+      for (i=1;i<=steps;i++){
+        var a2 = aA + d*i/steps;
+        ctx.lineTo(cx + R*Math.cos(a2), cy - R*Math.sin(a2));
+      }
+    }
+    ctx.closePath();
+    return true;
+  }
+
+  function drawContinents(){
+    var a = vis.continents*(1 - vis.ice*0.68);
+    if (a < 0.03) return;
+    var landC = vis.land;
+    var lg = ctx.createLinearGradient(cx - R*.7, cy - R*.85, cx + R*.55, cy + R*.9);
+    lg.addColorStop(0, rgb(mixC(landC, [255,255,240], .18)));
+    lg.addColorStop(.42, rgb(landC));
+    lg.addColorStop(1, rgb(mixC(landC, [8,22,18], .3)));
+    ctx.save();
+    ctx.globalAlpha = a;
+    if (st.mode === 'korea'){
+      [KOREA_MAP.mainland, KOREA_MAP.japan, KOREA_MAP.jeju].forEach(function(pts){
+        ctx.beginPath();
+        if (!polyPath(pts)) return;
+        ctx.fillStyle = lg;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.2, R*0.003);
+        ctx.strokeStyle = lg;
+        ctx.stroke();
+      });
+    } else {
+      Object.keys(LAND).forEach(function(id){
+        var plate = PLATE_OF[id] || id;
+        var pts = shifted(LAND[id], plate);
+        ctx.beginPath();
+        if (!polyPath(pts)) return;
+        ctx.fillStyle = lg;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.2, R*0.006);
+        ctx.strokeStyle = lg;
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawCratons(){
+    var a = vis.cratons;
+    if (a < 0.03) return;
+    ctx.save(); ctx.globalAlpha = a*0.8*(1 - vis.ice*0.7);
+    var base = mixC(vis.land, [120,110,92], .5);
+    CRATONS.forEach(function(pts){
+      ctx.beginPath();
+      if (!polyPath(pts)) return;
+      ctx.fillStyle = rgb(mixC(base, [40,44,40], .25));
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, R*0.004);
+      ctx.strokeStyle = rgb(mixC(base, [255,255,240], .18));
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawIce(){
+    var a = vis.ice;
+    if (a < 0.02) return;
+    ctx.save();
+    var g = ctx.createRadialGradient(cx-R*.34, cy-R*.42, R*.08, cx, cy, R*1.05);
+    g.addColorStop(0, 'rgba(252,254,255,'+(0.97*a)+')');
+    g.addColorStop(.38, 'rgba(219,238,250,'+(0.94*a)+')');
+    g.addColorStop(.72, 'rgba(163,203,231,'+(0.94*a)+')');
+    g.addColorStop(.92, 'rgba(112,158,199,'+(0.95*a)+')');
+    g.addColorStop(1, 'rgba(74,120,164,'+(0.96*a)+')');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.fill();
+    // 얼음 판 갈라진 금
+    var rnd = seedRand(4242);
+    for (var i=0;i<44;i++){
+      var la = rnd()*160-80, lo = rnd()*360-180, len = 8+rnd()*30;
+      var p1 = project(la, lo, true);
+      if (p1.z < 0.1) continue;
+      var p2 = project(la + (rnd()*2-1)*7, lo + len, true);
+      if (p2.z < 0.1) continue;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = 'rgba(74,132,182,'+(0.62*a)+')';
+      ctx.lineWidth = Math.max(1, R*0.006*(0.5+rnd()));
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,'+(0.35*a)+')';
+      ctx.lineWidth = Math.max(.6, R*0.003);
+      ctx.stroke();
+    }
+    // 푸른 얼음 덩어리
+    for (var k=0;k<14;k++){
+      var la2 = rnd()*150-75, lo2 = rnd()*360-180;
+      var p3 = project(la2, lo2, true);
+      if (p3.z < 0.2) continue;
+      var rr = R*(0.05+rnd()*0.13);
+      var gg = ctx.createRadialGradient(p3.x,p3.y,0,p3.x,p3.y,rr);
+      gg.addColorStop(0,'rgba(150,196,230,'+(0.30*a)+')');
+      gg.addColorStop(1,'rgba(150,196,230,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(p3.x,p3.y,rr,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawClouds(t){
+    var a = vis.clouds;
+    if (a < 0.02 || st.mode === 'korea') return;
+    ctx.save(); ctx.globalAlpha = a*0.55;
+    var rnd = seedRand(9090);
+    for (var i=0;i<16;i++){
+      var la = rnd()*140-70, lo = rnd()*360-180 + (t*2)%360;
+      var s = 0.1 + rnd()*0.16;
+      var p = project(la, lo, true);
+      if (p.z < 0.06) continue;
+      var rr = R*s*p.z;
+      if (rr < 2) continue;
+      var g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rr);
+      g.addColorStop(0,'rgba(255,255,255,.85)');
+      g.addColorStop(.6,'rgba(240,250,255,.35)');
+      g.addColorStop(1,'rgba(230,245,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function bandPoints(la, from, to, step){
+    var arr = [];
+    for (var lo=from; lo<=to; lo+=step) arr.push([la, lo]);
+    return arr;
+  }
+
+  function drawBands(){
+    var a = vis.bands;
+    if (a < 0.03) return;
+    var defs = [
+      { lo:66.5, hi:90, c:[150,190,255], name:'극지' },
+      { lo:23.5, hi:66.5, c:[110,220,180], name:'온대' },
+      { lo:-23.5, hi:23.5, c:[255,205,110], name:'열대' },
+      { lo:-66.5, hi:-23.5, c:[110,220,180], name:'온대' },
+      { lo:-90, hi:-66.5, c:[150,190,255], name:'극지' }
+    ];
+    ctx.save();
+    defs.forEach(function(b){
+      var pts = bandPoints(b.hi,-180,180,5).concat(bandPoints(b.lo,180,-180,5).reverse());
+      ctx.beginPath();
+      if (!polyPath(pts)) return;
+      ctx.fillStyle = 'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+(0.15*a)+')';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+(0.5*a)+')';
+      ctx.lineWidth = Math.max(.8,R*0.004);
+      ctx.setLineDash([R*0.02, R*0.02]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    // 라벨
+    ctx.font = '700 ' + Math.max(10, R*0.045) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    defs.forEach(function(b){
+      if (Math.abs(b.lo) > 80) return;
+      var p = project((b.lo+b.hi)/2, st.lon, true);
+      if (p.z < 0.35) return;
+      ctx.fillStyle = 'rgba(6,12,22,'+(0.55*a)+')';
+      var w = ctx.measureText(b.name).width;
+      ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(p.x-w/2-6, p.y-9, w+12, 18, 9); ctx.fill(); }
+      else ctx.fillRect(p.x-w/2-6, p.y-9, w+12, 18);
+      ctx.fillStyle = 'rgba(255,255,255,'+(0.92*a)+')';
+      ctx.fillText(b.name, p.x, p.y);
+    });
+    ctx.restore();
+  }
+
+  function drawRoutes(){
+    if (st.mode !== 'humans' || vis.routes < 0.03) return;
+    var lvl = Math.round(vis.routes);
+    var list = [];
+    if (lvl >= 1){
+      list.push({ pts:ROUTES.erectus, c:'255,180,110', w:0.011, speed:44 });
+      list.push({ pts:ROUTES.erectusNorth, c:'255,180,110', w:0.011, speed:44 });
+    }
+    if (lvl >= 2){
+      list.push({ pts:ROUTES.sapiensCoast, c:'126,224,192', w:0.010, speed:60 });
+      list.push({ pts:ROUTES.sapiensEurope, c:'126,224,192', w:0.010, speed:60 });
+      list.push({ pts:ROUTES.sapiensEast, c:'126,224,192', w:0.010, speed:60 });
+    }
+    if (lvl >= 3){
+      list.push({ pts:ROUTES.bering, c:'255,212,121', w:0.014, speed:30 });
+    }
+    var t = performance.now()*0.001;
+    ctx.save();
+    list.forEach(function(r, ri){
+      var pts = [];
+      var started = false, segs = [], cur = [];
+      for (var i=0;i<r.pts.length;i++){
+        var p = project(r.pts[i][0], r.pts[i][1], true);
+        var v = p.z > 0.02;
+        if (v){
+          cur.push({x:p.x,y:p.y});
+          if (!started){ started = true; }
+        } else if (cur.length){ segs.push(cur); cur = []; started = false; }
+      }
+      if (cur.length) segs.push(cur);
+      segs.forEach(function(seg){
+        if (seg.length < 2) return;
+        // 부드러운 곡선
+        ctx.beginPath();
+        ctx.moveTo(seg[0].x, seg[0].y);
+        for (var i=1;i<seg.length-1;i++){
+          var mx = (seg[i].x + seg[i+1].x)/2, my = (seg[i].y + seg[i+1].y)/2;
+          ctx.quadraticCurveTo(seg[i].x, seg[i].y, mx, my);
+        }
+        var last = seg[seg.length-1];
+        ctx.lineTo(last.x, last.y);
+        ctx.strokeStyle = 'rgba('+r.c+',.22)';
+        ctx.lineWidth = Math.max(5, R*r.w*3.2);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba('+r.c+',.92)';
+        ctx.lineWidth = Math.max(2, R*r.w);
+        ctx.setLineDash([R*0.028, R*0.026]);
+        ctx.lineDashOffset = -t*r.speed;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 흐르는 점
+        var k = (t*r.speed/60) % (seg.length/2);
+        var idx = Math.floor(k*2) % seg.length;
+        var dp = seg[idx];
+        ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(2.4, R*0.014), 0, TAU);
+        ctx.fillStyle = 'rgba('+r.c+',1)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(5, R*0.03), 0, TAU);
+        ctx.fillStyle = 'rgba('+r.c+',.25)'; ctx.fill();
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawKorea(){
+    if (st.mode !== 'drift' || vis.continents < 0.4) return;
+    var s = plateShift('eurasia', vis.drift);
+    var lat = KOREA.lat + s[0], lon = KOREA.lon + s[1];
+    var p = project(lat, lon, true);
+    // 걸어온 길
+    if (st.showTrail){
+    ctx.save();
+    var trail = [];
+    for (var d=0; d<=3.001; d+=0.25){
+      var ss = plateShift('eurasia', d);
+      trail.push(project(KOREA.lat + ss[0], KOREA.lon + ss[1], true));
+    }
+    ctx.beginPath();
+    var started = false;
+    trail.forEach(function(q){
+      if (q.z > 0.02){ if (!started){ ctx.moveTo(q.x,q.y); started = true; } else ctx.lineTo(q.x,q.y); }
+      else started = false;
+    });
+    ctx.strokeStyle = 'rgba(126,224,192,.55)';
+    ctx.lineWidth = Math.max(1.4, R*0.006);
+    ctx.setLineDash([R*0.02, R*0.02]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 지난 자리 점
+    for (var k=0;k<4;k++){
+      var sk = plateShift('eurasia', k), q = project(KOREA.lat + sk[0], KOREA.lon + sk[1], true);
+      if (q.z <= 0.02) continue;
+      ctx.beginPath(); ctx.arc(q.x, q.y, R*0.012, 0, TAU);
+      ctx.fillStyle = 'rgba(126,224,192,'+(0.35 + 0.15*k)+')'; ctx.fill();
+    }
+    ctx.restore();
+    }
+    if (p.z <= 0.03) return;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(p.x, p.y, R*0.075, 0, TAU);
+    ctx.strokeStyle = 'rgba(126,224,192,.55)'; ctx.lineWidth = Math.max(1.2, R*0.006);
+    ctx.stroke();
+    ctx.restore();
+    var nearPin = (MODES.drift.steps[st.idx].pins || []).some(function(s){
+      var sh = (s.plate && s.plate !== 'none') ? plateShift(s.plate, vis.drift) : [0, 0];
+      return Math.abs(s.lat + sh[0] - lat) < 14 && Math.abs(s.lon + sh[1] - lon) < 14;
+    });
+    drawDot(p.x, p.y, R*0.028, [126,224,192], nearPin ? '' : '한반도');
+  }
+
+  /* ---------- 역사 모드: 시대 영역(옛 나라 땅) ---------- */
+  function histStep(){
+    if (st.mode !== 'korea' && st.mode !== 'world') return null;
+    return MODES[st.mode].steps[st.idx];
+  }
+
+  function drawAreas(){
+    var step = histStep();
+    if (!step) return;
+    var areas = step.areas || [];
+    if (!areas.length || st.fade < 0.02) return;
+    ctx.save();
+    areas.forEach(function(a){
+      ctx.beginPath();
+      if (!polyPath(a.pts)) return;
+      ctx.globalAlpha = (st.mode === 'world' ? 0.33 : 0.42)*st.fade;
+      ctx.fillStyle = a.c;
+      ctx.fill();
+      ctx.globalAlpha = 0.85*st.fade;
+      ctx.lineWidth = Math.max(1.8, Math.min(R*0.007, 3.2));
+      ctx.strokeStyle = a.c;
+      ctx.setLineDash([7, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    if (st.mode === 'korea'){ ctx.restore(); return; }   // 한국사는 아래 범례로 이름을 보여 줍니다
+    ctx.globalAlpha = st.fade;
+    ctx.font = '800 ' + Math.max(11, Math.min(R*0.034, 16)) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var pinPts = (step.pins || []).map(function(s){ return project(s.lat, s.lon, true); })
+      .filter(function(q){ return q.z > 0.06; });
+    areas.forEach(function(a){
+      var la = 0, lo = 0, n = a.pts.length;
+      a.pts.forEach(function(p){ la += p[0]; lo += p[1]; });
+      la /= n; lo /= n;
+      var p = project(la, lo, true);
+      if (p.z < 0.34) return;
+      var w = ctx.measureText(a.name).width;
+      var clash = pinPts.some(function(q){ return Math.hypot(q.x - p.x, q.y - p.y) < Math.max(88, w*0.5 + 40); });
+      if (clash) return;
+      p = {
+        x: Math.max(stageRect.left + w/2 + 8, Math.min(stageRect.left + stageRect.width - w/2 - 8, p.x)),
+        y: Math.max(stageRect.top + 84, Math.min(stageRect.top + stageRect.height - 16, p.y - 16)),
+        z: p.z
+      };
+      ctx.fillStyle = 'rgba(6,12,22,.62)';
+      ctx.beginPath();
+      if (ctx.roundRect){ ctx.roundRect(p.x-w/2-6, p.y-9, w+12, 18, 9); ctx.fill(); }
+      else ctx.fillRect(p.x-w/2-6, p.y-9, w+12, 18);
+      ctx.fillStyle = a.c;
+      ctx.fillText(a.name, p.x, p.y+1);
+    });
+    ctx.restore();
+  }
+
+  /* ---------- 역사 모드: 한반도 강조 ---------- */
+  function drawKoreaPen(){
+    if (st.mode !== 'korea' || st.fade < 0.02) return;
+    var landC = mixC(vis.land, [255,255,240], .24);
+    ctx.save();
+    // 반도 본체: 땅색으로 또렷하게
+    ctx.beginPath();
+    if (polyPath(KOREA_PEN)){
+      ctx.globalAlpha = 0.97*st.fade;
+      var pg = ctx.createLinearGradient(cx - R*.4, cy - R*.5, cx + R*.3, cy + R*.5);
+      pg.addColorStop(0, rgb(mixC(landC, [255,255,240], .16)));
+      pg.addColorStop(.55, rgb(landC));
+      pg.addColorStop(1, rgb(mixC(landC, [10,30,20], .18)));
+      ctx.fillStyle = pg;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* 한반도 테두리와 섬 — 영역 위에 다시 그려 또렷하게 */
+  function drawKoreaEdge(){
+    if (st.mode !== 'korea' || st.fade < 0.02) return;
+    var landC = mixC(vis.land, [255,255,240], .16);
+    ctx.save();
+    ctx.beginPath();
+    if (polyPath(KOREA_PEN)){
+      ctx.globalAlpha = 0.95*st.fade;
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(143,240,212,.95)';
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.97*st.fade;
+    (KOREA_MAP.islands || []).forEach(function(is){
+      var q = project(is.lat, is.lon, true);
+      if (q.z < 0.02) return;
+      var ir = Math.max(2, is.r*R);
+      ctx.beginPath(); ctx.arc(q.x, q.y, ir, 0, TAU);
+      ctx.fillStyle = rgb(landC); ctx.fill();
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(143,240,212,.85)'; ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawKoreaTag(){
+    if (st.mode !== 'world' || st.fade < 0.02) return;
+    var step = MODES.world.steps[st.idx];
+    if (!step.koreaLabel) return;
+    var p = project(KOREA.lat, KOREA.lon, true);
+    if (p.z < 0.2) return;
+    ctx.save();
+    ctx.globalAlpha = st.fade;
+    var tag = '한반도 · ' + step.koreaLabel;
+    ctx.font = markerFont();
+    var tw = ctx.measureText(tag).width;
+    var dx = 12, al = 'left';
+    if (p.x + dx + tw + 8 > stageRect.left + stageRect.width){ dx = -12; al = 'right'; }
+    drawDot(p.x, p.y, Math.max(3.4, Math.min(R*0.016, 7)), [126,224,192], tag, true, dx, -13, al);
+    ctx.restore();
+  }
+
+  /* ---------- 역사 모드: 길(비단길·대항해) ---------- */
+  function drawPaths(t){
+    var step = histStep();
+    if (!step) return;
+    var paths = step.paths || [];
+    if (!paths.length || st.fade < 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = st.fade;
+    paths.forEach(function(pa){
+      var segs = [], cur = [];
+      pa.pts.forEach(function(q){
+        var p = project(q[0], q[1], true);
+        if (p.z > 0.02) cur.push({ x:p.x, y:p.y });
+        else if (cur.length) { segs.push(cur); cur = []; }
+      });
+      if (cur.length) segs.push(cur);
+      var rgbc = pa.c || '255,212,121';
+      segs.forEach(function(seg){
+        if (seg.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(seg[0].x, seg[0].y);
+        for (var i=1;i<seg.length-1;i++){
+          var mx = (seg[i].x + seg[i+1].x)/2, my = (seg[i].y + seg[i+1].y)/2;
+          ctx.quadraticCurveTo(seg[i].x, seg[i].y, mx, my);
+        }
+        var last = seg[seg.length-1];
+        ctx.lineTo(last.x, last.y);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba('+rgbc+',.2)';
+        ctx.lineWidth = Math.max(4, R*0.014);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba('+rgbc+',.95)';
+        ctx.lineWidth = Math.max(2, R*0.0055);
+        ctx.setLineDash([R*0.03, R*0.024]);
+        ctx.lineDashOffset = -t*26;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    });
+    ctx.restore();
+  }
+
+  var CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  function pinNum(i){ return CIRCLED.charAt(Math.min(i, 19)); }
+
+  var LABEL_PX = 0;
+  function markerFont(){
+    LABEL_PX = Math.max(10, Math.min(R*0.042, 18));
+    return '800 ' + LABEL_PX + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+  }
+
+  function drawDot(x, y, r, col, label, pulse, dx, dy, align){
+    var t = performance.now()*0.001;
+    if (pulse){
+      var pr = r*(2.0 + 0.6*Math.sin(t*3));
+      ctx.beginPath(); ctx.arc(x,y,pr,0,TAU);
+      ctx.fillStyle = 'rgba('+col[0]+','+col[1]+','+col[2]+',.18)'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(x,y,r*1.9,0,TAU);
+    ctx.fillStyle = 'rgba(6,12,22,.55)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,r,0,TAU);
+    ctx.fillStyle = 'rgb('+col[0]+','+col[1]+','+col[2]+')'; ctx.fill();
+    ctx.lineWidth = Math.max(1, r*0.35); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+    if (label){
+      ctx.font = markerFont();
+      var fs = LABEL_PX, h = fs + 5;
+      var w = ctx.measureText(label).width;
+      var al = align || 'center';
+      dx = dx || 0;
+      dy = (dy === undefined) ? r*2.6 : dy;
+      var bx = al === 'left' ? x + dx : (al === 'right' ? x + dx - w : x - w/2);
+      var by = y + dy;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(6,12,22,.66)';
+      ctx.beginPath();
+      if (ctx.roundRect){ ctx.roundRect(bx-6, by-2, w+12, 17, 9); ctx.fill(); }
+      else ctx.fillRect(bx-6, by-2, w+12, 18);
+      ctx.fillStyle = '#eaf2ff';
+      ctx.fillText(label, bx, by+1);
+    }
+  }
+
+  function activeMarkers(){
+    if (st.mode === 'humans' && vis.markers > 0.3){
+      return SITES_HUMAN.filter(function(s){ return s.min <= st.idx; }).map(function(s){ return Object.assign({kind:'유적'}, s); });
+    }
+    if (st.mode === 'alive' && vis.markers > 0.3){
+      return SITES_ALIVE.map(function(s){ return Object.assign({kind:'지구 마을'}, s); });
+    }
+    if (st.mode === 'drift'){
+      var dsp = MODES.drift.steps[st.idx];
+      return (dsp.pins || []).map(function(s){
+        var sh = (s.plate && s.plate !== 'none') ? plateShift(s.plate, vis.drift) : [0, 0];
+        return Object.assign({ kind:'지형', time: dsp.time }, s, {
+          lat: s.lat + sh[0], lon: s.lon + sh[1], baseLat: s.lat, baseLon: s.lon
+        });
+      });
+    }
+    if (st.mode === 'korea' || st.mode === 'world'){
+      var sp = MODES[st.mode].steps[st.idx];
+      return (sp.pins || []).map(function(s){
+        return Object.assign({ kind:'유적', time: sp.time }, s);
+      });
+    }
+    return [];
+  }
+
+  /* 한국사 모드: 점에서 이름표로 지시선을 그어 겹치지 않게 (많으면 두 줄로) */
+  function drawKoreaCallouts(list){
+    if (!list.length) return;
+    var n = list.length;
+    var port = window.innerWidth < window.innerHeight;
+    var rightEdge = stageRect.left + stageRect.width - (port ? 12 : 62);
+    var topLimit = stageRect.top + 92;
+    var botLimit = stageRect.top + stageRect.height - (port ? 68 : 14);
+    var avail = Math.max(140, botLimit - topLimit);
+    var fs = stageRect.width < 560 ? 11 : 13.5, lh = fs + 10, cols = 1;
+    if (stageRect.width < 560) fs = 11;
+    if (n * lh > avail){
+      cols = 2;
+      var per = Math.ceil(n / 2);
+      lh = Math.max(16, Math.min(lh, avail / per));
+      fs = Math.min(fs, Math.max(10, lh - 6));
+    }
+    ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    var maxW = 0;
+    list.forEach(function(o, i){ maxW = Math.max(maxW, ctx.measureText(pinNum(i) + ' ' + o.s.name).width); });
+    var colW = maxW + 22;
+
+    var groups;
+    if (cols === 1){
+      groups = [list.slice().sort(function(a,b){ return a.p.y - b.p.y; })];
+    } else {
+      var byX = list.slice().sort(function(a,b){ return a.p.x - b.p.x; });
+      var half = Math.ceil(n / 2);
+      groups = [
+        byX.slice(0, half).sort(function(a,b){ return a.p.y - b.p.y; }),
+        byX.slice(half).sort(function(a,b){ return a.p.y - b.p.y; })
+      ];
+    }
+
+    groups.forEach(function(group, gi){
+      if (!group.length) return;
+      var xRight = rightEdge - (cols === 1 ? 0 : (cols - 1 - gi) * (colW + 10));
+      var x0 = Math.max(cx + 40, xRight - colW);
+      if (x0 + colW > rightEdge) x0 = rightEdge - colW;
+      var rows = group.length;
+      var blockH = rows * lh;
+      var midY = 0;
+      group.forEach(function(o){ midY += o.p.y; });
+      midY /= rows;
+      var startY = clamp(midY - blockH/2, topLimit, Math.max(topLimit, botLimit - blockH));
+      group.forEach(function(o, k){
+        var i = (o.idx === undefined ? list.indexOf(o) : o.idx);
+        var r = Math.max(3.4, Math.min(R*0.016, 7));
+        var cyL = startY + k*lh + lh/2;
+        var isSel = !!(st.sel && st.sel.name && o.s.name === st.sel.name);
+        ctx.beginPath();
+        ctx.moveTo(o.p.x + r*1.3, o.p.y);
+        ctx.lineTo(x0 - 5, cyL);
+        ctx.strokeStyle = isSel ? 'rgba(255,212,121,.95)' : 'rgba(234,242,255,.40)';
+        ctx.lineWidth = isSel ? 1.9 : 1;
+        ctx.stroke();
+        drawDot(o.p.x, o.p.y, isSel ? r*1.35 : r, isSel ? [255,212,121] : (o.s.col || [255,212,121]), '', true);
+        var by = cyL - lh/2 + 1;
+        ctx.fillStyle = isSel ? 'rgba(255,212,121,.96)' : 'rgba(8,14,26,.84)';
+        ctx.beginPath();
+        if (ctx.roundRect){ ctx.roundRect(x0, by, colW, lh-2, 9); ctx.fill(); }
+        else ctx.fillRect(x0, by, colW, lh-2);
+        ctx.strokeStyle = isSel ? 'rgba(255,250,226,.95)' : 'rgba(255,212,121,.34)';
+        ctx.lineWidth = isSel ? 2 : 1; ctx.stroke();
+        ctx.fillStyle = isSel ? '#241000' : '#f2f7ff';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+        ctx.fillText(pinNum(i) + ' ' + o.s.name, x0 + 8, by + (lh-2)/2 + .5);
+        hit.push({ x:o.p.x, y:o.p.y, r:Math.max(26, R*0.03), site:o.s, idx:i,
+                   box:{ x:x0, y:by, w:colW, h:lh-2 } });
+      });
+    });
+  }
+
+  /* 대륙 이동: 판이 움직이는 동안에도 핀이 땅 위에 붙어 있도록 현재 자리를 다시 계산 */
+  function liveCoord(s){
+    var bLat = (s.baseLat === undefined) ? s.lat : s.baseLat;
+    var bLon = (s.baseLon === undefined) ? s.lon : s.baseLon;
+    var sh = (st.mode === 'drift' && s.plate && s.plate !== 'none') ? plateShift(s.plate, vis.drift) : [0, 0];
+    return { lat: bLat + sh[0], lon: bLon + sh[1] };
+  }
+
+  function drawMarkers(){
+    hit = [];
+    var numbered = (st.mode === 'korea' || st.mode === 'world' || st.mode === 'drift');
+    var list = activeMarkers().map(function(s, i){
+      var p = project(s.lat, s.lon, true);
+      return { s:s, p:p, idx:i };
+    }).filter(function(o){ return o.p.z > 0.06; })
+      .sort(function(a,b){ return b.p.z - a.p.z; });
+    if (!list.length) return;
+    var placed = [];
+    var dotBoxes = list.map(function(o){
+      var rr = Math.max(3.2, Math.min(R*0.016, 8));
+      return { x:o.p.x - rr*2.0, y:o.p.y - rr*2.0, w:rr*4.0, h:rr*4.0, id:o.idx };
+    });
+    function overlap(a, q){
+      return !(a.x > q.x + q.w || a.x + a.w < q.x || a.y > q.y + q.h || a.y + a.h < q.y);
+    }
+    function freeBox(b){
+      if (b.w <= 0) return true;
+      if (dotBoxes.some(function(q){ return overlap(b, q); })) return false;
+      return !placed.some(function(q){ return overlap(b, q); });
+    }
+    ctx.save();
+    var fade = (st.mode === 'korea' || st.mode === 'world') ? st.fade : 1;
+    ctx.globalAlpha = fade;
+    if (st.mode === 'korea'){ drawKoreaCallouts(list); ctx.restore(); return; }
+    var fs = Math.max(10, Math.min(R*0.042, 18)), lh = fs + 5;
+    ctx.font = markerFont();
+    list.forEach(function(o){
+      var r = Math.max(3.2, Math.min(R*0.016, 8));
+      var label = o.p.z > 0.25 ? ((numbered ? pinNum(o.idx) + ' ' : '') + o.s.name) : '';
+      var isSel = !!(st.sel && st.sel.name && o.s.name === st.sel.name);
+      var w = label ? ctx.measureText(label).width : 0;
+      var cands = [];
+      var dirs = [[0,1],[0,-1],[1,-.3],[-1,-.3],[.8,-1],[-.8,-1],[.8,1],[-.8,1],[1,.5],[-1,.5],[1,-.7],[-1,-.7],[0,-2.2],[0,2.2],[.45,-1],[-.45,-1]];
+      var radii = [];
+      [2.1, 3.2, 4.6].forEach(function(mult){ radii.push(r*mult); });
+      var big = Math.max(r*5, w*0.62, lh*1.8);
+      [1, 1.75, 2.6, 3.4, 4.3].forEach(function(mult){ radii.push(big*mult); });
+      radii.forEach(function(rad){
+        dirs.forEach(function(d){
+          cands.push({ dx:d[0]*rad, dy:d[1]*rad, al:(d[0] > .25 ? 'left' : (d[0] < -.25 ? 'right' : 'center')) });
+        });
+      });
+      var chosen = cands[0], box = null;
+      for (var i=0;i<cands.length;i++){
+        var c = cands[i];
+        var ax = o.p.x + c.dx, ay = o.p.y + c.dy - lh/2;
+        var bx = c.al === 'center' ? ax - w/2 : (c.al === 'left' ? ax : ax - w);
+        var b = { x:bx, y:ay, w:w+10, h:lh };
+        if (bx < stageRect.left + 6 || bx + w + 8 > stageRect.left + stageRect.width) continue;
+        if (ay < stageRect.top + 40 || ay + lh > stageRect.top + stageRect.height - 8) continue;
+        if (freeBox(b)) { chosen = c; box = b; break; }
+      }
+      if (!box && label){
+        for (var k=1;k<7;k++){
+          var b2 = { x:o.p.x - w/2 - 5, y:o.p.y + r*2.1 + k*lh, w:w+10, h:lh };
+          if (freeBox(b2)) { chosen = { dx:0, dy:r*2.1 + k*lh + lh/2, al:'center' }; box = b2; break; }
+        }
+      }
+      if (label && box){
+        var ax2 = clamp(o.p.x, box.x, box.x + box.w);
+        var ay2 = clamp(o.p.y, box.y, box.y + box.h);
+        var dd = Math.hypot(ax2 - o.p.x, ay2 - o.p.y);
+        if (dd > r*1.55){
+          ctx.beginPath();
+          ctx.moveTo(o.p.x + (ax2 - o.p.x)*0.2, o.p.y + (ay2 - o.p.y)*0.2);
+          ctx.lineTo(ax2, ay2);
+          ctx.strokeStyle = isSel ? 'rgba(255,212,121,.85)' : 'rgba(234,242,255,.34)';
+          ctx.lineWidth = isSel ? 1.6 : 1;
+          ctx.stroke();
+        }
+      }
+      drawDot(o.p.x, o.p.y, isSel ? r*1.35 : r, isSel ? [255,212,121] : (o.s.col || [255,212,121]), label, true, chosen.dx, chosen.dy, chosen.al);
+      if (box) placed.push(box);
+      hit.push({ x:o.p.x, y:o.p.y, r:Math.max(24, R*0.05), site:o.s, idx:o.idx });
+    });
+    if (st.sel){
+      var sc0 = liveCoord(st.sel);
+      var qs = project(sc0.lat, sc0.lon, true);
+      if (qs.z > 0.04){
+        var tt = performance.now()*0.001;
+        var rr0 = Math.max(13, Math.min(R*0.03, 24));
+        ctx.beginPath(); ctx.arc(qs.x, qs.y, rr0*(1.1 + 0.07*Math.sin(tt*3)), 0, TAU);
+        ctx.strokeStyle = 'rgba(255,212,121,.92)'; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(qs.x, qs.y, rr0*1.7, 0, TAU);
+        ctx.strokeStyle = 'rgba(255,212,121,.26)'; ctx.lineWidth = 6; ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* 손을 올리면 그 점의 이름을 바로 보여 줍니다 */
+  function drawHoverTag(){
+    var s = st.hover;
+    if (!s) return;
+    if (st.sel && s.name === st.sel.name) return;
+    if (s.name === undefined) return;
+    var p = project(s.lat, s.lon, true);
+    if (p.z <= 0.06) return;
+    ctx.save();
+    var fs = Math.max(11, Math.min(R*0.042, 16));
+    ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    var w = ctx.measureText(s.name).width;
+    var bx = clamp(p.x - w/2 - 8, stageRect.left + 6, stageRect.left + stageRect.width - w - 22);
+    var by = p.y - fs - 26;
+    ctx.fillStyle = 'rgba(255,212,121,.96)';
+    ctx.beginPath();
+    if (ctx.roundRect){ ctx.roundRect(bx, by, w+16, fs+11, 8); ctx.fill(); }
+    else ctx.fillRect(bx, by, w+16, fs+11);
+    ctx.fillStyle = '#241000'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(s.name, bx + 8, by + (fs+11)/2 + .5);
+    ctx.restore();
+  }
+
+  /* ---------- 해와 밤 ---------- */
+  function drawNight(){
+    var a = vis.night;
+    if (a < 0.02) return;
+    var sx = cx + R*0.55, sy = cy - R*0.5;
+    var nx = cx - R*0.55, ny = cy + R*0.5;
+    ctx.save();
+    var g = ctx.createLinearGradient(sx, sy, nx, ny);
+    g.addColorStop(0,'rgba(255,248,225,'+(0.14*a)+')');
+    g.addColorStop(.34,'rgba(10,18,38,0)');
+    g.addColorStop(.47,'rgba(6,11,26,'+(0.55*a)+')');
+    g.addColorStop(.56,'rgba(3,6,18,'+(0.9*a)+')');
+    g.addColorStop(1,'rgba(1,3,10,'+(0.97*a)+')');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSun(){
+    if (vis.night < 0.05) return;
+    var x = cx + R*1.02, y = cy - R*0.94;
+    var g = ctx.createRadialGradient(x,y,0,x,y,R*0.62);
+    g.addColorStop(0,'rgba(255,248,220,.98)');
+    g.addColorStop(.18,'rgba(255,226,150,.8)');
+    g.addColorStop(.45,'rgba(255,196,100,.22)');
+    g.addColorStop(1,'rgba(255,180,80,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x,y,R*0.62,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x,y,R*0.105,0,TAU);
+    ctx.fillStyle = '#fffaea'; ctx.fill();
+  }
+
+  /* ---------- 달 ---------- */
+  function drawMoon(t){
+    if (vis.moon < 0.03) return;
+    if (st.mode === 'korea' || st.mode === 'world') return;
+    if (st.mode === 'origins' && st.idx === 1) return;
+    var closeness = vis.moon;
+    var dist = R*(1.72 - 0.12*closeness);
+    var ang = t*0.16;
+    var ox = cx + Math.cos(ang)*dist;
+    var oy = cy - Math.sin(ang)*dist*0.8;
+    var mg = R*0.25;
+    ox = clamp(ox, stageRect.left + mg, stageRect.left + stageRect.width - mg);
+    oy = clamp(oy, stageRect.top + mg, stageRect.top + stageRect.height - mg);
+    var mr = R*(0.07 + 0.07*closeness);
+    // 궤도
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, dist, dist*0.8, 0, 0, TAU);
+    ctx.strokeStyle = 'rgba(180,205,240,.10)';
+    ctx.lineWidth = 1; ctx.setLineDash([4,8]); ctx.stroke();
+    ctx.setLineDash([]);
+    paintMoon(ox, oy, mr, 31);
+    ctx.restore();
+  }
+
+  function paintMoon(x, y, mr, seed){
+    var g = ctx.createRadialGradient(x - mr*.34, y - mr*.34, mr*.08, x, y, mr*1.05);
+    g.addColorStop(0,'#fbf8ef'); g.addColorStop(.55,'#d6d0c2'); g.addColorStop(1,'#8f8a7e');
+    ctx.beginPath(); ctx.arc(x,y,mr,0,TAU); ctx.fillStyle = g; ctx.fill();
+    var rnd = seedRand(seed || 31);
+    for (var i=0;i<7;i++){
+      var ca = rnd()*TAU, cd = rnd()*mr*0.66;
+      ctx.beginPath(); ctx.arc(x + Math.cos(ca)*cd, y + Math.sin(ca)*cd, mr*(0.05+rnd()*0.11), 0, TAU);
+      ctx.fillStyle = 'rgba(122,118,108,'+(0.35+rnd()*0.3)+')'; ctx.fill();
+    }
+    var sh = ctx.createLinearGradient(x-mr, y-mr, x+mr, y+mr);
+    sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(.62,'rgba(10,12,20,.25)'); sh.addColorStop(1,'rgba(6,8,14,.62)');
+    ctx.beginPath(); ctx.arc(x,y,mr,0,TAU); ctx.fillStyle = sh; ctx.fill();
+  }
+
+  /* ---------- 거대 충돌 4단계 ---------- */
+  function drawImpact(t){
+    if (!(st.mode === 'origins' && st.idx === 1)) return;
+    var im = st.impact;
+    var prog = clamp(im.tt/2600, 0, 1);
+    var ex = function(x){ return x<0?0:Math.pow(x,1.8); };
+    var ang = 0.78;
+    function theia(dist, rr, alpha){
+      var x = cx + Math.cos(ang)*dist, y = cy - Math.sin(ang)*dist*0.68;
+      var g = ctx.createRadialGradient(x-rr*.3, y-rr*.3, rr*.05, x, y, rr);
+      g.addColorStop(0,'#ffd9a0'); g.addColorStop(.45,'#ff9a3c'); g.addColorStop(.8,'#a33c12'); g.addColorStop(1,'rgba(90,30,8,0)');
+      ctx.globalAlpha = alpha;
+      ctx.beginPath(); ctx.arc(x,y,rr,0,TAU); ctx.fillStyle = g; ctx.fill();
+      ctx.globalAlpha = 1;
+      return {x:x,y:y};
+    }
+    ctx.save();
+    if (im.stage === 0){
+      var d = lerp(R*1.62, R*1.0, ex(prog));
+      theia(d, R*(0.16 + 0.12*prog), 1);
+      // 잔불
+      ctx.strokeStyle = 'rgba(255,170,90,'+(0.5*(1-prog))+')';
+      ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang)*(d+R*0.35), cy - Math.sin(ang)*(d+R*0.35)*0.75);
+      ctx.lineTo(cx + Math.cos(ang)*(d+R*0.9), cy - Math.sin(ang)*(d+R*0.9)*0.75);
+      ctx.stroke();
+    } else if (im.stage === 1){
+      var flash = Math.sin(clamp(prog*1.6,0,1)*Math.PI);
+      var rnd = seedRand(123);
+      var th = theia(R*0.95, R*0.26*(1-prog*0.6), 1-prog*0.7);
+      var g = ctx.createRadialGradient(th.x, th.y, 0, th.x, th.y, R*(0.4+0.9*flash));
+      g.addColorStop(0,'rgba(255,255,240,'+(0.95*flash)+')');
+      g.addColorStop(.35,'rgba(255,190,90,'+(0.7*flash)+')');
+      g.addColorStop(1,'rgba(255,90,20,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(th.x, th.y, R*(0.4+0.9*flash), 0, TAU); ctx.fill();
+      for (var i=0;i<46;i++){
+        var a2 = rnd()*TAU, sp = 0.2+rnd()*1.0, dd = R*(0.06 + prog*sp*0.95);
+        ctx.beginPath();
+        ctx.arc(th.x + Math.cos(a2)*dd, th.y + Math.sin(a2)*dd*0.85, Math.max(1, R*0.013*(1-prog*0.5)), 0, TAU);
+        ctx.fillStyle = 'rgba(255,'+(150+rnd()*90|0)+',80,'+(0.85*(1-prog))+')';
+        ctx.fill();
+      }
+    } else if (im.stage === 2){
+      var rnd2 = seedRand(321);
+      ctx.globalCompositeOperation = 'lighter';
+      for (var j=0;j<130;j++){
+        var a3 = rnd2()*TAU, rad = R*(1.12 + rnd2()*0.42 + 0.05*Math.sin(t + j));
+        var speed = 0.15 + rnd2()*0.5;
+        var an = a3 + t*speed*0.35;
+        var x = cx + Math.cos(an)*rad, y = cy + Math.sin(an)*rad*0.34;
+        var sz = Math.max(.8, R*(0.005 + rnd2()*0.012));
+        ctx.beginPath(); ctx.arc(x,y,sz,0,TAU);
+        ctx.fillStyle = 'rgba(255,'+(170+rnd2()*70|0)+',120,'+(0.55*(1-prog*0.4))+')';
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      // 지구 둘레의 고리 띠
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, R*1.34, R*1.34*0.34, 0, 0, TAU);
+      ctx.strokeStyle = 'rgba(255,190,120,'+(0.28*(1-prog*0.3))+')';
+      ctx.lineWidth = R*0.03; ctx.stroke();
+    } else {
+      // 4단계: 달이 멀어지며 자리 잡음
+      var dist2 = lerp(R*1.35, R*2.15, prog);
+      var an2 = 0.82 + prog*0.22;
+      var mx = cx + Math.cos(an2)*dist2, my = cy - Math.sin(an2)*dist2*0.62;
+      var mr2 = R*(0.19 - 0.05*prog);
+      mx = clamp(mx, stageRect.left + mr2*1.2, stageRect.left + stageRect.width - mr2*1.2);
+      my = clamp(my, stageRect.top + mr2*1.2, stageRect.top + stageRect.height - mr2*1.2);
+      paintMoon(mx, my, mr2, 77);
+      // 남은 파편
+      var rnd3 = seedRand(555);
+      for (var k=0;k<40;k++){
+        var a4 = rnd3()*TAU, rad2 = R*(1.1 + rnd3()*0.6);
+        ctx.beginPath();
+        ctx.arc(cx+Math.cos(a4)*rad2, cy+Math.sin(a4)*rad2*0.34, Math.max(.6,R*0.006), 0, TAU);
+        ctx.fillStyle = 'rgba(255,200,150,'+(0.4*(1-prog))+')'; ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 유성 (공룡 멸종) ---------- */
+  function drawMeteor(t){
+    if (vis.meteor < 0.03) return;
+    var msh = plateShift('na', vis.drift);
+    var p = project(21.4 + msh[0], -89.5 + msh[1], true);
+    if (p.z < 0.1) return;
+    var cyc = (t*0.55) % 1;
+    var k = clamp(cyc/0.75, 0, 1);
+    var sx = p.x + R*1.1*(1-k), sy = p.y - R*0.8*(1-k);
+    ctx.save();
+    var g = ctx.createLinearGradient(sx, sy, p.x, p.y);
+    g.addColorStop(0,'rgba(255,230,170,0)');
+    g.addColorStop(1,'rgba(255,210,130,'+(0.85*vis.meteor)+')');
+    ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.5, R*0.01); ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(p.x,p.y); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, R*0.016), 0, TAU);
+    ctx.fillStyle = 'rgba(255,240,200,'+(0.9*vis.meteor)+')'; ctx.fill();
+    if (k > 0.72){
+      var f = (k-0.72)/0.28;
+      var rg = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,R*0.25*f);
+      rg.addColorStop(0,'rgba(255,240,190,'+(0.7*(1-f))+')');
+      rg.addColorStop(1,'rgba(255,140,40,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(p.x,p.y,R*0.25*f,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 프레임 ---------- */
+  function smooth(dt){
+    var k = clamp(dt/1000*7, 0, 1);
+    var kSlow = clamp(dt/1000*0.9, 0, 1);
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','meteor','markers'].forEach(function(f){
+      vis[f] += (tgt[f]-vis[f])*k;
+    });
+    vis.drift += (tgt.drift-vis.drift)*kSlow;
+    ['seaT','seaB','land','atm'].forEach(function(f){
+      for (var i=0;i<3;i++) vis[f][i] += (tgt[f][i]-vis[f][i])*k;
+    });
+  }
+
+  var last = 0;
+  function frame(now){
+    var dt = Math.min(60, now - (last||now)); last = now;
+    var t = now*0.001;
+    smooth(dt);
+    if (st.fade < 1) st.fade = Math.min(1, st.fade + dt/380);
+    if (tgt.drift - vis.drift > 0.001 && st.mode === 'drift'){ /* 이동 중 */ }
+
+    // 카메라
+    if (st.spin && !st.dragging && !st.pinching) st.tLon += dt*0.0022;
+    st.lon += (st.tLon - st.lon)*0.16;
+    st.lat += (st.tLat - st.lat)*0.16;
+    st.zoom += (st.tZoom - st.zoom)*0.18;
+
+    measure();
+    var padW = stageRect.width < 700 ? 0.43 : 0.45;
+    R = Math.min(stageRect.width*padW, stageRect.height*0.43) * st.zoom;
+    cx = stageRect.left + stageRect.width/2;
+    cy = stageRect.top + stageRect.height/2 + stageRect.height*0.015;
+
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    // 대기 글로우
+    var atm = vis.atm;
+    var halo = ctx.createRadialGradient(cx,cy,R*0.92, cx,cy,R*1.5);
+    halo.addColorStop(0, rgba(atm, 0.36*(1 - vis.ice*0.62)));
+    halo.addColorStop(.35, rgba(atm, 0.12*(1 - vis.ice*0.6)));
+    halo.addColorStop(1, rgba(atm, 0));
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx,cy,R*1.5,0,TAU); ctx.fill();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.clip();
+    drawSphereBase();
+    drawMagma(t);
+    drawGraticule();
+    drawContinents();
+    drawCratons();
+    drawIce();
+    drawBands();
+    drawKoreaPen();
+    drawAreas();
+    drawPaths(t);
+    drawClouds(t);
+    drawRoutes();
+    drawKorea();
+    drawKoreaEdge();
+    drawKoreaTag();
+    // 구 전체 음영
+    var shg = ctx.createRadialGradient(cx - R*.42, cy - R*.48, R*.06, cx, cy, R*1.06);
+    shg.addColorStop(0,'rgba(255,255,255,.12)');
+    shg.addColorStop(.45,'rgba(255,255,255,0)');
+    shg.addColorStop(.8,'rgba(0,4,14,.22)');
+    shg.addColorStop(1,'rgba(0,2,10,.5)');
+    ctx.fillStyle = shg;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.fill();
+    drawNight();
+    // 림 라이트
+    var rim = ctx.createRadialGradient(cx-R*.3, cy-R*.35, R*.75, cx, cy, R*1.02);
+    rim.addColorStop(0,'rgba(255,255,255,0)');
+    rim.addColorStop(1,'rgba(255,255,255,.16)');
+    ctx.fillStyle = rim;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.fill();
+    ctx.restore();
+
+    // 테두리
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU);
+    ctx.strokeStyle = rgba(vis.atm, 0.55);
+    ctx.lineWidth = Math.max(1, R*0.006); ctx.stroke();
+
+    drawMoon(t);
+    drawImpact(t);
+    drawMeteor(t);
+    drawSun();
+
+    // 핀과 이름표는 다른 것에 가리지 않고, 지구 가장자리에서 잘리지도 않도록 맨 위에 그립니다
+    drawMarkers();
+    drawHoverTag();
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 상호작용 ---------- */
+  var pointers = {}, pinchStart = 0, zoomStart = 1, dragMoved = 0, downAt = 0;
+
+  function pt(e){ return { x:e.clientX, y:e.clientY }; }
+
+  function hitAt(x, y){
+    for (var i=0;i<hit.length;i++){
+      var h = hit[i];
+      if (h.box && x >= h.box.x && x <= h.box.x + h.box.w && y >= h.box.y && y <= h.box.y + h.box.h) return h.site;
+      if (Math.hypot(h.x - x, h.y - y) < Math.max(h.r*0.85, 18)) return h.site;
+    }
+    return null;
+  }
+  function hoverTest(x, y){
+    var s = hitAt(x, y);
+    st.hover = s;
+    stage.style.cursor = s ? 'pointer' : '';
+  }
+
+  stage.addEventListener('pointerdown', function(e){
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    st.hover = null;
+    stage.setPointerCapture(e.pointerId);
+    pointers[e.pointerId] = pt(e);
+    var n = Object.keys(pointers).length;
+    if (n === 1){
+      st.dragging = true; dragMoved = 0; downAt = performance.now();
+      stage.classList.add('dragging');
+    } else if (n === 2){
+      st.pinching = true;
+      var ids = Object.keys(pointers);
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      pinchStart = Math.hypot(a.x-b.x, a.y-b.y) || 1;
+      zoomStart = st.tZoom;
+    }
+  });
+
+  stage.addEventListener('pointermove', function(e){
+    if (!st.dragging && !st.pinching) hoverTest(e.clientX, e.clientY);
+    if (!pointers[e.pointerId]) return;
+    var prev = pointers[e.pointerId];
+    pointers[e.pointerId] = pt(e);
+    if (st.pinching){
+      var ids = Object.keys(pointers);
+      if (ids.length >= 2){
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.hypot(a.x-b.x, a.y-b.y) || 1;
+        st.tZoom = clamp(zoomStart * (d/pinchStart), 0.7, 6.2);
+      }
+      return;
+    }
+    if (!st.dragging) return;
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    dragMoved += Math.abs(dx) + Math.abs(dy);
+    st.tLon -= dx * (0.18 * 320 / Math.max(220, R)) ;
+    st.tLat = clamp(st.tLat + dy * (0.14 * 320 / Math.max(220, R)), -82, 82);
+    st.lon = st.tLon; st.lat = st.tLat;
+  });
+
+  function endPointer(e){
+    delete pointers[e.pointerId];
+    var n = Object.keys(pointers).length;
+    if (n < 2) st.pinching = false;
+    if (n === 0){
+      stage.classList.remove('dragging');
+      if (st.dragging && dragMoved < 10 && performance.now() - downAt < 600){
+        var tapped = hitAt(e.clientX, e.clientY);
+        if (tapped){
+          st.sel = tapped;
+          if (st.mode === 'drift'){
+            // 대륙 이동에서는 누른 지형이 카드에 가리지 않도록 그 자리로 부드럽게 옮겨 갑니다
+            var tc = liveCoord(tapped);
+            focusOn(tc.lat, tc.lon, Math.max(st.tZoom, 1.5));
+          }
+          if (siteCb) siteCb(tapped);
+        }
+      }
+      st.dragging = false;
+    }
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  stage.addEventListener('pointerleave', function(){ st.hover = null; stage.style.cursor = ''; });
+
+  stage.addEventListener('wheel', function(e){
+    e.preventDefault();
+    st.tZoom = clamp(st.tZoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.7, 6.2);
+  }, { passive:false });
+
+  window.addEventListener('resize', function(){ resize(); });
+
+  /* 카메라를 그 좌표로 부드럽게 (가장 가까운 경도를 골라 짧게 돕니다) */
+  function focusOn(lat, lon, zoom){
+    st.tLat = clamp(lat, -82, 82);
+    var target = lon;
+    while (target - st.lon > 180) target -= 360;
+    while (target - st.lon < -180) target += 360;
+    st.tLon = target;
+    if (zoom) st.tZoom = clamp(zoom, 0.7, 6.2);
+    st.spin = false;
+  }
+
+  /* ---------- public ---------- */
+  return {
+    init: function(){
+      resize();
+      applyStep(true);
+      requestAnimationFrame(frame);
+    },
+    setStep: function(modeKey, idx, opts){
+      st.mode = modeKey; st.idx = idx;
+      st.sel = null; st.hover = null;
+      applyStep(false);
+      var step = MODES[modeKey].steps[idx];
+      var cam = step.cam || ((!opts || !opts.keepCamera) ? MODES[modeKey].start : null);
+      if (step.forceCam) cam = step.cam;
+      if (cam){
+        st.tLat = cam.lat;
+        // 가장 가까운 경도로 이동
+        var target = cam.lon;
+        while (target - st.lon > 180) target -= 360;
+        while (target - st.lon < -180) target += 360;
+        st.tLon = target;
+        if (cam.zoom) st.tZoom = clamp(cam.zoom, 0.7, 6.2);
+        else if (!opts || !opts.keepCamera) st.tZoom = 1;
+        if (st.mode === 'korea' || st.mode === 'world') st.spin = false;
+      }
+      if (st.mode === 'origins' && idx === 1){ this.playImpact(); }
+    },
+    refresh: function(){ applyStep(false); },
+    playImpact: function(){
+      st.impact.playing = true; st.impact.stage = 0; st.impact.tt = 0;
+    },
+    setImpactStage: function(s){
+      st.impact.stage = s; st.impact.tt = 0; st.impact.playing = false;
+    },
+    getImpact: function(){ return st.impact; },
+    tickImpact: function(dt){
+      var im = st.impact;
+      if (!im.playing) return;
+      im.tt += dt;
+      if (im.tt > 2400){
+        im.tt = 0;
+        if (im.stage < 3) im.stage++;
+        else im.playing = false;
+      }
+    },
+    zoomBy: function(f){ st.tZoom = clamp(st.tZoom * f, 0.7, 6.2); },
+    focus: function(lat, lon, zoom){ focusOn(lat, lon, zoom); },
+    setSel: function(site){ st.sel = site || null; st.hover = null; },
+    restoreCam: function(){
+      var m = MODES[st.mode], step = m.steps[st.idx];
+      var cam = step.cam || m.start;
+      if (!cam) return;
+      st.tLat = cam.lat;
+      var target = cam.lon;
+      while (target - st.lon > 180) target -= 360;
+      while (target - st.lon < -180) target += 360;
+      st.tLon = target;
+      if (cam.zoom) st.tZoom = clamp(cam.zoom, 0.7, 6.2);
+    },
+    goKorea: function(){
+      var hist = (st.mode === 'korea' || st.mode === 'world');
+      st.tLat = hist ? 37.4 : 33;
+      var target = 127.5;
+      while (target - st.lon > 180) target -= 360;
+      while (target - st.lon < -180) target += 360;
+      st.tLon = target;
+      st.tZoom = hist ? 5.4 : Math.max(st.tZoom, 1.25);
+      st.spin = false;
+    },
+    toggleSpin: function(){ st.spin = !st.spin; return st.spin; },
+    setSpin: function(v){ st.spin = v; },
+    onSite: function(fn){ siteCb = fn; },
+    siteByName: function(name){
+      var l = activeMarkers();
+      for (var i=0;i<l.length;i++){ if (l[i].name === name) return l[i]; }
+      return null;
+    },
+    toggleTrail: function(){ st.showTrail = !st.showTrail; return st.showTrail; },
+    hits: function(){ return hit.map(function(h){ return { x:Math.round(h.x), y:Math.round(h.y), name:h.site.name }; }); },
+    view: function(){ return { cx:Math.round(cx), cy:Math.round(cy), R:Math.round(R), zoom:st.zoom, tZoom:st.tZoom, stage:stageRect }; },
+    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), impact: st.impact.stage }; },
+    state: st
+  };
+})();
+
+/* 충돌 단계 애니메이션 진행 */
+(function(){
+  var last = 0;
+  function loop(now){
+    var dt = Math.min(60, now - (last||now)); last = now;
+    App.tickImpact(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* =========================================================
+   UI — 화면 조립과 조작
+   ========================================================= */
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var els = {
+    card: $('#card'), eraBody: $('#eraBody'), siteBody: $('#siteBody'),
+    eraName: $('#eraName'), eraTime: $('#eraTime'), title: $('#cardTitle'),
+    text: $('#cardText'), fact: $('#cardFact'), ask: $('#cardAsk'),
+    legend: $('#cardLegend'), stats: $('#cardStats'),
+    siteKind: $('#siteKind'), siteTime: $('#siteTime'), siteTitle: $('#siteTitle'),
+    siteText: $('#siteText'), siteTags: $('#siteTags'), siteBack: $('#siteBack'),
+    siteFact: $('#siteFact'), siteFactText: $('#siteFactText'),
+    siteVisit: $('#siteVisit'), siteVisitText: $('#siteVisitText'),
+    siteMade: $('#siteMade'), siteMadeText: $('#siteMadeText'),
+    siteTravel: $('#siteTravel'), siteTravelText: $('#siteTravelText'),
+    siteCompare: $('#siteCompare'),
+    pinList: $('#pinList'), pinChips: $('#pinChips'), pinCount: $('#pinCount'), pinHeadLab: $('#pinHeadLab'),
+    compare: $('#compare'), cmpLab: $('#cmpLab'), cmpText: $('#cmpText'), cmpGo: $('#cmpGo'),
+    yearBadge: $('#yearBadge'), ybYear: $('#ybYear'), ybSub: $('#ybSub'),
+    areaLegend: $('#areaLegend'),
+    chips: $('#chips'), slider: $('#slider'), prev: $('#prevBtn'), next: $('#nextBtn'),
+    auto: $('#autoBtn'), read: $('#readBtn'), impact: $('#impact'),
+    zIn: $('#zoomIn'), zOut: $('#zoomOut'), korea: $('#goKorea'), spin: $('#spinBtn'),
+    hint: $('#hint'), modes: Array.prototype.slice.call(document.querySelectorAll('.mode')),
+    stepBtns: Array.prototype.slice.call(document.querySelectorAll('.step-btn')),
+    impactPlay: $('#impactPlay')
+  };
+
+  var S = { mode:'korea', idx:0, auto:false, site:null, speaking:false, lastImpactStage:-1 };
+  var HINTS = {
+    korea:'👆 점이나 번호 목록을 누르면 그곳으로 찾아가요',
+    world:'👆 점이나 번호 목록을 누르면 그곳으로 찾아가요',
+    origins:'👆 끌어서 돌리고, 두 손가락으로 크게',
+    drift:'👆 번호를 누르면 그 지형으로 찾아가요',
+    humans:'👆 점을 누르면 그곳 이야기가 나와요',
+    alive:'👆 점을 눌러 지구 마을을 만나 보세요'
+  };
+  function setHint(){
+    els.hint.textContent = HINTS[S.mode] || HINTS.origins;
+    els.hint.classList.remove('faded');
+    clearTimeout(S.hintT);
+    S.hintT = setTimeout(function(){ els.hint.classList.add('faded'); }, 7000);
+  }
+  var autoTimer = null;
+
+  /* ---------- 음성 ---------- */
+  var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var koVoice = null;
+  function pickVoice(){
+    if (!canSpeak) return;
+    var vs = window.speechSynthesis.getVoices() || [];
+    koVoice = vs.filter(function(v){ return /ko(-|_)?KR/i.test(v.lang); })[0] || null;
+  }
+  if (canSpeak){
+    pickVoice();
+    if (window.speechSynthesis.onvoiceschanged !== undefined){
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+  } else {
+    els.read.style.display = 'none';
+  }
+
+  function stopSpeak(){
+    if (!canSpeak) return;
+    clearTimeout(S.safety);
+    try { window.speechSynthesis.cancel(); } catch(e){}
+    S.speaking = false;
+    els.read.classList.remove('playing');
+    els.read.innerHTML = '🔊 읽어 주기';
+  }
+
+  function speak(txt){
+    if (!canSpeak) return;
+    stopSpeak();
+    try {
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ko-KR';
+      if (koVoice) u.voice = koVoice;
+      u.rate = 0.95; u.pitch = 1.05;
+      u.onend = stopSpeak;
+      u.onerror = stopSpeak;
+      window.speechSynthesis.speak(u);
+      S.speaking = true;
+      els.read.classList.add('playing');
+      els.read.innerHTML = '⏹ 멈추기';
+      clearTimeout(S.safety);
+      S.safety = setTimeout(function(){ if (S.speaking) stopSpeak(); }, Math.min(120000, 6000 + txt.length*220));
+    } catch(e){ stopSpeak(); }
+  }
+
+  function currentReadText(){
+    if (S.site){
+      var s = S.site;
+      return s.name + '. ' +
+        (s.made ? '만들어진 때, ' + s.made + '. ' : (s.time ? s.time + '. ' : '')) +
+        s.text + (s.fact ? ' ' + s.fact : '') +
+        (s.travel ? ' 여행 포인트. ' + s.travel : '') + (s.visit ? ' ' + s.visit : '');
+    }
+    var m = MODES[S.mode], st = m.steps[S.idx];
+    return st.time + '. ' + st.title + '. ' + st.text + ' ' + st.fact +
+      (st.compare ? ' ' + st.compare.text : '');
+  }
+
+  function updateYearBadge(){
+    var st = MODES[S.mode].steps[S.idx];
+    if (S.mode === 'korea' || S.mode === 'world'){
+      els.yearBadge.hidden = false;
+      els.ybYear.textContent = st.time;
+      els.ybSub.textContent = (S.mode === 'korea' ? '한국사 · ' : '세계사 · ') + st.short;
+    } else {
+      els.yearBadge.hidden = true;
+    }
+  }
+
+  function updateAreaLegend(){
+    var st = MODES[S.mode].steps[S.idx];
+    var ar = st.areas || [];
+    if (!ar.length){
+      els.areaLegend.hidden = true;
+      els.areaLegend.innerHTML = '';
+      return;
+    }
+    els.areaLegend.hidden = false;
+    els.areaLegend.innerHTML = ar.map(function(a){
+      return '<span><i style="background:' + a.c + '"></i>' + a.name + '</span>';
+    }).join('');
+  }
+
+  function updateCompare(){
+    var st = MODES[S.mode].steps[S.idx];
+    var c = st.compare;
+    if (c){
+      els.compare.hidden = false;
+      els.compare.classList.add('show');
+      els.cmpLab.textContent = c.lab;
+      els.cmpText.textContent = c.text;
+      els.cmpGo.textContent = c.goLabel;
+      els.cmpGo.dataset.go = c.go;
+    } else {
+      els.compare.hidden = true;
+      els.compare.classList.remove('show');
+    }
+  }
+
+  /* ---------- 카드 ---------- */
+  var CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  function numChar(i){ return CIRCLED.charAt(Math.min(i, 19)); }
+
+  function markSel(i){
+    var kids = els.pinChips.children;
+    for (var k=0;k<kids.length;k++){
+      kids[k].classList.toggle('sel', k === i);
+      kids[k].setAttribute('aria-pressed', String(k === i));
+    }
+  }
+
+  function renderPins(){
+    var st = MODES[S.mode].steps[S.idx];
+    var pins = st.pins || [];
+    els.pinList.classList.toggle('show', pins.length > 0);
+    if (els.pinHeadLab){
+      els.pinHeadLab.textContent = (S.mode === 'drift')
+        ? '📍 이 시대에 만들어진 지형 · 여행지'
+        : '📍 이 시대, 눌러서 찾아가요';
+    }
+    els.pinChips.innerHTML = '';
+    els.pinCount.textContent = pins.length ? pins.length + '곳' : '';
+    pins.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pinchip';
+      b.setAttribute('aria-pressed', 'false');
+      var nn = document.createElement('b');
+      nn.textContent = numChar(i);
+      b.appendChild(nn);
+      b.appendChild(document.createTextNode((p.star ? '⭐ ' : '') + p.name));
+      b.addEventListener('click', function(){ openPin(p, i); });
+      els.pinChips.appendChild(b);
+    });
+  }
+
+  function openPin(p, i){
+    stopSpeak();
+    var mk = App.siteByName(p.name) || p;
+    App.setSel(mk);
+    if (S.mode === 'drift'){
+      App.setSpin(false);
+      els.spin.classList.remove('on');
+      els.spin.setAttribute('aria-pressed', 'false');
+    }
+    var z = (S.mode === 'korea') ? 5.6 : (S.mode === 'drift' ? 2.1 : 2.4);
+    App.focus(mk.lat, mk.lon, Math.max(App.state.tZoom || 1, z));
+    var cur = MODES[S.mode].steps[S.idx];
+    showSite({ name:p.name, kind:p.kind || '유적', tags:p.tags, text:p.text, idx:i,
+               fact:p.fact, visit:p.visit, travel:p.travel, made:p.made, star:p.star,
+               time:cur.time });
+    markSel(i);
+  }
+
+  function renderCard(){
+    var m = MODES[S.mode], st = m.steps[S.idx];
+    els.eraName.textContent = m.name;
+    els.eraTime.textContent = st.time;
+    els.title.textContent = st.title;
+    els.text.textContent = st.text;
+    els.fact.textContent = st.fact;
+    els.ask.textContent = st.ask;
+    if (st.legend && st.legend.length){
+      els.legend.classList.add('show');
+      els.legend.innerHTML = st.legend.map(function(l){
+        var mark = l.dot ? '<b style="background:'+l.c+'"></b>' : '<i style="background:'+l.c+'"></i>';
+        if (l.trail){
+          return '<button class="lgtrail' + (App.state.showTrail ? ' on' : '') + '" aria-pressed="' + App.state.showTrail + '">' + mark + l.t + '</button>';
+        }
+        return '<span>' + mark + l.t + '</span>';
+      }).join('');
+      var tb = els.legend.querySelector('.lgtrail');
+      if (tb){
+        tb.addEventListener('click', function(){
+          var on = App.toggleTrail();
+          tb.classList.toggle('on', on);
+          tb.setAttribute('aria-pressed', String(on));
+        });
+      }
+    } else {
+      els.legend.classList.remove('show');
+      els.legend.innerHTML = '';
+    }
+    if (st.stats && st.stats.length){
+      els.stats.classList.add('show');
+      els.stats.innerHTML = st.stats.map(function(x){
+        return '<span>' + x.k + '<b>' + x.v + '</b></span>';
+      }).join('');
+    } else {
+      els.stats.classList.remove('show');
+      els.stats.innerHTML = '';
+    }
+    updateYearBadge();
+    updateAreaLegend();
+    updateCompare();
+    renderPins();
+    els.impact.classList.toggle('show', !!st.impact);
+    if (st.impact){
+      var im = App.getImpact();
+      S.lastImpactStage = im.stage;
+      setStepper(im.stage);
+      els.impactPlay.textContent = im.playing ? '⏸ 재생 중…' : '▶ 네 단계 이어 보기';
+    }
+  }
+
+  function setStepper(stage){
+    els.stepBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', String(Number(b.dataset.stage) === stage));
+    });
+  }
+
+  function showSite(site){
+    S.site = site;
+    stopSpeak();
+    els.siteKind.textContent = (site.idx !== undefined ? numChar(site.idx) + ' ' : '') + (site.kind || '지구 마을');
+    els.siteTime.textContent = (site.star ? '⭐ 다녀온 곳 · ' : '') + (site.time ? site.time + ' · ' : '') + (site.tags ? site.tags.join(' · ') : '');
+    els.siteTitle.textContent = site.name;
+    els.siteMade.classList.toggle('show', !!site.made);
+    els.siteMadeText.textContent = site.made || '';
+    els.siteText.textContent = site.text;
+    els.siteFact.classList.toggle('hide', !site.fact);
+    els.siteFactText.textContent = site.fact || '';
+    els.siteVisit.classList.toggle('show', !!site.visit);
+    els.siteVisitText.textContent = site.visit || '';
+    els.siteTravel.classList.toggle('show', !!site.travel);
+    els.siteTravelText.textContent = site.travel || '';
+    var cst = MODES[S.mode].steps[S.idx];
+    var cmp = (S.mode === 'korea' || S.mode === 'world') ? cst.compare : null;
+    els.siteCompare.classList.toggle('show', !!cmp);
+    els.siteCompare.textContent = cmp ? (cmp.lab + ' ' + cmp.text) : '';
+    els.siteTags.innerHTML = '';
+    var tg = (site.tags || []).slice();
+    tg.forEach(function(t){
+      var sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; els.siteTags.appendChild(sp);
+    });
+    els.card.classList.add('site');
+    els.card.scrollTop = 0;
+  }
+  function hideSite(){
+    S.site = null;
+    els.card.classList.remove('site');
+    markSel(-1);
+    stopSpeak();
+  }
+
+  /* ---------- 칩 · 슬라이더 ---------- */
+  function buildChips(){
+    var m = MODES[S.mode];
+    els.chips.innerHTML = '';
+    m.steps.forEach(function(st, i){
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = st.short;
+      b.setAttribute('role', 'tab');
+      b.addEventListener('click', function(){ select(i); });
+      els.chips.appendChild(b);
+    });
+    els.slider.max = String(m.steps.length - 1);
+  }
+
+  function syncChrome(){
+    var m = MODES[S.mode];
+    var chips = els.chips.children;
+    for (var i=0;i<chips.length;i++){
+      chips[i].setAttribute('aria-current', String(i === S.idx));
+    }
+    var active = chips[S.idx];
+    if (active){
+      var left = active.offsetLeft - els.chips.clientWidth/2 + active.offsetWidth/2;
+      els.chips.scrollTo({ left: Math.max(0, left), behavior:'smooth' });
+    }
+    els.slider.value = String(S.idx);
+    els.prev.disabled = S.idx === 0;
+    els.next.disabled = S.idx === m.steps.length - 1;
+    els.modes.forEach(function(b){
+      b.setAttribute('aria-selected', String(b.dataset.mode === S.mode));
+    });
+    document.documentElement.style.setProperty('--accent', m.accent);
+    document.documentElement.style.setProperty('--track', m.track);
+  }
+
+  /* ---------- 선택 ---------- */
+  function select(i, keepCamera){
+    var m = MODES[S.mode];
+    if (i < 0 || i >= m.steps.length) return;
+    hideSite();
+    stopSpeak();
+    S.idx = i;
+    var hist = (S.mode === 'korea' || S.mode === 'world');
+    App.setStep(S.mode, i, { keepCamera: !!keepCamera && !hist });
+    renderCard();
+    syncChrome();
+    document.getElementById('stage').scrollTop = 0;
+  }
+
+  function selectMode(key, keepIdx){
+    if (!MODES[key]) return;
+    stopAuto();
+    var was = S.mode;
+    var sameTimeline = ((was === 'korea' || was === 'world') && (key === 'korea' || key === 'world'));
+    var nextIdx = (keepIdx && sameTimeline) ? S.idx : 0;
+    S.mode = key;
+    S.idx = Math.min(nextIdx, MODES[key].steps.length - 1);
+    hideSite(); stopSpeak();
+    App.setSpin(!(key === 'korea' || key === 'world'));
+    els.spin.classList.toggle('on', App.state.spin);
+    els.spin.setAttribute('aria-pressed', String(App.state.spin));
+    buildChips();
+    App.setStep(key, S.idx, { keepCamera:false });
+    renderCard();
+    syncChrome();
+    setHint();
+  }
+
+  /* ---------- 자동 넘김 ---------- */
+  function startAuto(){
+    stopAuto();
+    S.auto = true;
+    els.auto.classList.add('on');
+    els.auto.setAttribute('aria-pressed','true');
+    els.auto.textContent = '❚❚';
+    autoTimer = setInterval(function(){
+      var m = MODES[S.mode];
+      var next = (S.idx + 1) % m.steps.length;
+      select(next, true);
+    }, 7000);
+  }
+  function stopAuto(){
+    S.auto = false;
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    els.auto.classList.remove('on');
+    els.auto.setAttribute('aria-pressed','false');
+    els.auto.textContent = '▶';
+  }
+
+  /* ---------- 이벤트 ---------- */
+  els.modes.forEach(function(b){
+    b.addEventListener('click', function(){ selectMode(b.dataset.mode); });
+  });
+  els.prev.addEventListener('click', function(){ select(S.idx - 1, true); });
+  els.next.addEventListener('click', function(){ select(S.idx + 1, true); });
+  els.slider.addEventListener('input', function(){ select(Number(els.slider.value), true); });
+  els.auto.addEventListener('click', function(){ S.auto ? stopAuto() : startAuto(); });
+  els.read.addEventListener('click', function(){
+    if (S.speaking) stopSpeak(); else speak(currentReadText());
+  });
+  els.siteBack.addEventListener('click', function(){
+    hideSite();
+    App.setSel(null);
+    App.restoreCam();
+  });
+  els.cmpGo.addEventListener('click', function(){
+    var go = els.cmpGo.dataset.go;
+    if (!go) return;
+    selectMode(go, true);
+  });
+
+  els.zIn.addEventListener('click', function(){ App.zoomBy(1.22); });
+  els.zOut.addEventListener('click', function(){ App.zoomBy(0.82); });
+  els.korea.addEventListener('click', function(){
+    App.goKorea();
+    els.spin.classList.toggle('on', App.state.spin);
+    els.spin.setAttribute('aria-pressed', String(App.state.spin));
+  });
+  els.spin.addEventListener('click', function(){
+    var on = App.toggleSpin();
+    els.spin.classList.toggle('on', on);
+    els.spin.setAttribute('aria-pressed', String(on));
+  });
+
+  els.stepBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      var s = Number(b.dataset.stage);
+      App.setImpactStage(s);
+      setStepper(s);
+      S.lastImpactStage = s;
+      els.impactPlay.textContent = '▶ 네 단계 이어 보기';
+    });
+  });
+  els.impactPlay.addEventListener('click', function(){
+    var im = App.getImpact();
+    if (im.playing){
+      App.setImpactStage(im.stage);
+      els.impactPlay.textContent = '▶ 네 단계 이어 보기';
+    } else {
+      App.playImpact();
+      els.impactPlay.textContent = '⏸ 재생 중…';
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') select(S.idx + 1, true);
+    else if (e.key === 'ArrowLeft') select(S.idx - 1, true);
+  });
+
+  /* 충돌 애니메이션 단계 표시 동기화 */
+  setInterval(function(){
+    if (!MODES[S.mode].steps[S.idx].impact) return;
+    var im = App.getImpact();
+    if (im.stage !== S.lastImpactStage){
+      S.lastImpactStage = im.stage;
+      setStepper(im.stage);
+      els.impactPlay.textContent = im.playing ? '⏸ 재생 중…' : '▶ 네 단계 이어 보기';
+    }
+  }, 150);
+
+  /* 안내 문구 */
+  setTimeout(function(){ els.hint.classList.add('faded'); }, 8000);
+
+  /* ---------- 시작 ---------- */
+  App.onSite(function(site){
+    showSite(site);
+    if (S.mode === 'drift'){
+      els.spin.classList.remove('on');
+      els.spin.setAttribute('aria-pressed', 'false');
+    }
+    var pins = MODES[S.mode].steps[S.idx].pins || [];
+    for (var i=0;i<pins.length;i++){
+      if (pins[i].name === site.name){
+        markSel(i);
+        els.siteKind.textContent = numChar(i) + ' ' + (site.kind || '지구 마을');
+        break;
+      }
+    }
+  });
+  App.init();
+  selectMode('origins');
+  els.hint.classList.remove('faded');
+})();
+
+</script>
+</body>
+</html>
