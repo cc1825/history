@@ -1771,7 +1771,7 @@ var HIST = [
         visit:'지금은 파리 바스티유 광장에 혁명 기념 기둥이 서 있어요.' }
     ],
     kAreas:[
-      { name:'조선', c:'#7ee0c0', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+      { name:'조선', c:'#7ee0c0', pts: KOREA_PEN }
     ],
     wAreas:[
       { name:'영국', c:'#ffd479', pts:[[55,-6],[55,-1],[51,1],[50,-5],[53,-4]] },
@@ -1845,7 +1845,7 @@ var HIST = [
         fact:'사람들이 도시로 몰려오자 집이 부족해 여럿이 한 집에 살기도 했어요.' }
     ],
     kAreas:[
-      { name:'대한제국', c:'#ffd479', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+      { name:'대한제국', c:'#ffd479', pts: KOREA_PEN }
     ],
     wAreas:[
       { name:'영국', c:'#ffd479', pts:[[55,-6],[55,-1],[51,1],[50,-5],[53,-4]] },
@@ -1914,7 +1914,7 @@ var HIST = [
         fact:'이 조약이 독일 사람들의 마음을 상하게 해, 뒤에 또 다른 전쟁의 씨앗이 되었어요.' }
     ],
     kAreas:[
-      { name:'대한제국', c:'#ffd479', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+      { name:'대한제국', c:'#ffd479', pts: KOREA_PEN }
     ],
     wAreas:[
       { name:'독일 제국', c:'#c9a6ff', pts:[[54,7],[54,15],[48,15],[47,8],[50,6]] },
@@ -1983,7 +1983,7 @@ var HIST = [
         visit:'지금은 히로시마 평화기념공원에서 그날의 기록을 볼 수 있어요.' },
     ],
     kAreas:[
-      { name:'대한제국', c:'#ffd479', pts:[[41.2,129.6],[40.2,129.2],[39.0,128.2],[38.6,128.6],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.4],[34.4,126.4],[35.6,126.3],[37.0,126.2],[38.2,125.2],[39.8,124.4],[40.9,126.0],[41.6,128.0]] }
+      { name:'대한제국', c:'#ffd479', pts: KOREA_PEN }
     ],
     wAreas:[],
     kCam:{ lat:36.0, lon:118.0, zoom:2.2 },
@@ -2061,7 +2061,7 @@ var HIST = [
         visit:'지금은 미국 뉴욕에서 유엔 본사 건물을 볼 수 있어요.' }
     ],
     kAreas:[
-      { name:'대한민국', c:'#7ee0c0', pts:[[38.4,128.4],[37.6,129.4],[36.0,129.6],[35.1,129.4],[34.3,127.0],[34.4,126.4],[35.5,126.3],[37.0,126.2],[38.0,125.9],[38.3,126.8]] }
+      { name:'대한민국', c:'#7ee0c0', pts: KOREA_PEN }
     ],
     wAreas:[],
     kCam:{ lat:36.3, lon:127.2, zoom:6.0 },
@@ -4995,19 +4995,27 @@ var App = (function(){
   }
 
   /* ---------- 역사 모드: 한반도 강조 ---------- */
+  /* 한반도를 살짝 밝게 (실제 해안선은 GEO 가 그리므로 겹쳐 보이는 부분은 옅게) */
+  var KOREA_PEN_IN = null;
+  function koreaPenIn(){
+    if (KOREA_PEN_IN) return KOREA_PEN_IN;
+    var la = 0, lo = 0;
+    KOREA_PEN.forEach(function(p){ la += p[0]; lo += p[1]; });
+    la /= KOREA_PEN.length; lo /= KOREA_PEN.length;
+    KOREA_PEN_IN = KOREA_PEN.map(function(p){
+      return [la + (p[0]-la)*0.982, lo + (p[1]-lo)*0.982];
+    });
+    return KOREA_PEN_IN;
+  }
+
   function drawKoreaPen(){
     if (st.mode !== 'korea' || st.fade < 0.02) return;
-    var landC = mixC(vis.land, [255,255,240], .24);
+    var landC = mixC(vis.land, [255,255,240], .3);
     ctx.save();
-    // 반도 본체: 땅색으로 또렷하게
     ctx.beginPath();
-    if (polyPath(KOREA_PEN)){
-      ctx.globalAlpha = 0.97*st.fade;
-      var pg = ctx.createLinearGradient(cx - R*.4, cy - R*.5, cx + R*.3, cy + R*.5);
-      pg.addColorStop(0, rgb(mixC(landC, [255,255,240], .16)));
-      pg.addColorStop(.55, rgb(landC));
-      pg.addColorStop(1, rgb(mixC(landC, [10,30,20], .18)));
-      ctx.fillStyle = pg;
+    if (polyPath(koreaPenIn())){
+      ctx.globalAlpha = 0.34*st.fade;
+      ctx.fillStyle = rgb(landC);
       ctx.fill();
     }
     ctx.restore();
@@ -5019,7 +5027,7 @@ var App = (function(){
     var landC = mixC(vis.land, [255,255,240], .16);
     ctx.save();
     ctx.beginPath();
-    if (polyPath(KOREA_PEN)){
+    if (polyPath(koreaPenIn())){
       ctx.globalAlpha = 0.95*st.fade;
       ctx.lineWidth = 1.8;
       ctx.strokeStyle = 'rgba(143,240,212,.95)';
