@@ -5,7 +5,8 @@
 
 ## 보기
 
-- 웹에서 바로 보기: https://cc1825.github.io/candy-earth-history/
+- 웹에서 바로 보기: https://cc1825.github.io/history/
+- 소스: https://github.com/cc1825/history
 
 ## 구성
 
