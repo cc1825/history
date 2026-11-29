@@ -11048,6 +11048,11 @@ var PhotoBox = (function(){
   }
   requestAnimationFrame(timeLoop);
 
+  /* 검증용: 지구본 시계와 단면도 시계가 같은지 확인 */
+  window.SECTION_STATE = function(){
+    return section ? section.probe() : null;
+  };
+
   App.onSite(function(site){
     if (S.play.on) rdStop();
     cardRemember();
