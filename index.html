@@ -5728,13 +5728,13 @@ window.createSection = function(cvs){
     }
     var a3 = ramp(T,43,33)*(1-ramp(T,25,17));
     if (a3 > 0.02){
-      if (H > 170) pill('습곡(접힘)', px(0.408), pyE(surfE(T,0.408)+2.5), '#ffe1b0', a3);
+      if (H > 205) pill('습곡(접힘)', H >= 300 ? px(0.53) : px(0.408), H >= 300 ? 20 : pyE(surfE(T,0.408)+2.5), '#ffe1b0', a3);
       if (W > 400 && H > 200) pill('충상단층(겹쳐짐)', px(0.50), pyE(-7.5), '#ffd9a0', a3*0.95, 'left');
       if (W > 460 && H > 200) pill('지각이 두꺼워져요', px(0.80), pyE(-48), '#ffc0a0', a3*0.9);
     }
     var a4 = ramp(T,23,9);
     if (a4 > 0.02){
-      if (H > 150) pill('히말라야', px(0.368), pyE(surfE(T,0.368)+2.1), '#fff2d6', a4);
+      if (H > 150) pill('히말라야', H >= 300 ? px(0.30) : px(0.368), H >= 300 ? 20 : pyE(surfE(T,0.368)+2.1), '#fff2d6', a4);
       if (W > 340) pill('티베트 고원', px(0.79), pyE(plateauE(T,0.79)+1.7), '#e8f0ff', a4);
       if (H > 210 && W > 520) pill('가파른 습곡 산맥', px(0.50), 20, '#ffe1b0', a4*0.85);
       if (W > 460 && H > 200) pill('지각 뿌리', px(0.70), pyE(eurMohoE(T,0.70)-6), '#ffb99a', a4*0.85);
@@ -5742,13 +5742,13 @@ window.createSection = function(cvs){
     if (t > 100.5){
       pill('아직 인도가 북쪽으로 오는 중', W/2, 18, '#ffd9a0', 0.9);
     }
-    if (H > 150){
+    if (H > 240){
       ctx.save();
       ctx.font = '700 ' + Math.round(A-0.5) + 'px -apple-system,system-ui,sans-serif';
       ctx.textBaseline = 'middle'; ctx.globalAlpha = 0.62; ctx.fillStyle = '#9fb8cd';
       var ySea = pyE(0);
-      ctx.textAlign = 'left'; ctx.fillText('A · 남(인도)', 5, ySea-8);
-      ctx.textAlign = 'right'; ctx.fillText('A′ · 북(티베트)', W-5, ySea-8);
+      ctx.textAlign = 'left'; ctx.fillText('A · 남(인도)', 5, ySea+14);
+      ctx.textAlign = 'right'; ctx.fillText('A′ · 북(티베트)', W-5, ySea+14);
       ctx.restore();
     }
   }
@@ -6187,7 +6187,7 @@ window.createSection = function(cvs){
       }
     }
     /* 눈금 — 500 km */
-    if (W >= 300 && MODE === 'himalaya'){
+    if (W >= 300 && H >= 240 && MODE === 'himalaya'){
       ctx.save();
       ctx.globalAlpha = 0.42;
       var len = W*(500/(3000*(V.x1-V.x0)));
