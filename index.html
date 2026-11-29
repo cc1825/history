@@ -79,11 +79,20 @@ main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 
 .gbtn.on{color:var(--mint);border-color:rgba(126,224,192,.5)}
 
 /* ---------- info card ---------- */
-#card{width:min(408px,40vw);margin:2px 14px 10px 6px;z-index:4;display:flex;flex-direction:column;
+#card{position:relative;width:min(408px,40vw);margin:2px 14px 10px 6px;z-index:4;display:flex;flex-direction:column;
   align-self:flex-start;max-height:calc(100% - 10px);
   border-radius:22px;background:var(--panel);border:1px solid var(--line);
   box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(16px);overflow:hidden}
-.card-scroll{padding:16px 18px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+/* 카드 맨 위 오른쪽, 시대·연도 헤더 옆의 스피커 아이콘 */
+.read-ico{position:absolute;top:11px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(16,23,40,.82);color:#d6e8ff;font-size:16px;line-height:1;
+  display:grid;place-items:center;backdrop-filter:blur(6px);transition:background .18s,color .18s,transform .14s,box-shadow .18s}
+.read-ico:active{transform:scale(.93)}
+.read-ico[hidden]{display:none}
+.read-ico.playing{background:linear-gradient(180deg,#ffe1b4,#ffb177);color:#2c1300;border-color:rgba(255,177,119,.75);
+  box-shadow:0 0 0 4px rgba(255,177,119,.15);animation:readPulse 1.6s ease-in-out infinite}
+@keyframes readPulse{0%,100%{box-shadow:0 0 0 4px rgba(255,177,119,.12)}50%{box-shadow:0 0 0 7px rgba(255,177,119,.05)}}
+.card-scroll{padding:16px 18px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch;
   display:flex;flex-direction:column;gap:11px;
   -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 20px),rgba(0,0,0,.25));
   mask-image:linear-gradient(180deg,#000 calc(100% - 20px),rgba(0,0,0,.25))}
@@ -129,11 +138,17 @@ main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 
 .fact{background:rgba(255,212,121,.09);border:1px solid rgba(255,212,121,.28);color:#ffe7b0}
 .ask{background:rgba(126,224,192,.08);border:1px dashed rgba(126,224,192,.36);color:#c7f3e5}
 .fact .lab,.ask .lab{flex:0 0 auto;font-size:15px;line-height:1.5}
-.read{margin:0 18px 14px;min-height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;
-  font-size:15.5px;font-weight:800;color:#04211a;background:linear-gradient(180deg,#9aecd2,#54cbaa);
-  box-shadow:0 6px 20px rgba(84,203,170,.25)}
-.read:active{transform:scale(.99)}
-.read.playing{background:linear-gradient(180deg,#ffd9a8,#ffab6a);color:#2a1200;box-shadow:0 6px 20px rgba(255,171,106,.3)}
+/* 연속 읽어주기 상태 표시 */
+.readstatus{display:flex;align-items:center;gap:7px;margin:0 0 6px;padding:4px 8px 4px 10px;border-radius:999px;
+  align-self:flex-start;background:rgba(255,212,121,.13);border:1px solid rgba(255,212,121,.38);
+  font-size:11.5px;font-weight:800;color:#ffe7b0;max-width:100%}
+.readstatus[hidden]{display:none}
+.readstatus.paused{background:rgba(143,214,255,.13);border-color:rgba(143,214,255,.38);color:#d9edff}
+.readstatus .rs-lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readstatus .rs-lab b{color:#fff6df;font-weight:900}
+#rsStop{flex:0 0 auto;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(0,0,0,.28);color:#fff;font-size:11.5px;font-weight:800;white-space:nowrap}
+#rsStop:active{background:rgba(0,0,0,.45)}
 
 /* impact stepper */
 #impact{margin:2px 0 0;display:none;flex-direction:column;gap:8px}
@@ -161,6 +176,8 @@ main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 
 #card.site #eraBody{display:none}
 #card.site #siteBody{display:flex}
 #siteBody{display:none;flex-direction:column;gap:10px}
+#siteTitle{margin:0;font-size:21px;line-height:1.32;font-weight:800;letter-spacing:-.02em}
+#siteTitle .em{font-size:.78em;margin-right:2px;vertical-align:.02em}
 .tagRow{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;font-weight:700;color:var(--mint);border:1px solid rgba(126,224,192,.32);
   background:rgba(126,224,192,.1);border-radius:999px;padding:4px 9px}
@@ -261,7 +278,8 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   #cardTitle{font-size:18.5px}
   #cardText{font-size:14px;line-height:1.6}
   .fact,.ask{font-size:13px;padding:7px 10px;line-height:1.55}
-  .read{margin:0 14px 10px;min-height:44px;font-size:14px}
+  .read-ico{top:9px;right:10px;width:34px;height:34px;font-size:15px}
+  .readstatus{font-size:11px;padding:3px 6px 3px 9px;margin-bottom:4px}
   footer{padding:2px 10px calc(8px + env(safe-area-inset-bottom))}
   .chips{padding-bottom:6px}
   .chip{min-height:36px;font-size:12px;padding:0 11px}
@@ -315,7 +333,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   #cardTitle{font-size:16px}
   #cardText{font-size:12.5px;line-height:1.5}
   .fact,.ask{font-size:12px;padding:6px 9px}
-  .read{min-height:38px;font-size:13px;margin:0 12px 8px}
+  .read-ico{width:30px;height:30px;font-size:14px;top:7px;right:8px}
   .gctrl{right:8px;bottom:8px;flex-direction:column;gap:5px}
   .gbtn{width:38px;height:38px}
   .hint{display:none}
@@ -364,6 +382,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   </section>
 
   <aside id="card" aria-live="polite">
+    <button class="read-ico" id="readBtn" type="button" aria-label="읽어 주기" aria-pressed="false" title="읽어 주기">🔊</button>
     <div class="card-scroll">
       <button id="siteBack">← 시대 설명으로</button>
       <div id="eraBody">
@@ -422,12 +441,15 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
           <button id="cbGo" type="button">지구본에서 보기</button>
         </div>
     </div>
-    <button class="read" id="readBtn">🔊 읽어 주기</button>
   </aside>
 </main>
 
 <footer>
   <div class="chips" id="chips" role="tablist" aria-label="시대"></div>
+  <div class="readstatus" id="readStatus" hidden>
+    <span id="rsText" class="rs-lab">🔊 읽는 중</span>
+    <button id="rsStop" type="button">⏹ 멈추기</button>
+  </div>
   <div class="timeline">
     <button class="nav" id="prevBtn" aria-label="이전 시대">‹</button>
     <input type="range" id="slider" min="0" max="14" step="1" value="0" aria-label="시대 이동">
@@ -489,7 +511,8 @@ var SITES_HUMAN = [
 function G(o){
   var base = { seaT:[46,132,188], seaB:[4,26,52], land:[92,136,92], atm:[130,205,250],
                magma:0, ice:0, cratons:0, continents:1, clouds:.2, moon:.4,
-               bands:0, night:0, drift:3, routes:0, markers:0 };
+               bands:0, night:0, drift:3, routes:0, markers:0,
+               lat:0, axis:0, atmRing:0 };
   for (var k in o) base[k] = o[k];
   return base;
 }
@@ -498,40 +521,70 @@ var MODES = {
   alive: {
     name:'살아있는 지구', icon:'🌤', accent:'#7fb8ff',
     track:'linear-gradient(90deg,#7fb8ff,#7ee0c0,#ffd479,#ff9b7a,#a7c7ff)',
-    start:{ lon:60, lat:20 },
+    start:{ lon:60, lat:20, zoom:1 },
     steps:[
-      { short:'다섯 기후대', time:'오늘의 지구', title:'지구는 다섯 개의 띠로 나뉘어요',
-        text:'적도 근처는 1년 내내 덥고, 극지방은 아주 추워요. 그 사이에는 사계절이 있는 곳이 있어요. 이렇게 기후가 다르기 때문에 사는 동물과 식물도 달라요.',
-        fact:'적도에서 극지방으로 갈수록 기온이 낮아지는 까닭은 햇빛이 비스듬히 들어오기 때문이에요.',
-        ask:'우리 집 근처는 어느 기후대에 속할까요?',
-        legend:[{c:'#96beff', t:'극지'},{c:'#6edcb4', t:'온대'},{c:'#ffcd6e', t:'열대'}],
-        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:1, night:0, moon:0 }) },
+      /* ---------- 1. 다섯 기후대 ---------- */
+      { short:'다섯 기후대', time:'오늘의 지구', title:'햇빛의 각도가 기후를 나눠요',
+        text:'지구는 둥글어서, 햇빛이 적도에는 거의 수직으로 들어오고 극지방에는 아주 비스듬히 들어와요. 수직으로 들어온 햇빛은 좁은 곳에 열이 모여 땅을 뜨겁게 하고, 비스듬히 들어온 햇빛은 넓게 퍼져서 덜 따뜻해요. 그래서 위도에 따라 열대·건조·온대·냉대·한대, 다섯 기후대가 생겨요. 적도 근처 열대는 1년 내내 여름이고, 30도 부근의 건조 기후대는 비가 적어 사막이 많아요. 우리나라와 상하이가 있는 온대는 사계절이 있고, 그 북쪽 냉대는 겨울이 길고 침엽수림이 펼쳐져요. 가장 북쪽 한대는 1년 내내 추워서 땅이 얼어 있어요.',
+        fact:'위도 1도는 약 111km예요. 적도에서 북극까지 약 1만 km 사이에 다섯 기후대가 차례로 놓여 있어요.',
+        ask:'우리 집은 다섯 기후대 중 어디에 있을까요?',
+        stats:[{k:'열대', v:'1년 내내 덥다'},{k:'건조', v:'비가 적어 사막'},{k:'온대', v:'사계절'},{k:'냉대', v:'긴 겨울·침엽수'},{k:'한대', v:'1년 내내 춥다'}],
+        legend:[{c:'#ffcf6e', t:'열대'},{c:'#ff9b6a', t:'건조'},{c:'#7ee0c0', t:'온대'},{c:'#8fd6ff', t:'냉대'},{c:'#d2e2ff', t:'한대'}],
+        cam:{ lat:8, lon:40, zoom:1 },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:1, lat:1, night:0, moon:0 }) },
 
+      /* ---------- 2. 낮과 밤 (자전) ---------- */
       { short:'낮과 밤', time:'오늘의 지구', title:'지구가 돌아서 낮과 밤이 생겨요',
-        text:'지구는 하루에 한 번씩 스스로 돌아요. 태양을 향한 쪽은 낮이 되고, 반대쪽은 밤이 돼요. 지구가 돌지 않으면 한쪽은 계속 낮, 다른 쪽은 계속 밤이에요.',
-        fact:'지구는 1초에 465m씩 돌고 있어요. 눈치채지 못할 만큼 빠르지요.',
-        ask:'지구가 반대로 돌면 어떻게 될까요?',
-        stats:[{k:'하루', v:'24시간'},{k:'지구 한 바퀴', v:'약 4만 km'}],
+        text:'지구는 서쪽에서 동쪽으로 하루에 한 바퀴씩 스스로 돌아요. 이것을 자전이라고 해요. 태양을 향한 쪽은 낮이 되고 반대쪽은 밤이 되며, 밝은 곳과 어두운 곳 사이의 경계를 명암 경계선이라고 불러요. 해가 동쪽에서 떠서 서쪽으로 지는 것처럼 보이는 것도 지구가 도는 까닭이에요. 밤하늘의 별이 시간에 따라 조금씩 움직여 보이는 것도 같은 이유예요. 지구 곳곳의 시각이 다른 것도 자전 때문이에요. 상하이가 정오일 때 미국 뉴욕은 아직 밤이에요.',
+        fact:'지구는 24시간에 약 4만 km를 돌아요. 적도에서는 시속 약 1,670km, 우리나라 근처에서는 시속 약 1,300km로 달리는 셈이에요.',
+        ask:'지구가 멈춘다면 우리 동네는 계속 낮일까요, 계속 밤일까요?',
+        stats:[{k:'자전', v:'24시간'},{k:'도는 방향', v:'서→동'},{k:'상하이-뉴욕', v:'13시간 차'}],
         legend:[{c:'#ffd479', t:'해가 비치는 낮'},{c:'#2b3f6b', t:'밤'}],
+        cam:{ lat:12, lon:80, zoom:1 },
         g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:1, moon:0 }) },
 
+      /* ---------- 3. 계절과 공전 (자전축 23.5°) ---------- */
+      { short:'계절·공전', time:'오늘의 지구', title:'기울어진 채 돌아서 사계절이 생겨요',
+        text:'지구는 태양 둘레를 1년에 한 바퀴 돌아요. 이것을 공전이라고 해요. 지구의 자전축은 똑바로 서 있지 않고 23.5도쯤 기울어진 채로 공전해요. 그래서 계절마다 태양이 비추는 각도와 낮의 길이가 달라져요. 북반구가 태양 쪽으로 기울면 하지가 되어 낮이 가장 길고, 반대쪽으로 기울면 동지가 되어 밤이 가장 길어요. 낮과 밤의 길이가 꼭 같아지는 날이 춘분과 추분이에요. 극지방에서는 여름에 해가 지지 않는 백야, 겨울에 해가 뜨지 않는 극야가 이어져요.',
+        fact:'상하이의 하지 낮은 약 14시간, 동지 낮은 약 10시간이에요. 자전축이 기울지 않았다면 지금처럼 사계절이 없었을 거예요.',
+        ask:'남반구에 사는 친구는 지금 무슨 계절일까요?',
+        stats:[{k:'자전축', v:'23.5° 기울음'},{k:'공전', v:'1년'},{k:'하지', v:'낮이 가장 길다'},{k:'동지', v:'밤이 가장 길다'}],
+        legend:[{c:'#ffd479', t:'햇빛'},{c:'#8fd6ff', t:'자전축 23.5°'},{c:'#ffffff', t:'명암 경계선'}],
+        cam:{ lat:14, lon:60, zoom:0.98 },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, night:1, axis:1, lat:1, moon:0 }) },
+
+      /* ---------- 4. 대기권과 온실효과 ---------- */
+      { short:'대기권·온실', time:'오늘의 지구', title:'공기 담요가 지구를 따뜻하게 해요',
+        text:'지구는 공기로 된 두꺼운 담요, 대기권에 싸여 있어요. 대기권은 높이에 따라 대류권·성층권·중간권·열권·외기권으로 나뉘어요. 구름과 비, 바람 같은 날씨는 가장 아래인 대류권에서 생기고, 성층권에 있는 오존층은 해로운 햇빛을 막아 줘요. 유성이 타서 사라지는 곳은 중간권, 오로라가 빛나는 곳은 열권이에요. 대기는 지구가 내보내는 열을 조금씩 붙잡아 두는데, 이것을 온실효과라고 해요. 온실효과가 없으면 지구의 평균 기온은 영하 18도까지 내려가요.',
+        fact:'대기가 없는 달은 낮에 120도까지 뜨겁고 밤에는 영하 170도까지 추워져요. 지구가 살기 좋은 까닭은 공기와 바다가 있기 때문이에요.',
+        ask:'온실효과가 너무 세지면 지구는 어떻게 될까요?',
+        stats:[{k:'대류권', v:'~12km·날씨'},{k:'성층권', v:'~50km·오존층'},{k:'중간권', v:'~85km·유성'},{k:'열권', v:'~600km·오로라'},{k:'외기권', v:'600km~·위성'}],
+        legend:[{c:'#8fd6ff', t:'대기권'},{c:'#ffd479', t:'지구가 내보내는 열'}],
+        cam:{ lat:10, lon:40, zoom:1 },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, clouds:.34, atmRing:1, moon:0 }) },
+
+      /* ---------- 5. 세계 여행 ---------- */
       { short:'세계 여행', time:'오늘의 지구', title:'지구 곳곳을 눌러 보세요',
-        text:'지구본 위의 점을 누르면 그곳이 어떤 곳인지 알려 줘요. 같은 지구인데도 사는 모습이 이렇게 달라요.',
+        text:'지구본 위의 점을 누르면 그곳이 어떤 곳인지 알려 줘요. 같은 지구인데도 사는 모습이 이렇게 달라요. 아래에서 나라와 도시를 찾아 바로 날아가 볼 수도 있어요.',
         fact:'지구에는 사막, 숲, 초원, 얼음, 바다가 모두 있어요.',
         ask:'가 보고 싶은 곳은 어디인가요?',
+        cam:{ lat:16, lon:80, zoom:1 },
         g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:0, markers:2, moon:0 }) }
     ]
   }
 };
 
-/* ---------- 사람들이 걸어간 길 ---------- */
+/* ---------- 사람들이 걸어간 길 ----------
+   1단계 호모 에렉투스 · 2단계 호모 사피엔스(베링 직전까지) ·
+   3단계 베링 육교 · 4단계 아메리카를 따라 남쪽 끝까지 */
 var ROUTES = {
   erectus: [[2,36],[8,40],[14,44],[20,48],[25,55],[28,62],[28,68],[24,72],[18,76],[12,80],[6,86],[0,94],[-4,102],[-6,109],[-7,116],[-8,124],[-7,131]],
   erectusNorth: [[28,68],[34,76],[38,86],[40,98],[40,108],[39.7,115.9]],
   sapiensCoast: [[2,36],[6,40],[11,44],[16,50],[20,58],[24,66],[26,72],[22,78],[16,84],[10,90],[4,96],[-1,102],[-4,110],[-7,118],[-9,126],[-11,134],[-14,140],[-18,145],[-24,150],[-30,150],[-34,148]],
   sapiensEurope: [[26,45],[33,40],[39,32],[44,24],[47,16],[50,8],[50,2]],
-  sapiensEast: [[30,58],[36,64],[42,70],[47,78],[51,88],[55,100],[58,114],[61,130],[64,148],[65,165],[65,178],[63,-172],[57,-158],[49,-144],[40,-132],[32,-120],[24,-108],[16,-98],[8,-88],[-2,-80],[-12,-74],[-22,-68],[-31,-62]],
-  bering: [[66,170],[65,-178],[64,-165]]
+  sapiensEast: [[30,58],[36,64],[42,70],[47,78],[51,88],[55,100],[58,114],[61,130],[64,145],[66,156],[67,166]],
+  bering: [[67,169],[66,176],[65,-177],[64,-168],[63,-160],[61,-152],[59,-144]],
+  americas: [[59,-144],[55,-136],[50,-128],[44,-124],[37,-122],[31,-117],[26,-110],[21,-105],[16,-97],[11,-88],[6,-82],[0,-79],[-6,-80],[-12,-77],[-18,-72],[-24,-70],[-30,-71],[-36,-73],[-43,-74],[-50,-74],[-55,-68]]
 };
 
 /* =========================================================
@@ -3017,7 +3070,7 @@ function beastPin(id, pos, pl){
       fact:'그때 바닷물은 지금보다 120m 낮았어요. 아파트 40층 높이예요.',
       ask:'지도도 나침반도 없이 어떻게 길을 찾았을까요?',
       stats:[{k:'낮아진 바다', v:'120m'},{k:'인류의 이동', v:'30만 년 전부터'}],
-      legend:[{c:'#ffb46e', t:'호모 에렉투스의 길'},{c:'#7ee0c0', t:'호모 사피엔스의 길'},{c:'#ffd479', t:'빙하기 육지 다리'}],
+      legend:[{c:'#ffb46e', t:'호모 에렉투스의 길'},{c:'#7ee0c0', t:'호모 사피엔스의 길'},{c:'#ffd479', t:'빙하기 육지 다리'},{c:'#8fd6ff', t:'아메리카로 내려간 길'}],
       anim:{ kind:'routes', stages:['아프리카에서 출발','유라시아·호주로','베링 육교','아메리카까지'] },
       map:{ kind:'plates', era:'today', iceage:true },
       compare:{ lab:'🏛 이때 한반도는', text:'한반도에도 사람이 살기 시작했어요. 강가에서 뗀석기를 만들고, 뒤에는 곡식을 심고 움집에 모여 살았어요. 한국사·세계사의 첫 시대와 이어집니다.', go:'korea' },
@@ -3113,7 +3166,6 @@ var CITIES = [
 {n:"비슈케크",lat:42.87,lon:74.57,c:"키르기스스탄",r:"아시아",t:2,d:"비슈케크는 키르기스스탄의 수도예요. 사람과 물건이 많이 오가는, 세계에서 가장 붐비는 대륙의 도시예요."},
 {n:"비엔티안",lat:17.98,lon:102.63,c:"라오스",r:"아시아",t:2,d:"비엔티안은 라오스의 수도예요. 사람과 물건이 많이 오가는, 세계에서 가장 붐비는 대륙의 도시예요."},
 {n:"사나",lat:15.35,lon:44.2,c:"예멘",r:"아시아",t:2,d:"사나는 예멘의 수도예요. 사람과 물건이 많이 오가는, 세계에서 가장 붐비는 대륙의 도시예요."},
-{n:"서울특별시",lat:37.56,lon:126.99,c:"대한민국",r:"아시아",t:2,d:"서울특별시는 대한민국의 수도예요. 사람과 물건이 많이 오가는, 세계에서 가장 붐비는 대륙의 도시예요."},
 {n:"선전",lat:22.54,lon:114.06,c:"중국",r:"아시아",t:2,d:"홍콩 옆에 있는 젊은 도시예요. 컴퓨터와 전자 제품을 만드는 공장이 많아요."},
 {n:"수원",lat:37.26,lon:127.03,c:"대한민국",r:"아시아",t:2,d:"정조가 쌓은 화성 성곽이 도시를 감싸고 있어요."},
 {n:"스리자야와르데네푸라코테",lat:6.9,lon:79.92,c:"스리랑카",r:"아시아",t:2,d:"스리자야와르데네푸라코테는 스리랑카의 수도예요. 사람과 물건이 많이 오가는, 세계에서 가장 붐비는 대륙의 도시예요."},
@@ -4300,20 +4352,23 @@ var App = (function(){
   var vis = {
     seaT:[255,196,92], seaB:[122,26,4], land:[72,58,54], atm:[255,152,84],
     magma:1, ice:0, cratons:0, continents:0, clouds:0, moon:0,
-    bands:0, night:0, routes:0, drift:3, meteor:0, markers:0
+    bands:0, night:0, routes:0, drift:3, meteor:0, markers:0,
+    lat:0, axis:0, atmRing:0
   };
   var tgt = JSON.parse(JSON.stringify(vis));
   var hit = [];
   var siteCb = null;
   var stageRect = {left:0, top:0, width:800, height:600};
-  var cx = 400, cy = 300, R = 200;
+  var cx = 400, cy = 300, R = 200, R0 = 200;   // R0 = 확대 전 지구 반지름(화면 픽셀 기준 크기)
 
   /* ---------- helpers ---------- */
   var MINZ = 0.7, MAXZ = 5.5;
   function maxZoom(){
-    /* 한국사는 반도·나라 단위까지, 세계사·살아있는 지구는 나라·도시 단위까지 */
-    if (st.mode === 'korea') return 6.4;
-    if (st.mode === 'world') return 5.8;
+    /* 도시 점이 겹치지 않을 만큼 깊게 — 한국은 서울·수원·인천·부산·경주가
+       따로 보일 때까지(약 26배), 세계사는 나라 단위까지(18배) */
+    if (st.mode === 'korea') return 30;
+    if (st.mode === 'world') return 20;
+    if (st.mode === 'alive') return 26;
     return MAXZ;
   }
   function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -4770,7 +4825,7 @@ var App = (function(){
     var g = step.g;
     tgt.seaT = g.seaT.slice(); tgt.seaB = g.seaB.slice();
     tgt.land = g.land.slice(); tgt.atm = g.atm.slice();
-    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','drift','meteor','markers'].forEach(function(k){
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','drift','meteor','markers','lat','axis','atmRing'].forEach(function(k){
       tgt[k] = g[k] === undefined ? 0 : g[k];
     });
     if (immediate){
@@ -5351,12 +5406,17 @@ var App = (function(){
   function drawBands(){
     var a = vis.bands;
     if (a < 0.03) return;
+    /* 다섯 기후대 — 위도 띠로 단순하게 나눈 초등 교과 모델 */
     var defs = [
-      { lo:66.5, hi:90, c:[150,190,255], name:'극지' },
-      { lo:23.5, hi:66.5, c:[110,220,180], name:'온대' },
-      { lo:-23.5, hi:23.5, c:[255,205,110], name:'열대' },
-      { lo:-66.5, hi:-23.5, c:[110,220,180], name:'온대' },
-      { lo:-90, hi:-66.5, c:[150,190,255], name:'극지' }
+      { lo:66.5, hi:90,    c:[210,226,255], name:'한대' },
+      { lo:50,   hi:66.5,  c:[143,214,255], name:'냉대' },
+      { lo:30,   hi:50,    c:[126,224,192], name:'온대' },
+      { lo:23.5, hi:30,    c:[255,155,106], name:'건조' },
+      { lo:-23.5,hi:23.5,  c:[255,207,110], name:'열대' },
+      { lo:-30,  hi:-23.5, c:[255,155,106], name:'건조' },
+      { lo:-50,  hi:-30,   c:[126,224,192], name:'온대' },
+      { lo:-66.5,hi:-50,   c:[143,214,255], name:'냉대' },
+      { lo:-90,  hi:-66.5, c:[210,226,255], name:'한대' }
     ];
     ctx.save();
     defs.forEach(function(b){
@@ -5366,17 +5426,18 @@ var App = (function(){
       ctx.fillStyle = 'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+(0.15*a)+')';
       ctx.fill();
       ctx.strokeStyle = 'rgba('+b.c[0]+','+b.c[1]+','+b.c[2]+','+(0.5*a)+')';
-      ctx.lineWidth = Math.max(.8,R*0.004);
-      ctx.setLineDash([R*0.02, R*0.02]);
+      ctx.lineWidth = Math.max(.8, R0*0.004);
+      ctx.setLineDash([R0*0.02, R0*0.02]);
       ctx.stroke();
       ctx.setLineDash([]);
     });
     // 라벨
-    ctx.font = '700 ' + Math.max(10, R*0.045) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.font = '700 ' + Math.max(10, Math.min(R0*0.045, 15)) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     defs.forEach(function(b){
-      if (Math.abs(b.lo) > 80) return;
-      var p = project((b.lo+b.hi)/2, st.lon, true);
+      var mid = (b.lo+b.hi)/2;
+      if (Math.abs(mid) > 70) return;          // 극지 띠는 선으로만
+      var p = project(mid, st.lon - 55, true);   // 위도선 이름표와 겹치지 않게 옆으로
       if (p.z < 0.35) return;
       ctx.fillStyle = 'rgba(6,12,22,'+(0.55*a)+')';
       var w = ctx.measureText(b.name).width;
@@ -5385,6 +5446,150 @@ var App = (function(){
       else ctx.fillRect(p.x-w/2-6, p.y-9, w+12, 18);
       ctx.fillStyle = 'rgba(255,255,255,'+(0.92*a)+')';
       ctx.fillText(b.name, p.x, p.y);
+    });
+    ctx.restore();
+  }
+
+  /* ---------- 위도선 (적도·회귀선·극권) ----------
+     기후대와 계절을 볼 때 숫자까지 함께 보여 준다. */
+  var LAT_LINES = [
+    { la:0,    t:'적도 0°',        c:'255,236,180' },
+    { la:23.5, t:'북회귀선 23.5°',  c:'255,205,110' },
+    { la:-23.5,t:'남회귀선 23.5°',  c:'255,205,110' },
+    { la:66.5, t:'북극권 66.5°',    c:'150,205,255' },
+    { la:-66.5,t:'남극권 66.5°',    c:'150,205,255' }
+  ];
+  function drawLatLines(){
+    var a = vis.lat;
+    if (a < 0.03) return;
+    ctx.save();
+    ctx.lineWidth = Math.max(1, R0*0.005);
+    LAT_LINES.forEach(function(L){
+      var started = false;
+      ctx.beginPath();
+      for (var lo=-180; lo<=180; lo+=3){
+        var p = project(L.la, lo, true);
+        if (p.z > 0.02){ if (!started){ ctx.moveTo(p.x,p.y); started = true; } else ctx.lineTo(p.x,p.y); }
+        else started = false;
+      }
+      ctx.strokeStyle = 'rgba('+L.c+','+(0.72*a)+')';
+      ctx.setLineDash([R0*0.03, R0*0.022]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    // 이름표는 화면 가운데(현재 보는 경도)에서
+    ctx.font = '800 ' + Math.max(10, Math.min(R0*0.04, 13)) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    LAT_LINES.forEach(function(L){
+      var p = project(L.la, st.lon, true);
+      if (p.z < 0.5) return;
+      if (p.x < stageRect.left - 20 || p.x > stageRect.left + stageRect.width + 20) return;
+      if (p.y < stageRect.top + 8 || p.y > stageRect.top + stageRect.height - 8) return;
+      var w = ctx.measureText(L.t).width;
+      ctx.fillStyle = 'rgba(6,12,22,'+(0.62*a)+')';
+      ctx.beginPath();
+      if (ctx.roundRect){ ctx.roundRect(p.x+7, p.y-9, w+12, 18, 9); ctx.fill(); }
+      else ctx.fillRect(p.x+7, p.y-9, w+12, 18);
+      ctx.fillStyle = 'rgba('+L.c+','+(0.95*a)+')';
+      ctx.fillText(L.t, p.x+13, p.y);
+    });
+    ctx.restore();
+  }
+
+  /* ---------- 자전축 23.5° 와 햇빛 ----------
+     계절 코너에서 기울어진 자전축과 태양에서 오는 빛을 함께 보여 준다. */
+  function sunPos(){
+    var axisMode = vis.axis > 0.05;
+    return axisMode
+      ? { x: cx + R*1.3, y: cy, ax: axisMode }
+      : { x: cx + R*1.02, y: cy - R*0.94, ax: axisMode };
+  }
+  function drawAxis(){
+    var a = vis.axis;
+    if (a < 0.03) return;
+    var ang = -23.5*D2R;                 // 위로 갈수록 오른쪽으로 기운다
+    var dx = Math.sin(ang), dy = -Math.cos(ang);
+    var L = R*1.2;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.moveTo(cx - dx*L, cy - dy*L);
+    ctx.lineTo(cx + dx*L, cy + dy*L);
+    ctx.strokeStyle = 'rgba(143,214,255,.9)';
+    ctx.lineWidth = Math.max(1.6, R0*0.008);
+    ctx.setLineDash([R0*0.03, R0*0.02]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // 기울기 이름표
+    var fs = Math.max(10, Math.min(R0*0.045, 15));
+    ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var lx = cx + dx*L*0.82, ly = cy + dy*L*0.82;
+    var lbl = '자전축 23.5°';
+    var w = ctx.measureText(lbl).width;
+    ctx.fillStyle = 'rgba(6,16,32,.82)';
+    ctx.beginPath();
+    if (ctx.roundRect){ ctx.roundRect(lx-w/2-7, ly-fs, w+14, fs*2, 10); ctx.fill(); }
+    else ctx.fillRect(lx-w/2-7, ly-fs, w+14, fs*2);
+    ctx.strokeStyle = 'rgba(143,214,255,.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#d9edff';
+    ctx.fillText(lbl, lx, ly);
+    // 북극·남극
+    ctx.font = '800 ' + Math.max(9, fs-2) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.fillStyle = 'rgba(200,228,255,.92)';
+    ctx.fillText('북극', cx + dx*L*1.04, cy + dy*L*1.04);
+    ctx.fillText('남극', cx - dx*L*1.04, cy - dy*L*1.04);
+    // 태양에서 오는 빛 살
+    var sp = sunPos();
+    var vx = cx - sp.x, vy = cy - sp.y, vl = Math.hypot(vx, vy) || 1;
+    vx /= vl; vy /= vl;
+    var px = -vy, py = vx;
+    ctx.lineCap = 'round';
+    [-0.34, 0, 0.34].forEach(function(off){
+      var ox = sp.x + px*R*off, oy = sp.y + py*R*off;
+      var x1 = ox + vx*R*0.18, y1 = oy + vy*R*0.18;
+      var x2 = ox + vx*R*0.52, y2 = oy + vy*R*0.52;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+      ctx.strokeStyle = 'rgba(255,212,121,.85)'; ctx.lineWidth = Math.max(2, R0*0.008); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - vx*R*0.05 + px*R*0.028, y2 - vy*R*0.05 + py*R*0.028);
+      ctx.lineTo(x2 - vx*R*0.05 - px*R*0.028, y2 - vy*R*0.05 - py*R*0.028);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,212,121,.95)'; ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  /* ---------- 대기권 띠 (온실효과 코너) ---------- */
+  function drawAtmRing(){
+    var a = vis.atmRing;
+    if (a < 0.03) return;
+    ctx.save();
+    ctx.globalAlpha = a;
+    [[1.035,'대류권'],[1.075,'성층권'],[1.125,'열권']].forEach(function(it, i){
+      var rr = R*it[0];
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU);
+      ctx.strokeStyle = 'rgba(143,214,255,' + (i === 0 ? .85 : .55) + ')';
+      ctx.lineWidth = Math.max(1, R0*0.006);
+      ctx.setLineDash(i === 0 ? [] : [R0*0.02, R0*0.02]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (R < Math.min(stageRect.width, stageRect.height)*1.6){
+        var fs = Math.max(9, Math.min(R0*0.038, 13));
+        ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        /* 층마다 다른 각도에 이름표를 두어 겹치지 않게 */
+        var angL = (16 + i*24) * Math.PI/180;
+        var ax2 = cx + rr*Math.cos(angL), ay2 = cy - rr*Math.sin(angL);
+        var w = ctx.measureText(it[1]).width;
+        ctx.fillStyle = 'rgba(6,16,32,.86)';
+        ctx.beginPath();
+        if (ctx.roundRect){ ctx.roundRect(ax2-w/2-6, ay2-9, w+12, 18, 9); ctx.fill(); }
+        else ctx.fillRect(ax2-w/2-6, ay2-9, w+12, 18);
+        ctx.fillStyle = 'rgba(215,238,255,.95)';
+        ctx.fillText(it[1], ax2, ay2);
+      }
     });
     ctx.restore();
   }
@@ -5405,19 +5610,34 @@ var App = (function(){
       list.push({ pts:ROUTES.erectusNorth, c:'255,180,110', w:0.011, speed:44, lv:1 });
     }
     if (lvl >= 2){
+      /* 호모 사피엔스: 유라시아·호주, 그리고 베링 직전 동시베리아까지 */
       list.push({ pts:ROUTES.sapiensCoast, c:'126,224,192', w:0.010, speed:60, lv:2 });
       list.push({ pts:ROUTES.sapiensEurope, c:'126,224,192', w:0.010, speed:60, lv:2 });
       list.push({ pts:ROUTES.sapiensEast, c:'126,224,192', w:0.010, speed:60, lv:2 });
     }
     if (lvl >= 3){
-      list.push({ pts:ROUTES.bering, c:'255,212,121', w:0.014, speed:30, lv:3 });
+      /* 3단계: 베링 육교를 걸어서 알래스카로 */
+      list.push({ pts:ROUTES.bering, c:'255,212,121', w:0.020, speed:30, lv:3,
+                  cap:'3단계 · 베링 육교를 걸어서 알래스카로' });
+    }
+    if (lvl >= 4){
+      /* 4단계: 알래스카에서 남아메리카 끝까지 */
+      list.push({ pts:ROUTES.americas, c:'143,214,255', w:0.014, speed:52, lv:4,
+                  cap:'4단계 · 알래스카에서 아메리카 끝까지' });
     }
     var t = performance.now()*0.001;
+    var caption = null;
     ctx.save();
     list.forEach(function(r, ri){
+      /* 날짜변경선을 넘는 길은 경도를 이어 붙여 화면에서 끊기지 않게 */
+      var pts = r.pts.map(function(q){ return [q[0], q[1]]; });
+      for (var u=1;u<pts.length;u++){
+        while (pts[u][1] - pts[u-1][1] > 180) pts[u][1] -= 360;
+        while (pts[u][1] - pts[u-1][1] < -180) pts[u][1] += 360;
+      }
       var segs = [], cur = [];
-      for (var i=0;i<r.pts.length;i++){
-        var p = project(r.pts[i][0], r.pts[i][1], true);
+      for (var i=0;i<pts.length;i++){
+        var p = project(pts[i][0], pts[i][1], true);
         if (p.z > 0.02) cur.push({x:p.x,y:p.y});
         else if (cur.length){ segs.push(cur); cur = []; }
       }
@@ -5436,12 +5656,12 @@ var App = (function(){
         var pathLen = 0;
         for (var j=1;j<seg.length;j++) pathLen += Math.hypot(seg[j].x-seg[j-1].x, seg[j].y-seg[j-1].y);
         ctx.strokeStyle = 'rgba('+r.c+',.22)';
-        ctx.lineWidth = Math.max(5, R*r.w*3.2);
+        ctx.lineWidth = Math.max(5, R0*r.w*3.2);
         ctx.lineCap = 'round';
         ctx.stroke();
         ctx.strokeStyle = 'rgba('+r.c+',.92)';
-        ctx.lineWidth = Math.max(2, R*r.w);
-        ctx.setLineDash([R*0.028, R*0.026]);
+        ctx.lineWidth = Math.max(2, R0*r.w);
+        ctx.setLineDash([R0*0.028, R0*0.026]);
         ctx.lineDashOffset = -t*r.speed;
         ctx.stroke();
         ctx.setLineDash([]);
@@ -5449,21 +5669,48 @@ var App = (function(){
         var k = (t*r.speed/60) % (seg.length/2);
         var idx = Math.floor(k*2) % seg.length;
         var dp = seg[idx];
-        ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(2.4, R*0.014), 0, TAU);
+        ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(2.4, R0*0.014), 0, TAU);
         ctx.fillStyle = 'rgba('+r.c+',1)'; ctx.fill();
-        ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(5, R*0.03), 0, TAU);
+        ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(5, R0*0.03), 0, TAU);
         ctx.fillStyle = 'rgba('+r.c+',.25)'; ctx.fill();
         // 출발점 표시 (그 단계에서 처음 열린 길만)
         if (r.lv === lvl){
           var s0 = seg[0];
-          ctx.beginPath(); ctx.arc(s0.x, s0.y, Math.max(4, R*0.02), 0, TAU);
+          ctx.beginPath(); ctx.arc(s0.x, s0.y, Math.max(4, R0*0.02), 0, TAU);
           ctx.fillStyle = 'rgba('+r.c+',.9)'; ctx.fill();
-          ctx.beginPath(); ctx.arc(s0.x, s0.y, Math.max(9, R*0.045)*(1.05 + 0.12*Math.sin(t*3)), 0, TAU);
+          ctx.beginPath(); ctx.arc(s0.x, s0.y, Math.max(9, R0*0.045)*(1.05 + 0.12*Math.sin(t*3)), 0, TAU);
           ctx.strokeStyle = 'rgba('+r.c+',.5)'; ctx.lineWidth = 2; ctx.stroke();
         }
         void pathLen;
       });
+      /* 단계 이름표 — 방금 열린 길을 화면 맨 위 가운데 한 줄로 */
+      if (r.cap && r.lv === lvl) caption = { t:r.cap, c:r.c };
     });
+    if (caption){
+      routeCap = caption;      // 지구 바깥(화면 맨 위)에 그리려고 잠시 담아 둔다
+    }
+    ctx.restore();
+  }
+
+  var routeCap = null;
+  function drawRouteCaption(){
+    var c = routeCap;
+    routeCap = null;
+    if (!c) return;
+    var fsc = Math.max(10.5, Math.min(R0*0.045, 15));
+    ctx.save();
+    ctx.font = '800 ' + fsc + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    var cw = ctx.measureText(c.t).width;
+    var cbx = stageRect.left + stageRect.width/2 - cw/2 - 10;
+    var cby = stageRect.top + 10;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(6,14,26,.9)';
+    ctx.beginPath();
+    if (ctx.roundRect){ ctx.roundRect(cbx, cby, cw+20, fsc+14, 11); ctx.fill(); }
+    else ctx.fillRect(cbx, cby, cw+20, fsc+14);
+    ctx.strokeStyle = 'rgba('+c.c+',.85)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba('+c.c+',1)';
+    ctx.fillText(c.t, cbx + 10, cby + (fsc+14)/2);
     ctx.restore();
   }
 
@@ -5657,8 +5904,18 @@ var App = (function(){
 
   var LABEL_PX = 0;
   function markerFont(){
-    LABEL_PX = Math.max(10, Math.min(R*0.042, 18));
-    return '800 ' + LABEL_PX + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    /* 이름표는 살짝만 커지게 — 점은 확대해도 화면 픽셀 크기가 그대로다 */
+    LABEL_PX = clamp(10.5 + Math.log2(Math.max(1, st.zoom))*1.5, 10.5, 15);
+    return '800 ' + LABEL_PX.toFixed(1) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+  }
+  /* 점 반지름(화면 픽셀) — 지구가 커져도 그대로 */
+  function dotR(tier){
+    if (st.mode === 'alive'){
+      if (tier === 1) return 5.0;
+      if (tier === 3) return 3.2;
+      return 4.0;
+    }
+    return 4.4;
   }
 
   function drawDot(x, y, r, col, label, pulse, dx, dy, align){
@@ -5760,7 +6017,7 @@ var App = (function(){
       var startY = clamp(midY - blockH/2, topLimit, Math.max(topLimit, botLimit - blockH));
       group.forEach(function(o, k){
         var i = (o.idx === undefined ? list.indexOf(o) : o.idx);
-        var r = Math.max(3.4, Math.min(R*0.016, 7));
+        var r = 4.6;
         var cyL = startY + k*lh + lh/2;
         var isSel = !!(st.sel && st.sel.name && o.s.name === st.sel.name);
         ctx.beginPath();
@@ -5781,7 +6038,7 @@ var App = (function(){
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
         ctx.fillText(pinNum(i) + ' ' + o.s.name, x0 + 8, by + (lh-2)/2 + .5);
-        hit.push({ x:o.p.x, y:o.p.y, r:Math.max(26, R*0.03), site:o.s, idx:i,
+        hit.push({ x:o.p.x, y:o.p.y, r:26, site:o.s, idx:i,
                    box:{ x:x0, y:by, w:colW, h:lh-2 } });
       });
     });
@@ -5806,6 +6063,8 @@ var App = (function(){
         return b.p.z - a.p.z;
       });
     var cityMode = (st.mode === 'alive');
+    var narrow = stageRect.width < 620;
+    var labelCap = narrow ? 14 : 99, labelN = 0;
     if (cityMode){
       // 줌 단계에 따라 중요한 도시부터 차례로 보여 준다
       var dotTier = st.zoom > 1.9 ? 3 : (st.zoom > 1.25 ? 2 : 1);
@@ -5820,7 +6079,7 @@ var App = (function(){
     if (!list.length) return;
     var placed = [];
     var dotBoxes = list.map(function(o){
-      var rr = Math.max(3.2, Math.min(R*0.016, 8));
+      var rr = dotR(o.s.t);
       return { x:o.p.x - rr*2.0, y:o.p.y - rr*2.0, w:rr*4.0, h:rr*4.0, id:o.idx };
     });
     function overlap(a, q){
@@ -5835,16 +6094,14 @@ var App = (function(){
     var fade = (st.mode === 'korea' || st.mode === 'world') ? st.fade : 1;
     ctx.globalAlpha = fade;
     if (st.mode === 'korea'){ drawKoreaCallouts(list); ctx.restore(); return; }
-    var fs = Math.max(10, Math.min(R*0.042, 18)), lh = fs + 5;
+    var fs = st.zoom > 1.8 ? 13 : 11.5, lh = fs + 5;
     ctx.font = markerFont();
     list.forEach(function(o){
       var tier = o.s.t || 2;
-      var r = cityMode
-        ? (tier === 1 ? Math.max(4.0, Math.min(R*0.016, 8.5))
-          : tier === 2 ? Math.max(3.0, Math.min(R*0.012, 6.2))
-          : Math.max(2.4, Math.min(R*0.0095, 4.8)))
-        : Math.max(3.2, Math.min(R*0.016, 8));
+      var r = dotR(tier);
       var labelOK = !cityMode || (tier === 1 || (tier === 2 && st.zoom > 1.25) || (tier === 3 && st.zoom > 1.9));
+      /* 좁은 화면에서는 이름표를 너무 많이 띄우지 않는다 */
+      if (labelOK && cityMode && labelN >= labelCap) labelOK = false;
       var onScreen = o.p.x > stageRect.left - 40 && o.p.x < stageRect.left + stageRect.width + 40 &&
                      o.p.y > stageRect.top - 40 && o.p.y < stageRect.top + stageRect.height + 40;
       var label = (o.p.z > 0.25 && labelOK && onScreen) ? ((numbered ? pinNum(o.idx) + ' ' : '') + o.s.name) : '';
@@ -5891,15 +6148,15 @@ var App = (function(){
         }
       }
       drawDot(o.p.x, o.p.y, isSel ? r*1.35 : r, isSel ? [255,212,121] : (o.s.col || [255,212,121]), (box || isSel) ? label : '', true, chosen.dx, chosen.dy, chosen.al);
-      if (box) placed.push(box);
-      hit.push({ x:o.p.x, y:o.p.y, r:Math.max(24, R*0.05), site:o.s, idx:o.idx });
+      if (box){ placed.push(box); if (label) labelN++; }
+      hit.push({ x:o.p.x, y:o.p.y, r:Math.max(22, Math.min(R0*0.05, 30)), site:o.s, idx:o.idx });
     });
     if (st.sel){
       var sc0 = liveCoord(st.sel);
       var qs = project(sc0.lat, sc0.lon, true);
       if (qs.z > 0.04){
         var tt = performance.now()*0.001;
-        var rr0 = Math.max(13, Math.min(R*0.03, 24));
+        var rr0 = 15;
         ctx.beginPath(); ctx.arc(qs.x, qs.y, rr0*(1.1 + 0.07*Math.sin(tt*3)), 0, TAU);
         ctx.strokeStyle = 'rgba(255,212,121,.92)'; ctx.lineWidth = 2.2; ctx.stroke();
         ctx.beginPath(); ctx.arc(qs.x, qs.y, rr0*1.7, 0, TAU);
@@ -5936,8 +6193,9 @@ var App = (function(){
   function drawNight(){
     var a = vis.night;
     if (a < 0.02) return;
-    var sx = cx + R*0.55, sy = cy - R*0.5;
-    var nx = cx - R*0.55, ny = cy + R*0.5;
+    var axisMode = vis.axis > 0.05;
+    var sx = axisMode ? cx + R*1.15 : cx + R*0.55, sy = axisMode ? cy : cy - R*0.5;
+    var nx = axisMode ? cx - R*1.15 : cx - R*0.55, ny = axisMode ? cy : cy + R*0.5;
     ctx.save();
     var g = ctx.createLinearGradient(sx, sy, nx, ny);
     g.addColorStop(0,'rgba(255,248,225,'+(0.14*a)+')');
@@ -5952,7 +6210,8 @@ var App = (function(){
 
   function drawSun(){
     if (vis.night < 0.05) return;
-    var x = cx + R*1.02, y = cy - R*0.94;
+    var sp = sunPos();
+    var x = sp.x, y = sp.y;
     var g = ctx.createRadialGradient(x,y,0,x,y,R*0.62);
     g.addColorStop(0,'rgba(255,248,220,.98)');
     g.addColorStop(.18,'rgba(255,226,150,.8)');
@@ -6119,7 +6378,7 @@ var App = (function(){
   function smooth(dt){
     var k = clamp(dt/1000*7, 0, 1);
     var kSlow = clamp(dt/1000*0.9, 0, 1);
-    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','meteor','markers'].forEach(function(f){
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','meteor','markers','lat','axis','atmRing'].forEach(function(f){
       vis[f] += (tgt[f]-vis[f])*k;
     });
     vis.drift += (tgt.drift-vis.drift)*kSlow;
@@ -6144,7 +6403,8 @@ var App = (function(){
 
     measure();
     var padW = stageRect.width < 700 ? 0.43 : 0.45;
-    R = Math.min(stageRect.width*padW, stageRect.height*0.43) * st.zoom;
+    R0 = Math.min(stageRect.width*padW, stageRect.height*0.43);
+    R = R0 * st.zoom;
     cx = stageRect.left + stageRect.width/2;
     cy = stageRect.top + stageRect.height/2 + stageRect.height*0.015;
 
@@ -6169,6 +6429,7 @@ var App = (function(){
     drawCratons();
     drawIce();
     drawBands();
+    drawLatLines();
     drawKoreaPen();
     drawAreas();
     drawPaths(t);
@@ -6206,9 +6467,12 @@ var App = (function(){
     drawImpact(t);
     drawMeteor(t);
     drawSun();
+    drawAxis();
+    drawAtmRing();
 
     // 핀과 이름표는 다른 것에 가리지 않고, 지구 가장자리에서 잘리지도 않도록 맨 위에 그립니다
     drawMarkers();
+    drawRouteCaption();
     drawHoverTag();
 
     requestAnimationFrame(frame);
@@ -6399,7 +6663,7 @@ var App = (function(){
     },
     hits: function(){ return hit.map(function(h){ return { x:Math.round(h.x), y:Math.round(h.y), name:h.site.name }; }); },
     view: function(){ return { cx:Math.round(cx), cy:Math.round(cy), R:Math.round(R), zoom:st.zoom, tZoom:st.tZoom, stage:stageRect }; },
-    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), anim: st.animStage, map: (curStepDef().map || 'geo') }; },
+    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), anim: st.animStage, map: (curStepDef().map || 'geo'), dot: dotR(1), zoomMax: maxZoom() }; },
     state: st
   };
 })();
@@ -6444,13 +6708,16 @@ var App = (function(){
     areaLegend: $('#areaLegend'),
     chips: $('#chips'), slider: $('#slider'), prev: $('#prevBtn'), next: $('#nextBtn'),
     auto: $('#autoBtn'), read: $('#readBtn'), impact: $('#impact'),
+    readStatus: $('#readStatus'), rsText: $('#rsText'), rsStop: $('#rsStop'),
     zIn: $('#zoomIn'), zOut: $('#zoomOut'), korea: $('#goKorea'), spin: $('#spinBtn'),
     hint: $('#hint'), modes: Array.prototype.slice.call(document.querySelectorAll('.mode')),
     stepper: $('#stepper'), impactPlay: $('#impactPlay')
   };
 
-  var S = { mode:'earth', idx:0, auto:false, site:null, speaking:false, animKey:'', lastAnimStage:-1,
-            lastAnimPlaying:false, platePlaying:false };
+  var ORDER = ['earth', 'korea', 'world', 'alive'];
+  var S = { mode:'earth', idx:0, site:null, speaking:false, animKey:'', lastAnimStage:-1,
+            lastAnimPlaying:false, platePlaying:false, cardScroll:0, rdAdvancing:false,
+            play:{ on:false, paused:false, timer:null } };
   var plateTimer = null;
   var HINTS = {
     korea:'👆 점이나 번호 목록을 누르면 그곳으로 찾아가요',
@@ -6464,7 +6731,6 @@ var App = (function(){
     clearTimeout(S.hintT);
     S.hintT = setTimeout(function(){ els.hint.classList.add('faded'); }, 7000);
   }
-  var autoTimer = null;
 
   /* ---------- 음성 ---------- */
   var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
@@ -6483,32 +6749,61 @@ var App = (function(){
     els.read.style.display = 'none';
   }
 
-  function stopSpeak(){
-    if (!canSpeak) return;
-    clearTimeout(S.safety);
-    try { window.speechSynthesis.cancel(); } catch(e){}
+  var rd = { tok: 0 };
+
+  /* 이미 나오고 있는 소리를 모두 멈춘다 (연속 읽기 상태는 건드리지 않는다) */
+  function sCancel(){
+    if (canSpeak){
+      try { window.speechSynthesis.cancel(); } catch(e){}
+    }
     S.speaking = false;
-    els.read.classList.remove('playing');
-    els.read.innerHTML = '🔊 읽어 주기';
+    if (!S.play.on) els.read.classList.remove('playing');
   }
 
-  function speak(txt){
-    if (!canSpeak) return;
-    stopSpeak();
-    try {
-      var u = new SpeechSynthesisUtterance(txt);
+  /* 긴 글은 목소리가 중간에 끊기는 일이 있어 짧은 토막으로 나눠 읽는다 */
+  function splitSpeech(txt){
+    var words = String(txt || '').replace(/\s+/g, ' ').trim().split(' ');
+    var out = [], cur = '';
+    words.forEach(function(w){
+      if (cur && (cur.length + w.length + 1) > 110){ out.push(cur); cur = w; }
+      else cur = cur ? cur + ' ' + w : w;
+    });
+    if (cur) out.push(cur);
+    return out.length ? out : [''];
+  }
+
+  /* 토막들을 차례로 읽고, 다 읽으면 onDone */
+  function speakChunks(chunks, tok, onDone, guard){
+    var i = 0;
+    function step(){
+      if (tok !== rd.tok) return;
+      if (guard && !guard()) return;         // 일시정지 등으로 멈춘 상태
+      if (i >= chunks.length){ onDone && onDone(); return; }
+      var txt = chunks[i++];
+      var u;
+      try { u = new SpeechSynthesisUtterance(txt); } catch(e){ onDone && onDone(); return; }
       u.lang = 'ko-KR';
-      if (koVoice) u.voice = koVoice;
+      try { if (koVoice) u.voice = koVoice; } catch(e){}
       u.rate = 0.95; u.pitch = 1.05;
-      u.onend = stopSpeak;
-      u.onerror = stopSpeak;
-      window.speechSynthesis.speak(u);
-      S.speaking = true;
-      els.read.classList.add('playing');
-      els.read.innerHTML = '⏹ 멈추기';
-      clearTimeout(S.safety);
-      S.safety = setTimeout(function(){ if (S.speaking) stopSpeak(); }, Math.min(120000, 6000 + txt.length*220));
-    } catch(e){ stopSpeak(); }
+      var done = false, started = false, idle = 0;
+      function finish(){ if (done) return; done = true; clearInterval(poll); if (tok === rd.tok) step(); }
+      u.onend = finish;
+      u.onerror = finish;
+      var poll = setInterval(function(){
+        if (done) { clearInterval(poll); return; }
+        if (tok !== rd.tok){ clearInterval(poll); return; }
+        var sy = window.speechSynthesis;
+        if (sy && (sy.speaking || sy.pending)){ started = true; idle = 0; return; }
+        idle++;
+        /* 목소리가 아예 없거나(무음 환경) 끝 신호가 오지 않아도 다음으로 넘어간다 */
+        if ((!started && idle > 6) || (started && idle > 3)) finish();
+      }, 500);
+      /* 취소 직후 말이 먹히는 경우가 있어 아주 잠깐 뒤에 시작한다 */
+      setTimeout(function(){
+        try { window.speechSynthesis.speak(u); } catch(e){ finish(); }
+      }, 60);
+    }
+    step();
   }
 
   function currentReadText(){
@@ -6522,7 +6817,125 @@ var App = (function(){
     }
     var m = MODES[S.mode], st = m.steps[S.idx];
     return st.time + '. ' + st.title + '. ' + st.text + ' ' + st.fact +
+      (st.ask ? ' ' + st.ask : '') +
       (st.compare ? ' ' + st.compare.text : '');
+  }
+
+  /* ---------- 한 장 읽어 주기 (스피커 아이콘) ---------- */
+  function readOnce(){
+    var tok = ++rd.tok;
+    sCancel();
+    els.read.classList.add('playing');
+    S.speaking = true;
+    speakChunks(splitSpeech(currentReadText()), tok, function(){
+      S.speaking = false;
+      if (!S.play.on) els.read.classList.remove('playing');
+    });
+  }
+
+  /* ---------- 전체 연속 읽어주기 (▶) ----------
+     🌍 지구의 역사 1장 → … → 오늘날 → 🏛 한국사 1장 → … → 🌏 세계사 → … → 🌤 살아있는 지구 끝까지 */
+  function rdSetUi(){
+    var on = S.play.on, paused = S.play.paused;
+    els.auto.classList.toggle('on', on && !paused);
+    els.auto.setAttribute('aria-pressed', String(on));
+    els.auto.textContent = on ? (paused ? '▶' : '❚❚') : '▶';
+    els.auto.setAttribute('aria-label', on ? (paused ? '이어서 읽어 주기' : '읽어 주기 일시정지') : '전체 연속 읽어주기');
+    if (els.readStatus) els.readStatus.hidden = !on;
+    if (els.readStatus) els.readStatus.classList.toggle('paused', paused);
+    if (on && els.rsText){
+      var m = MODES[S.mode];
+      els.rsText.textContent = (paused ? '⏸ 멈춤 · ' : '🔊 읽는 중 · ') +
+        m.icon + ' ' + m.name + ' ' + (S.idx + 1) + '/' + m.steps.length + ' · ' + m.steps[S.idx].short;
+    }
+    els.read.classList.toggle('playing', (on && !paused) || S.speaking);
+  }
+
+  function rdSayCurrent(){
+    if (!S.play.on || S.play.paused) return;
+    var tok = ++rd.tok;
+    sCancel();
+    rdSetUi();
+    var txt = currentReadText();
+    var go = function(){ if (tok === rd.tok && S.play.on && !S.play.paused) rdNext(); };
+    if (!canSpeak || !window.speechSynthesis){
+      clearTimeout(S.play.timer);
+      S.play.timer = setTimeout(go, Math.min(15000, 3000 + txt.length * 55));
+      return;
+    }
+    speakChunks(splitSpeech(txt), tok, go, function(){ return S.play.on && !S.play.paused; });
+  }
+
+  function rdNext(){
+    if (!S.play.on || S.play.paused) return;
+    var m = MODES[S.mode];
+    S.rdAdvancing = true;
+    try {
+      if (S.idx + 1 < m.steps.length){
+        select(S.idx + 1, true);
+      } else {
+        var at = ORDER.indexOf(S.mode);
+        if (at >= 0 && at < ORDER.length - 1){
+          selectMode(ORDER[at + 1], 0);
+        } else {
+          S.rdAdvancing = false;
+          rdStop();
+          return;
+        }
+      }
+    } finally {
+      S.rdAdvancing = false;
+    }
+    rdSayCurrent();
+  }
+
+  function rdStart(){
+    stopPlatePlay();
+    S.play.on = true;
+    S.play.paused = false;
+    if (S.mode !== 'earth' || S.idx !== 0){
+      S.rdAdvancing = true;
+      try { selectMode('earth', 0); } finally { S.rdAdvancing = false; }
+    }
+    rdSayCurrent();
+  }
+  function rdPause(){
+    if (!S.play.on) return;
+    S.play.paused = true;
+    try { if (window.speechSynthesis) window.speechSynthesis.pause(); } catch(e){}
+    rdSetUi();
+  }
+  function rdResume(){
+    if (!S.play.on) return;
+    S.play.paused = false;
+    var sy = window.speechSynthesis;
+    if (sy && sy.paused){
+      try { sy.resume(); } catch(e){}
+      rdSetUi();
+      /* 멈춘 소리가 되살아나지 않으면 지금 장을 처음부터 다시 읽는다 */
+      setTimeout(function(){
+        if (!S.play.on || S.play.paused) return;
+        var s2 = window.speechSynthesis;
+        if (!s2 || (!s2.speaking && !s2.pending)) rdSayCurrent();
+      }, 500);
+      return;
+    }
+    rdSayCurrent();
+  }
+  function rdStop(){
+    S.play.on = false;
+    S.play.paused = false;
+    rd.tok++;
+    clearTimeout(S.play.timer);
+    S.play.timer = null;
+    sCancel();
+    rdSetUi();
+  }
+  /* 연속 읽기 스스로 장을 넘길 때가 아니면, 손으로 고른 화면에서 읽기를 멈춘다 */
+  function rdInterrupt(){
+    if (S.rdAdvancing) return;
+    if (S.play.on) rdStop();
+    else sCancel();
   }
 
   function updateYearBadge(){
@@ -6583,6 +6996,31 @@ var App = (function(){
     return best;
   }
 
+  /* ---------- 카드 스크롤 ---------- */
+  function cardScroller(){ return els.card ? els.card.querySelector('.card-scroll') : null; }
+  function cardToTop(){
+    var cs = cardScroller();
+    if (cs) cs.scrollTop = 0;
+    if (els.card) els.card.scrollTop = 0;
+  }
+  function cardTopLater(){
+    cardToTop();
+    if (window.requestAnimationFrame) requestAnimationFrame(cardToTop);
+  }
+  function cardRemember(){
+    var cs = cardScroller();
+    if (cs) S.cardScroll = cs.scrollTop;
+  }
+  function cardRestore(){
+    var v = S.cardScroll || 0;
+    var cs = cardScroller();
+    if (!cs) return;
+    cs.scrollTop = v;
+    if (window.requestAnimationFrame){
+      requestAnimationFrame(function(){ var c2 = cardScroller(); if (c2) c2.scrollTop = v; });
+    }
+  }
+
   /* ---------- 카드 ---------- */
   var CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
   function numChar(i){ return CIRCLED.charAt(Math.min(i, 19)); }
@@ -6623,10 +7061,11 @@ var App = (function(){
   }
 
   function openPin(p, i){
-    stopSpeak();
+    rdInterrupt();
+    cardRemember();
     var mk = App.siteByName(p.name) || p;
     App.setSel(mk);
-    var z = (S.mode === 'korea') ? 5.2 : (S.mode === 'earth' ? 2.2 : 4.6);
+    var z = (S.mode === 'korea') ? 12 : (S.mode === 'earth' ? 2.2 : (S.mode === 'world' ? 6 : 9.5));
     App.focus(mk.lat, mk.lon, Math.max(App.state.tZoom || 1, z));
     var cur = MODES[S.mode].steps[S.idx];
     showSite({ name:p.name, kind:p.kind || '유적', tags:p.tags, text:p.text, idx:i,
@@ -6674,18 +7113,34 @@ var App = (function(){
     renderPins();
     renderAnim();
     renderPlatePlay();
+    /* 나라 찾기는 살아있는 지구의 마지막 코너(세계 여행)에서만 */
     if (els.cityBrowse){
-      var showCity = (S.mode === 'alive');
+      var showCity = (S.mode === 'alive' && S.idx === MODES.alive.steps.length - 1 && !S.site);
       els.cityBrowse.hidden = !showCity;
       els.cityBrowse.classList.toggle('show', showCity);
       if (showCity) renderCityOptions();
     }
+    rdSetUi();
   }
 
   /* ---------- 이어 보기 (충돌 4단계 · 인류 이동 4단계) ---------- */
   function animPlayLabel(an){
     return an.playing ? '⏸ 이어 보는 중…'
       : (an.kind === 'routes' ? '▶ 이동 길 이어 보기' : '▶ 네 단계 이어 보기');
+  }
+  /* 인류의 이동: 단계마다 그 무대가 화면에 오도록 카메라를 옮긴다 */
+  var ROUTE_CAMS = [
+    { lat:6,  lon:38,  zoom:1.05 },   // 아프리카 출발
+    { lat:12, lon:88,  zoom:1.0  },   // 유라시아·호주
+    { lat:58, lon:176, zoom:2.3  },   // 베링 육교 (날짜변경선)
+    { lat:24, lon:-92, zoom:1.0  }    // 아메리카
+  ];
+  function animFocus(stage){
+    if (S.mode !== 'earth') return;
+    var an = App.animInfo();
+    if (!an || an.kind !== 'routes') return;
+    var c = ROUTE_CAMS[Math.max(0, Math.min(ROUTE_CAMS.length - 1, stage))];
+    if (c) App.focus(c.lat, c.lon, c.zoom);
   }
   function renderAnim(){
     var an = App.animInfo();
@@ -6711,6 +7166,8 @@ var App = (function(){
         b.addEventListener('click', function(){
           App.setAnimStage(i);
           setStepper(i);
+          S.lastAnimStage = i;
+          animFocus(i);
           els.impactPlay.textContent = animPlayLabel(App.animInfo());
         });
         els.stepper.appendChild(b);
@@ -6745,9 +7202,12 @@ var App = (function(){
   }
   function startPlatePlay(){
     if (S.mode !== 'earth') return;
+    rdInterrupt();
     stopPlatePlay();
     S.platePlaying = true;
-    if (S.idx < 3) select(3, true, true);
+    var last = MODES.earth.steps.length - 1;
+    /* 오늘날(마지막 장)에서 눌러도 판 이동이 시작되는 시대로 돌아가 끝까지 이어서 보여 준다 */
+    if (S.idx >= last || S.idx < 3) select(3, true, true);
     renderPlatePlay();
     plateTimer = setInterval(function(){
       if (!S.platePlaying || S.mode !== 'earth' || S.idx >= MODES.earth.steps.length - 1){
@@ -6768,10 +7228,18 @@ var App = (function(){
 
   function showSite(site){
     S.site = site;
-    stopSpeak();
+    sCancel();
     els.siteKind.textContent = (site.idx !== undefined ? numChar(site.idx) + ' ' : '') + (site.kind || '지구 마을');
     els.siteTime.textContent = (site.time ? site.time + ' · ' : '') + (site.tags ? site.tags.join(' · ') : '');
-    els.siteTitle.textContent = (site.em ? site.em + ' ' : '') + site.name;
+    els.siteTitle.textContent = '';
+    if (site.em){
+      var emSp = document.createElement('span');
+      emSp.className = 'em';
+      emSp.textContent = site.em;
+      els.siteTitle.appendChild(emSp);
+      els.siteTitle.appendChild(document.createTextNode(' '));
+    }
+    els.siteTitle.appendChild(document.createTextNode(site.name));
     els.siteMade.classList.toggle('show', !!site.made);
     els.siteMadeText.textContent = site.made || '';
     els.siteText.textContent = site.text;
@@ -6806,13 +7274,15 @@ var App = (function(){
       var sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; els.siteTags.appendChild(sp);
     });
     els.card.classList.add('site');
-    els.card.scrollTop = 0;
+    if (els.cityBrowse){ els.cityBrowse.hidden = true; els.cityBrowse.classList.remove('show'); }
+    cardTopLater();          // 상세 화면은 언제나 맨 위에서
+    rdSetUi();
   }
   function hideSite(){
     S.site = null;
     els.card.classList.remove('site');
     markSel(-1);
-    stopSpeak();
+    sCancel();
   }
 
   /* ---------- 세계 도시 찾기 ----------
@@ -6884,11 +7354,12 @@ var App = (function(){
     els.cbCity.value = (CB.sel && list.some(function(c){ return c.n === CB.sel; })) ? CB.sel : list[0].n;
   }
   function openCity(c){
-    stopSpeak();
+    rdInterrupt();
+    cardRemember();
     CB.sel = c.n;
     var mk = App.siteByName(c.n) || { name:c.n, lat:c.lat, lon:c.lon, kind:'도시', tags:[c.c, c.r], text:c.d };
     App.setSel(mk);
-    App.focus(c.lat, c.lon, Math.max(App.state.tZoom || 1, 4.4));
+    App.focus(c.lat, c.lon, Math.max(App.state.tZoom || 1, 9));
     var cur = MODES.alive.steps[S.idx];
     showSite({ name:c.n, kind:'도시', tags:[c.c, c.r], text:c.d, time: cur ? cur.time : '', city:true });
     renderCityOptions();
@@ -6948,8 +7419,10 @@ var App = (function(){
       els.chips.scrollTo({ left: Math.max(0, left), behavior:'smooth' });
     }
     els.slider.value = String(S.idx);
-    els.prev.disabled = S.idx === 0;
-    els.next.disabled = S.idx === m.steps.length - 1;
+    /* 마지막 장에서는 다음 버튼이 다음 탭으로 이어진다 */
+    var atEnd = (S.idx === m.steps.length - 1);
+    els.next.disabled = atEnd && S.mode === 'alive';
+    els.prev.disabled = (S.idx === 0 && S.mode === 'earth');
     els.modes.forEach(function(b){
       b.setAttribute('aria-selected', String(b.dataset.mode === S.mode));
     });
@@ -6960,9 +7433,7 @@ var App = (function(){
   /* ---------- 선택 ---------- */
   /* 시대를 넘길 때 카드 본문과 화면을 맨 위로 되돌린다 */
   function resetScroll(){
-    var cs = els.card ? els.card.querySelector('.card-scroll') : null;
-    if (cs) cs.scrollTop = 0;
-    if (els.card) els.card.scrollTop = 0;
+    cardToTop();
     var stage = document.getElementById('stage');
     if (stage) stage.scrollTop = 0;
     var doc = document.scrollingElement || document.documentElement;
@@ -6974,19 +7445,20 @@ var App = (function(){
     var m = MODES[S.mode];
     if (i < 0 || i >= m.steps.length) return;
     if (S.platePlaying && !keepCamera) stopPlatePlay();
+    rdInterrupt();
     hideSite();
-    stopSpeak();
     S.idx = i;
     var hist = (S.mode === 'korea' || S.mode === 'world');
     App.setStep(S.mode, i, { keepCamera: !!keepCamera && !hist, noCam: !!noCam && !hist });
     renderCard();
     syncChrome();
     resetScroll();
+    rdSetUi();
   }
 
   function selectMode(key, idxOpt){
     if (!MODES[key]) return;
-    stopAuto();
+    rdInterrupt();
     stopPlatePlay();
     var was = S.mode;
     var sameTimeline = ((was === 'korea' || was === 'world') && (key === 'korea' || key === 'world'));
@@ -6998,7 +7470,7 @@ var App = (function(){
     }
     S.mode = key;
     S.idx = Math.min(nextIdx, MODES[key].steps.length - 1);
-    hideSite(); stopSpeak();
+    hideSite(); sCancel();
     App.setSpin(!(key === 'korea' || key === 'world') || key === 'earth');
     els.spin.classList.toggle('on', App.state.spin);
     els.spin.setAttribute('aria-pressed', String(App.state.spin));
@@ -7008,44 +7480,51 @@ var App = (function(){
     syncChrome();
     resetScroll();
     setHint();
+    rdSetUi();
   }
 
-  /* ---------- 자동 넘김 ---------- */
-  function startAuto(){
-    stopAuto();
-    S.auto = true;
-    els.auto.classList.add('on');
-    els.auto.setAttribute('aria-pressed','true');
-    els.auto.textContent = '❚❚';
-    autoTimer = setInterval(function(){
-      var m = MODES[S.mode];
-      var next = (S.idx + 1) % m.steps.length;
-      select(next, true);
-    }, 7000);
+  /* ---------- 앞뒤로 한 장씩 (탭 경계를 넘어 이어진다) ---------- */
+  function stepNext(){
+    var m = MODES[S.mode];
+    if (S.idx + 1 < m.steps.length){ select(S.idx + 1, true); return; }
+    var at = ORDER.indexOf(S.mode);
+    if (at >= 0 && at < ORDER.length - 1) selectMode(ORDER[at + 1], 0);
   }
-  function stopAuto(){
-    S.auto = false;
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    els.auto.classList.remove('on');
-    els.auto.setAttribute('aria-pressed','false');
-    els.auto.textContent = '▶';
+  function stepPrev(){
+    if (S.idx > 0){ select(S.idx - 1, true); return; }
+    var at = ORDER.indexOf(S.mode);
+    if (at > 0){
+      var p = ORDER[at - 1];
+      selectMode(p, MODES[p].steps.length - 1);
+    }
   }
 
   /* ---------- 이벤트 ---------- */
   els.modes.forEach(function(b){
     b.addEventListener('click', function(){ selectMode(b.dataset.mode); });
   });
-  els.prev.addEventListener('click', function(){ select(S.idx - 1, true); });
-  els.next.addEventListener('click', function(){ select(S.idx + 1, true); });
+  els.prev.addEventListener('click', stepPrev);
+  els.next.addEventListener('click', stepNext);
   els.slider.addEventListener('input', function(){ select(Number(els.slider.value), true); });
-  els.auto.addEventListener('click', function(){ S.auto ? stopAuto() : startAuto(); });
-  els.read.addEventListener('click', function(){
-    if (S.speaking) stopSpeak(); else speak(currentReadText());
+
+  /* ▶ : 전체 연속 읽어주기 / ❚❚ : 일시정지 / ▶ : 이어 읽기 */
+  els.auto.addEventListener('click', function(){
+    if (!S.play.on) rdStart();
+    else if (S.play.paused) rdResume();
+    else rdPause();
   });
+  els.read.addEventListener('click', function(){
+    if (S.play.on || S.speaking){ rdStop(); sCancel(); return; }
+    readOnce();
+  });
+  if (els.rsStop) els.rsStop.addEventListener('click', function(){ rdStop(); });
+
   els.siteBack.addEventListener('click', function(){
     hideSite();
     App.setSel(null);
     App.restoreCam();
+    renderCard();
+    cardRestore();          // 보던 자리로 되돌아간다
   });
   els.cmpGo.addEventListener('click', function(){
     var go = els.cmpGo.dataset.go;
@@ -7083,14 +7562,16 @@ var App = (function(){
       App.setAnimStage(an.stage);
     } else {
       App.playAnim();
+      S.lastAnimPlaying = true;
+      if (an.kind === 'routes') { S.lastAnimStage = 0; animFocus(0); }
     }
     renderAnim();
   });
 
   document.addEventListener('keydown', function(e){
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if (e.key === 'ArrowRight') select(S.idx + 1, true);
-    else if (e.key === 'ArrowLeft') select(S.idx - 1, true);
+    if (e.key === 'ArrowRight') stepNext();
+    else if (e.key === 'ArrowLeft') stepPrev();
   });
 
   /* 이어 보기 단계 표시 동기화 */
@@ -7098,10 +7579,12 @@ var App = (function(){
     var an = App.animInfo();
     if (!an) return;
     if (an.stage !== S.lastAnimStage || an.playing !== S.lastAnimPlaying){
+      var moved = (an.stage !== S.lastAnimStage);
       S.lastAnimStage = an.stage;
       S.lastAnimPlaying = an.playing;
       setStepper(an.stage);
       els.impactPlay.textContent = animPlayLabel(an);
+      if (moved && an.playing) animFocus(an.stage);
     }
   }, 150);
 
@@ -7110,6 +7593,8 @@ var App = (function(){
 
   /* ---------- 시작 ---------- */
   App.onSite(function(site){
+    if (S.play.on) rdStop();
+    cardRemember();
     showSite(site);
     var pins = MODES[S.mode].steps[S.idx].pins || [];
     for (var i=0;i<pins.length;i++){
