@@ -5648,7 +5648,7 @@ var App = (function(){
   function reliefKey(a, plateMode){
     var k = [st.mode, st.idx, reliefMa().toFixed(2), st.zoom.toFixed(4),
              st.lat.toFixed(4), st.lon.toFixed(4), cx.toFixed(1), cy.toFixed(1), R.toFixed(2),
-             W, H, a.toFixed(3), plateMode ? 1 : 0, (st.zoom > 2.2 ? 75 : 50),
+             W, H, a.toFixed(3), plateMode ? 1 : 0, (st.zoom > 2.2 ? 80 : 70),
              (vis.land[0]|0) + ',' + (vis.land[1]|0) + ',' + (vis.land[2]|0)].join('|');
     if (plateMode){
       for (var i=0;i<PLATE_KEYS.length;i++){
@@ -5662,7 +5662,7 @@ var App = (function(){
   function drawReliefPlates(a){
     var key = reliefKey(a, true);
     if (key !== RLKEY){
-      var c2 = reliefTarget(st.zoom > 2.2 ? .75 : .5);
+      var c2 = reliefTarget(st.zoom > 2.2 ? .8 : .7);
       var ma = reliefMa();
       var set = (st.zoom < 1.3) ? PLATE_C : PLATE;
       var keys = Object.keys(set);
@@ -5679,7 +5679,7 @@ var App = (function(){
   function drawReliefGeo(a){
     var key = reliefKey(a, false);
     if (key !== RLKEY){
-      var c2 = reliefTarget(st.zoom > 2.2 ? .75 : .5);
+      var c2 = reliefTarget(st.zoom > 2.2 ? .8 : .7);
       drawReliefBands(c2, camMat(), a, reliefMa(), vis.land, null);
       RLKEY = key;
     }
