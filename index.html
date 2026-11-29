@@ -6556,9 +6556,9 @@ window.createSection = function(cvs){
     var dep = ramp(t, 105, 35);        // 쌓인 정도
     var up  = ramp(t, 32, 6);          // 융기·기울기
     var ero = ramp(t, 14, 0);          // 침식
-    var tilt = 0.12 + 0.85*up;
+    var tilt = 0.12 + 0.60*up;
     var pileBase = -0.50;
-    var pileTop = -0.28 + 0.30*dep + 0.26*up;
+    var pileTop = -0.32 + 0.28*dep + 0.22*up;
     var xSplit = 0.600;
     var i, x, u;
 
