@@ -453,7 +453,7 @@ body.lb-open{overflow:hidden}
         </div>
         <div id="platePlay" class="plateplay" hidden>
           <button class="playbtn plate" id="platePlayBtn">▶ 판 이동 보기</button>
-          <span class="platehelp">5억 년 전부터 오늘까지 대륙이 움직인 길을 이어서 봐요</span>
+          <span class="platehelp">지금 보는 시대부터 오늘까지 대륙이 움직인 길을 이어서 봐요</span>
         </div>
         <div class="pinlist" id="pinList">
           <div class="pinhead"><span id="pinHeadLab">📍 이 시대, 눌러서 찾아가요</span><span id="pinCount"></span></div>
@@ -2943,6 +2943,95 @@ var ICE_SHEETS = [
 ];
 
 /* =========================================================
+   지형 고도 — 산맥 능선 · 고원 · 구릉 (경량 손수 놓은 자료)
+   · w  : 산맥 띠의 반폭(경도 도)  · h : 다 자랐을 때의 높이(0~1)
+   · sn : 만년설 봉우리            · k : [[백만 년 전, 높이 비율], ...]
+   · p  : [위도, 경도] 점들  · pl : 어느 판에 붙어 움직이는지
+   외부 요청 없이 파일 안에 들어 있다.
+   ========================================================= */
+var RELIEF_RANGES = [
+{"n":"히말라야","pl":"india","w":0.95,"h":1,"sn":1,"k":[[700,0],[65,0],[50,0.08],[35,0.35],[20,0.62],[10,0.85],[0,1]],"p":[[30.9,80],[29.2,82.6],[28.1,84.6],[27.9,86.8],[27.8,88.5],[28.2,91],[29.4,94.2]]},
+{"n":"서히말라야","pl":"india","w":0.8,"h":1,"sn":1,"k":[[700,0],[65,0],[50,0.08],[35,0.35],[20,0.62],[10,0.85],[0,1]],"p":[[35.6,74.3],[34.6,76.8],[33.2,79]]},
+{"n":"카라코람","pl":"china","w":0.45,"h":1,"sn":1,"k":[[700,0],[60,0],[45,0.1],[30,0.4],[15,0.7],[0,1]],"p":[[36,77],[35.6,78.4]]},
+{"n":"카슈미르 산맥","pl":"india","w":0.4,"h":0.95,"sn":1,"k":[[700,0],[60,0],[45,0.1],[30,0.4],[15,0.7],[0,1]],"p":[[36.2,74.4],[35.7,76.2]]},
+{"n":"힌두쿠시","pl":"baltica","w":0.5,"h":0.8,"sn":1,"k":[[700,0],[55,0],[35,0.15],[18,0.55],[0,1]],"p":[[34.6,69.2],[35.6,71],[36.2,72.6]]},
+{"n":"파미르","pl":"baltica","w":0.45,"h":0.9,"sn":1,"k":[[700,0],[55,0],[40,0.15],[25,0.5],[10,0.8],[0,1]],"p":[[37.6,72.2],[38.4,74.2]]},
+{"n":"쿤룬","pl":"china","w":0.7,"h":0.8,"sn":1,"k":[[700,0],[60,0],[40,0.25],[20,0.55],[0,1]],"p":[[36.2,76.5],[36.6,82],[35.8,88],[36.2,93],[35.6,97]]},
+{"n":"치롄 산맥","pl":"china","w":0.4,"h":0.62,"sn":1,"k":[[700,0],[60,0],[30,0.3],[10,0.7],[0,1]],"p":[[38.3,95],[38,98],[37.4,100.5],[36.9,102.4]]},
+{"n":"톈산","pl":"siberia","w":0.7,"h":0.85,"sn":1,"k":[[700,0],[70,0],[40,0.2],[20,0.6],[0,1]],"p":[[42,70.6],[43,75],[42.6,80],[43.2,84.5],[44,88]]},
+{"n":"알타이","pl":"china","w":0.5,"h":0.6,"sn":0,"k":[[700,0],[70,0],[40,0.25],[0,1]],"p":[[50.5,85.5],[48.5,88.5],[46.5,91.5],[45.2,94]]},
+{"n":"사얀","pl":"siberia","w":0.45,"h":0.5,"sn":0,"k":[[700,0],[70,0],[40,0.3],[0,1]],"p":[[53,92],[51.5,96],[50.6,99]]},
+{"n":"자그로스","pl":"baltica","w":0.6,"h":0.62,"sn":0,"k":[[700,0],[60,0],[35,0.2],[15,0.6],[0,1]],"p":[[27.6,52.4],[30.5,49.5],[33.5,47],[36,45],[37.4,43.6]]},
+{"n":"엘부르즈","pl":"baltica","w":0.35,"h":0.55,"sn":0,"k":[[700,0],[60,0],[30,0.3],[10,0.7],[0,1]],"p":[[36.6,51],[36.2,53.5],[36,56]]},
+{"n":"코카서스","pl":"baltica","w":0.4,"h":0.7,"sn":1,"k":[[700,0],[60,0],[30,0.3],[10,0.7],[0,1]],"p":[[41.8,42],[42.6,43.5],[42.2,46.5],[41.5,48]]},
+{"n":"우랄 산맥","pl":"baltica","w":0.5,"h":0.45,"sn":0,"k":[[700,0],[380,0.15],[300,0.7],[250,1],[150,0.75],[0,0.42]],"p":[[68,66],[65,60.5],[62,59.5],[59,59],[56,58.5],[52,58],[50.6,57.5]]},
+{"n":"친링","pl":"china","w":0.45,"h":0.45,"sn":0,"k":[[700,0],[120,0],[60,0.25],[25,0.65],[0,1]],"p":[[34.2,105],[34,108],[33.6,111]]},
+{"n":"난링","pl":"china","w":0.4,"h":0.35,"sn":0,"k":[[700,0],[120,0],[60,0.3],[0,1]],"p":[[25.5,110.5],[25,113.5],[24.6,116]]},
+{"n":"타이항","pl":"china","w":0.3,"h":0.4,"sn":0,"k":[[700,0],[120,0],[50,0.3],[0,1]],"p":[[39.4,113.6],[37.5,113.8],[35.6,113.5]]},
+{"n":"대싱안링","pl":"china","w":0.4,"h":0.4,"sn":0,"k":[[700,0],[140,0],[60,0.3],[20,0.7],[0,1]],"p":[[51,122],[47.5,120.5],[44,119.5],[42,118]]},
+{"n":"백두대간","pl":"china","w":0.24,"h":0.46,"sn":0,"k":[[700,0],[140,0],[40,0.4],[0,1]],"p":[[41.8,128.2],[40.5,128.3],[39,127.6],[37.8,128.6],[36.5,128.2],[35.5,127.9],[34.9,127.5]]},
+{"n":"일본 알프스","pl":"china","w":0.28,"h":0.55,"sn":1,"k":[[700,0],[120,0],[50,0.3],[20,0.7],[0,1]],"p":[[38.5,140],[36.5,137.8],[35.3,138.2],[34.8,137.8]]},
+{"n":"안남 산맥","pl":"china","w":0.3,"h":0.4,"sn":0,"k":[[700,0],[120,0],[50,0.3],[0,1]],"p":[[20,104.5],[17,106],[14,108]]},
+{"n":"자바 화산","pl":"china","w":0.2,"h":0.45,"sn":0,"k":[[700,0],[120,0],[40,0.3],[10,0.7],[0,1]],"p":[[-7,107],[-7.6,110],[-7.9,112.5]]},
+{"n":"알프스","pl":"baltica","w":0.55,"h":0.78,"sn":1,"k":[[700,0],[60,0],[35,0.15],[20,0.5],[8,0.8],[0,1]],"p":[[45.5,6.5],[46.2,8.5],[46.8,10.5],[47.2,12.5],[46.5,14.5],[46,16]]},
+{"n":"피레네","pl":"baltica","w":0.3,"h":0.5,"sn":0,"k":[[700,0],[80,0],[40,0.4],[0,1]],"p":[[43,-1.5],[42.8,0.5],[42.6,2.5]]},
+{"n":"아펜니노","pl":"baltica","w":0.25,"h":0.42,"sn":0,"k":[[700,0],[100,0],[40,0.4],[0,1]],"p":[[44,10.5],[42.8,12.5],[41,14.5],[40.2,15.6]]},
+{"n":"카르파티아","pl":"baltica","w":0.45,"h":0.45,"sn":0,"k":[[700,0],[60,0],[25,0.4],[0,1]],"p":[[49.5,21.5],[47.8,24.5],[46,25.5],[45.3,23.5]]},
+{"n":"발칸","pl":"baltica","w":0.3,"h":0.4,"sn":0,"k":[[700,0],[120,0],[50,0.35],[0,1]],"p":[[43.5,23],[42,25],[41,26]]},
+{"n":"디나르","pl":"baltica","w":0.25,"h":0.45,"sn":0,"k":[[700,0],[120,0],[50,0.35],[0,1]],"p":[[45.8,14],[43.5,17.5],[41.6,20.5]]},
+{"n":"스칸디나비아","pl":"baltica","w":0.6,"h":0.55,"sn":1,"k":[[700,0],[460,0.2],[400,0.9],[300,0.7],[0,0.45]],"p":[[58.5,6.5],[62,8],[65.5,14],[68.5,18.5],[70,24]]},
+{"n":"스코틀랜드","pl":"baltica","w":0.3,"h":0.35,"sn":0,"k":[[700,0],[440,0.2],[380,0.9],[250,0.5],[0,0.3]],"p":[[57.6,-4.5],[56.5,-3.6],[55.4,-3.2]]},
+{"n":"아틀라스","pl":"africa","w":0.5,"h":0.55,"sn":0,"k":[[700,0],[70,0],[40,0.3],[15,0.7],[0,1]],"p":[[30.6,-8],[32.5,-5],[34,-1],[35.5,3],[36,7.5]]},
+{"n":"동아프리카 리프트","pl":"africa","w":0.45,"h":0.62,"sn":1,"k":[[700,0],[40,0],[20,0.35],[8,0.7],[0,1]],"p":[[12.5,39.5],[9,38.5],[5,37],[1,36],[-3,35.5],[-6,35],[-9,34]]},
+{"n":"드라켄스버그","pl":"africa","w":0.3,"h":0.45,"sn":0,"k":[[700,0],[200,0],[100,0.4],[0,0.6]],"p":[[-24.5,29.5],[-27.5,29.5],[-30,28.5],[-31.4,27.5]]},
+{"n":"아하가르","pl":"africa","w":0.25,"h":0.35,"sn":0,"k":[[700,0],[200,0],[60,0.4],[0,0.7]],"p":[[23.8,5.8],[22.2,9.5],[20.6,13]]},
+{"n":"티베스티","pl":"africa","w":0.2,"h":0.32,"sn":0,"k":[[700,0],[100,0],[40,0.4],[0,0.7]],"p":[[21.5,17],[20.6,18.6]]},
+{"n":"로키","pl":"na","w":1.15,"h":0.88,"sn":1,"k":[[700,0],[200,0],[150,0.06],[100,0.2],[65,0.42],[35,0.72],[0,1]],"p":[[61,-137],[57,-126],[53,-119],[49,-115],[45,-112],[41,-109.5],[38,-107],[35.6,-106]]},
+{"n":"캐스케이드","pl":"na","w":0.35,"h":0.82,"sn":1,"k":[[700,0],[120,0],[60,0.3],[20,0.7],[0,1]],"p":[[49.2,-121.3],[46,-121.7],[43,-122.1],[41.2,-122.2]]},
+{"n":"시에라네바다","pl":"na","w":0.3,"h":0.72,"sn":1,"k":[[700,0],[150,0],[80,0.3],[30,0.7],[0,1]],"p":[[40,-120.4],[38,-119.4],[36.2,-118.4]]},
+{"n":"코스트 산맥","pl":"na","w":0.3,"h":0.45,"sn":0,"k":[[700,0],[150,0],[60,0.4],[0,1]],"p":[[48,-121.5],[45,-123],[40,-123.4],[35.2,-120.5]]},
+{"n":"애팔래치아","pl":"na","w":1,"h":0.6,"sn":0,"k":[[700,0],[480,0.1],[430,0.55],[330,1],[200,0.8],[0,0.32]],"p":[[47.4,-67],[45,-70.5],[42.5,-74.5],[40,-77.5],[37.5,-80.5],[35,-83],[33.2,-86]]},
+{"n":"안데스","pl":"sa","w":1,"h":0.92,"sn":1,"k":[[700,0],[250,0],[180,0.08],[120,0.25],[65,0.55],[30,0.8],[10,0.95],[0,1]],"p":[[-8,-77.5],[-12,-74.5],[-16,-71],[-20,-68.5],[-24,-67.5],[-28,-69],[-32,-70],[-37,-71],[-42,-72],[-47,-73],[-52,-73.5]]},
+{"n":"그레이트디바이딩","pl":"australia","w":0.6,"h":0.42,"sn":0,"k":[[700,0],[300,0.3],[250,0.6],[0,0.4]],"p":[[-17,145],[-20,147],[-24,149],[-28,150.5],[-32,151],[-35,148.5],[-37,146.5]]},
+{"n":"뉴기니","pl":"australia","w":0.4,"h":0.62,"sn":1,"k":[[700,0],[60,0],[25,0.3],[8,0.7],[0,1]],"p":[[-4,138],[-4.5,141],[-5.5,144.5],[-6.5,147.5]]},
+{"n":"뉴질랜드","pl":"australia","w":0.22,"h":0.62,"sn":1,"k":[[700,0],[50,0],[25,0.3],[10,0.7],[0,1]],"p":[[-38,175.5],[-39.5,176],[-42,172.5],[-44.5,168.5]]},
+{"n":"남극 횡단 산맥","pl":"antarctica","w":0.8,"h":0.6,"sn":1,"k":[[700,0],[200,0],[100,0.4],[0,0.8]],"p":[[-84,160],[-85.5,120],[-86,60],[-84,0],[-80.5,-60]]},
+{"n":"남극 반도","pl":"antarctica","w":0.3,"h":0.62,"sn":1,"k":[[700,0],[100,0],[50,0.35],[0,0.9]],"p":[[-70,-63],[-72,-63.5],[-74,-64]]}
+];
+var RELIEF_AREAS = [
+{"n":"티베트 고원","pl":"china","h":0.92,"sn":0,"k":[[700,0],[65,0],[50,0.1],[35,0.45],[20,0.7],[8,0.9],[0,1]],"p":[[35.6,80.4],[36.1,86],[35.6,92],[34.6,98],[31.6,99.4],[29,97],[28.1,92],[28.6,86],[30.6,81],[33.2,80.5]]},
+{"n":"에티오피아 고원","pl":"africa","h":0.72,"sn":0,"k":[[700,0],[60,0],[35,0.3],[15,0.7],[0,1]],"p":[[13,37.5],[13.5,40.5],[10,41],[7,39],[6.5,36],[9,35]]},
+{"n":"콜로라도 고원","pl":"na","h":0.75,"sn":0,"k":[[700,0],[120,0],[60,0.25],[30,0.6],[10,0.85],[0,1]],"p":[[39.5,-111.5],[40,-108.5],[37.5,-107.5],[35.5,-110],[36.5,-113]]},
+{"n":"멕시코 고원","pl":"na","h":0.66,"sn":0,"k":[[700,0],[60,0],[30,0.35],[10,0.7],[0,1]],"p":[[24.5,-104.5],[26.5,-102.5],[22,-99.5],[19.2,-100.2],[19.6,-103.5]]},
+{"n":"알티플라노","pl":"sa","h":0.86,"sn":1,"k":[[700,0],[70,0],[40,0.2],[20,0.6],[8,0.85],[0,1]],"p":[[-16,-68.5],[-19,-67.5],[-22,-67],[-21,-70],[-17.5,-70]]},
+{"n":"브라질 고원","pl":"sa","h":0.5,"sn":0,"k":[[700,0],[100,0],[60,0.3],[0,1]],"p":[[-9,-46],[-14,-44.5],[-19,-44.5],[-23,-46.5],[-22,-50],[-16,-51],[-11,-50]]},
+{"n":"기아나 고원","pl":"sa","h":0.45,"sn":0,"k":[[700,0],[110,0],[60,0.35],[0,1]],"p":[[4.5,-62],[5.5,-58.5],[3,-55.5],[1.2,-59]]},
+{"n":"이란 고원","pl":"baltica","h":0.6,"sn":0,"k":[[700,0],[60,0],[35,0.2],[15,0.6],[0,1]],"p":[[36.5,50],[34,54],[30,58],[28.2,54],[30.2,49]]},
+{"n":"아나톨리아 고원","pl":"baltica","h":0.55,"sn":0,"k":[[700,0],[70,0],[40,0.2],[15,0.6],[0,1]],"p":[[39.5,32],[40,37],[38.5,42],[37.2,38],[37.8,33]]},
+{"n":"몽골 고원","pl":"china","h":0.55,"sn":0,"k":[[700,0],[60,0],[35,0.3],[0,1]],"p":[[49,88],[49.5,100],[49,110],[45.5,118],[41.5,112],[40.5,100],[43,90]]},
+{"n":"카자흐 구릉","pl":"siberia","h":0.34,"sn":0,"k":[[700,0],[80,0],[40,0.3],[0,1]],"p":[[51,62],[52,72],[47,78],[43.5,76],[44,66]]},
+{"n":"시베리아 고원","pl":"siberia","h":0.4,"sn":0,"k":[[700,0],[200,0],[80,0.35],[0,1]],"p":[[70,100],[71,120],[65,125],[60,115],[62,100]]},
+{"n":"호주 서부 고원","pl":"australia","h":0.34,"sn":0,"k":[[700,0],[200,0],[80,0.4],[0,1]],"p":[[-20,120],[-22,132],[-28,134],[-31,126],[-30,118],[-24,115]]},
+{"n":"데칸 고원","pl":"india","h":0.45,"sn":0,"k":[[700,0],[80,0],[40,0.35],[0,1]],"p":[[22,74.5],[21,79],[17,80],[13.5,77.5],[16,75],[19.5,74]]},
+{"n":"그린란드 빙상","pl":"na","h":1,"sn":0,"ice":1,"k":[[700,0],[30,0],[3,0.15],[0,1]],"p":[[62,-44],[67,-40],[75,-32],[80,-42],[80,-58],[76,-68],[69,-52],[65,-48]]},
+{"n":"아마존 저지","pl":"sa","h":0.3,"sn":0,"low":1,"k":[[700,0],[0,1]],"p":[[-2,-70],[-4,-60],[-8,-58],[-10,-65],[-6,-72]]},
+{"n":"콩고 분지","pl":"africa","h":0.28,"sn":0,"low":1,"k":[[700,0],[0,1]],"p":[[2,18],[3,26],[-2,27],[-5,22],[-3,16]]},
+{"n":"서시베리아 평원","pl":"siberia","h":0.26,"sn":0,"low":1,"k":[[700,0],[0,1]],"p":[[66,68],[68,78],[64,84],[58,82],[57,72]]},
+{"n":"미시시피 저지","pl":"na","h":0.26,"sn":0,"low":1,"k":[[700,0],[0,1]],"p":[[38,-91],[36,-90],[31,-91],[30,-94],[33,-95],[36,-94]]}
+];
+var RELIEF_HILLS = [
+{"pl":"baltica","p":[[52,-1],[54.5,-2.5],[56,-5],[50.5,2],[48.5,3.5],[49.5,7.5],[50.5,9],[48.5,16],[43.5,-6],[42,-7.5],[45,11.5]]},
+{"pl":"na","p":[[35,-92],[36.5,-88],[34.5,-84],[39,-92.5],[32,-100],[30.5,-98],[33.5,-112],[44,-72],[46,-68],[38.5,-79.5]]},
+{"pl":"sa","p":[[-20,-42],[-22,-44],[-8,-36],[-6,-42],[-25,-49],[3,-65],[8,-62]]},
+{"pl":"africa","p":[[12,-2],[8,-5],[6,5],[4,20],[-2,22],[-12,25],[-28,24],[-22,18],[16,8],[31,35]]},
+{"pl":"china","p":[[36,109],[30,107],[27,112],[33,116],[38,110],[24,102],[37.5,127],[35,126.5],[41,124],[43.5,129]]},
+{"pl":"australia","p":[[-20,140],[-26,144],[-30,146],[-14,142],[-34,148],[-17,128]]},
+{"pl":"siberia","p":[[58,102],[62,110],[68,95],[56,85]]},
+{"pl":"arabia","p":[[25,45],[18,45],[14,44],[33,47]]},
+{"pl":"india","p":[[22,76],[16,74],[12,77],[26,72]]}
+];
+
+/* =========================================================
    DATA — 🌍 지구의 역사 (하나로 이어진 시계열)
    원시 지구 → 대륙 이동 → 고생물 → 만들어진 지형 → 인류의 여행을
    시간 순서대로 한 줄로 이었습니다.
@@ -4991,7 +5080,6 @@ var App = (function(){
   var TOUR_SEG = [4300, 3700, 4300, 3700, 4300, 4900];   // 구간별 재생 시간(ms)
 
   var TOUR = null;          // 진행 중이면 { t, lastStep, lastLabel }
-  var TOUR_VEC = null;      // 판별 시대 회전벡터
 
   function qLog(q){
     var w = clamp(q[0], -1, 1);
@@ -5023,13 +5111,24 @@ var App = (function(){
     }
     return out;
   }
-  function tourBuild(){
-    TOUR_VEC = {};
+  /* 재생할 시대 목록(keys)만큼 판마다 회전벡터를 만든다 */
+  function tourBuild(keys){
+    var V = {};
     for (var i=0;i<PLATE_KEYS.length;i++){
       var key = PLATE_KEYS[i], arr = [];
-      for (var e=0;e<TOUR_KEYS.length;e++) arr.push(qLog(eraQuat(key, TOUR_KEYS[e].era, PLATE)));
-      TOUR_VEC[key] = arr;
+      for (var e=0;e<keys.length;e++) arr.push(qLog(eraQuat(key, keys[e].era, PLATE)));
+      V[key] = arr;
     }
+    return V;
+  }
+  /* 지금 보고 있는 시대에서 출발할 자리 (판 이동 보기 시작 지점)
+     · 오늘날(마지막) 이거나 초기 지구(idx<3)면 캄브리아기부터
+     · 그 밖에는 지금 시대와 같거나 바로 앞선 시대부터 */
+  function tourStartIndex(idx){
+    if (typeof idx !== 'number' || idx < 3 || idx >= 10) return 0;
+    var best = 0;
+    for (var i=0;i<TOUR_KEYS.length;i++){ if (TOUR_KEYS[i].step <= idx) best = i; }
+    return best;
   }
   /* 연대 표기 — '약 5억 4천만 년 전' / '약 6,600만 년 전' / '지금' */
   function maText(ma){
@@ -5051,14 +5150,15 @@ var App = (function(){
   }
   function tourInfo(){
     if (!TOUR) return null;
+    var seg = TOUR.seg, keys = TOUR.keys;
     var t = TOUR.t, acc = 0, i = 0;
-    for (; i < TOUR_SEG.length; i++){
-      if (t < acc + TOUR_SEG[i]) break;
-      acc += TOUR_SEG[i];
+    for (; i < seg.length; i++){
+      if (t < acc + seg[i]) break;
+      acc += seg[i];
     }
-    i = Math.min(i, TOUR_SEG.length - 1);
-    var u = clamp((t - acc) / TOUR_SEG[i], 0, 1);
-    var a = TOUR_KEYS[i], b = TOUR_KEYS[i + 1];
+    i = Math.min(i, seg.length - 1);
+    var u = clamp((t - acc) / seg[i], 0, 1);
+    var a = keys[i], b = keys[i + 1];
     var ma = a.ma + (b.ma - a.ma) * u;
     var shown = (u > 0.55 ? b : a);
     return { i:i, u:u, ma:ma, step:shown.step,
@@ -5067,24 +5167,26 @@ var App = (function(){
   }
   function updateTour(dt){
     if (!TOUR) return;
+    var seg = TOUR.seg;
     TOUR.t += dt;
     var total = 0;
-    for (var s=0;s<TOUR_SEG.length;s++) total += TOUR_SEG[s];
+    for (var s=0;s<seg.length;s++) total += seg[s];
     if (TOUR.t >= total){
       tourFinish();
       return;
     }
     var acc = 0, i = 0;
-    for (; i < TOUR_SEG.length; i++){
-      if (TOUR.t < acc + TOUR_SEG[i]) break;
-      acc += TOUR_SEG[i];
+    for (; i < seg.length; i++){
+      if (TOUR.t < acc + seg[i]) break;
+      acc += seg[i];
     }
-    var u = clamp((TOUR.t - acc) / TOUR_SEG[i], 0, 1);
+    i = Math.min(i, seg.length - 1);
+    var u = clamp((TOUR.t - acc) / seg[i], 0, 1);
     for (var k=0;k<PLATE_KEYS.length;k++){
       var key = PLATE_KEYS[k];
-      st.plateQ[key] = qExp(tourVec(TOUR_VEC[key], i, u));
+      st.plateQ[key] = qExp(tourVec(TOUR.vec[key], i, u));
     }
-    st.plateEra = TOUR_KEYS[i].era;
+    st.plateEra = TOUR.keys[i].era;
     var info = tourInfo();
     if (info.step !== TOUR.lastStep){
       TOUR.lastStep = info.step;
@@ -5311,6 +5413,291 @@ var App = (function(){
     return !!(sp && sp.anim && st.animStage >= (sp.anim.stages || []).length - 1);
   }
 
+  /* ---------- 지형 고도 (산맥 능선 · 고원 · 구릉) ----------
+     땅을 한 가지 색으로만 칠하면 높낮이가 보이지 않는다. 손으로 놓은
+     산맥 능선과 고원·구릉 자료를 그 시대의 높이만큼 키워 그려서
+     지구본이 지형도처럼 보이게 한다. 자료는 파일 안에 들어 있고(외부
+     요청 0), 점 수가 적어 60fps 를 지킨다. */
+  var REL = null;
+  function reliefData(){
+    if (REL) return REL;
+    REL = { ranges:[], areas:[], hills:[] };
+    function vec(lat, lon){
+      var a = lat*D2R, b = lon*D2R, c = Math.cos(a);
+      return [c*Math.sin(b), Math.sin(a), c*Math.cos(b)];
+    }
+    function build(o){
+      var n = o.p.length;
+      var vx = new Float32Array(n), vy = new Float32Array(n), vz = new Float32Array(n);
+      var sx = 0, sy = 0, sz = 0;
+      for (var i=0;i<n;i++){
+        var v = vec(o.p[i][0], o.p[i][1]);
+        vx[i] = v[0]; vy[i] = v[1]; vz[i] = v[2];
+        sx += v[0]; sy += v[1]; sz += v[2];
+      }
+      var L = Math.sqrt(sx*sx + sy*sy + sz*sz) || 1;
+      return { n:o.n, pl:o.pl, w:o.w || 0, h:o.h, sn:!!o.sn, k:o.k,
+               ice:!!o.ice, low:!!o.low,
+               cnt:n, vx:vx, vy:vy, vz:vz, cx:sx/L, cy:sy/L, cz:sz/L };
+    }
+    (typeof RELIEF_RANGES !== 'undefined' ? RELIEF_RANGES : []).forEach(function(o){ REL.ranges.push(build(o)); });
+    (typeof RELIEF_AREAS !== 'undefined' ? RELIEF_AREAS : []).forEach(function(o){ REL.areas.push(build(o)); });
+    (typeof RELIEF_HILLS !== 'undefined' ? RELIEF_HILLS : []).forEach(function(h){
+      var n = h.p.length;
+      var vx = new Float32Array(n), vy = new Float32Array(n), vz = new Float32Array(n);
+      for (var i=0;i<n;i++){
+        var v = vec(h.p[i][0], h.p[i][1]);
+        vx[i] = v[0]; vy[i] = v[1]; vz[i] = v[2];
+      }
+      REL.hills.push({ pl:h.pl, cnt:n, vx:vx, vy:vy, vz:vz });
+    });
+    return REL;
+  }
+  /* 시대별 높이 비율 — k 를 연대(백만 년 전)로 이어 읽는다 */
+  function reliefUpl(k, ma){
+    if (!k || !k.length) return 1;
+    if (ma >= k[0][0]) return k[0][1];
+    for (var i=1;i<k.length;i++){
+      if (ma >= k[i][0]){
+        var a = k[i-1], b = k[i], d = (a[0] - b[0]) || 1;
+        return a[1] + (b[1] - a[1]) * ((a[0] - ma) / d);
+      }
+    }
+    return k[k.length-1][1];
+  }
+  /* 지금 화면이 어느 연대인지 (판 이동 재생 중에는 프레임마다 이어진다) */
+  function reliefMa(){
+    if (TOUR){ var info = tourInfo(); return info ? info.ma : 0; }
+    var yr = curStepDef().yearNum;
+    return (typeof yr === 'number' && yr < 0) ? -yr/1e6 : 0;
+  }
+  /* 높이에 따른 색 — 황토 → 진갈색 */
+  function reliefTone(t, land){
+    var c1 = mixC(land, [200,170,112], .70);
+    var c2 = mixC(land, [164,122,76], .82);
+    var c3 = mixC(land, [104,84,64], .90);
+    if (t <= .34) return mixC(c1, c2, t/.34);
+    if (t <= .70) return mixC(c2, c3, (t-.34)/.36);
+    return c3;
+  }
+  /* 고원·구릉 바탕 — 땅보다 밝은 황토 (넓게 칠해도 지도처럼 보이게) */
+  function reliefAreaTone(k, land){
+    return mixC(land, [232,206,150], .52 + .36*k);
+  }
+  var RBUF = null;
+  function rbuf(n){
+    if (!RBUF || RBUF.x.length < n){
+      var m = n + 8;
+      RBUF = { x:new Float32Array(m), y:new Float32Array(m), z:new Float32Array(m) };
+    }
+    return RBUF;
+  }
+  /* 행렬 m 으로 점을 화면에 — 지구 뒤쪽은 null */
+  function projRel(m, vx, vy, vz, push, out){
+    var x = m[0]*vx + m[1]*vy + m[2]*vz;
+    var y = m[3]*vx + m[4]*vy + m[5]*vz;
+    var z = m[6]*vx + m[7]*vy + m[8]*vz;
+    if (z <= 0.02 && !push) return null;
+    if (z <= 0.02){
+      var r = Math.sqrt(x*x + y*y) || 1;
+      x /= r; y /= r; z = 0;
+    }
+    out.x = cx + R*x; out.y = cy - R*y; out.z = z;
+    return out;
+  }
+  /* 산맥 한 줄 — 봉우리를 겹겹이 이어 붙인 사슬 (지도책의 산맥 표시) */
+  function reliefRun(B, a, b, lw, tone, alpha, k, sn, seed){
+    var i, x, y;
+    if (b - a < 2) return;
+    var dark = mixC(tone, [44,30,18], .55);
+    var step = Math.max(2.6, lw*.86);
+    var run = 0, idx = 0, peaks = [];
+    for (i=a; i<b-1; i++){
+      var dx = B.x[i+1]-B.x[i], dy = B.y[i+1]-B.y[i];
+      var L = Math.sqrt(dx*dx + dy*dy);
+      if (L < 0.001) continue;
+      var tx = dx/L, ty = dy/L;
+      for (var d = (step - run % step) % step; d < L; d += step){
+        var t = d/L, px = B.x[i] + dx*t, py = B.y[i] + dy*t;
+        var r1 = Math.abs(Math.sin(idx*12.9898 + seed*7.13)*43758.5453) % 1;
+        var r2 = Math.abs(Math.sin(idx*4.1414 + seed*3.71)*23421.631) % 1;
+        var h = lw*(.72 + .62*r1);
+        peaks.push([px, py, tx, ty, h, r2]);
+        idx++;
+      }
+      run += L;
+    }
+    if (!peaks.length) return;
+    if (lw >= 2.2){
+      /* 봉우리 사슬 */
+      ctx.beginPath();
+      for (i=0;i<peaks.length;i++){
+        var q = peaks[i], bw = lw*(.74 + .26*q[5]);
+        ctx.moveTo(q[0] - q[2]*bw, q[1] - q[3]*bw);
+        ctx.lineTo(q[0] + q[2]*bw, q[1] + q[3]*bw);
+        ctx.lineTo(q[0] - lw*(.18 + .30*q[5]), q[1] - q[4]);
+        ctx.closePath();
+      }
+      ctx.fillStyle = rgba(tone, .82*alpha);
+      ctx.fill();
+      /* 봉우리 밑을 잇는 능선 — 사슬이 땅에 붙어 있게 */
+      ctx.beginPath();
+      for (i=a;i<b;i++){ x = B.x[i]; y = B.y[i]; if (i===a) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.lineWidth = Math.max(.9, lw*.22);
+      ctx.strokeStyle = rgba(dark, .55*alpha);
+      ctx.stroke();
+      /* 만년설 — 봉우리 꼭대기 */
+      if (sn && k > .50){
+        var sf = clamp((k - .50)/.40, 0, 1);
+        ctx.beginPath();
+        for (i=0;i<peaks.length;i++){
+          var q3 = peaks[i];
+          if (i % 2) continue;
+          var bw3 = lw*(.62 + .34*q3[5]);
+          ctx.moveTo(q3[0] - q3[2]*bw3*.30, q3[1] - q3[3]*bw3*.30);
+          ctx.lineTo(q3[0] - lw*(.18 + .30*q3[5]), q3[1] - q3[4]);
+          ctx.lineTo(q3[0] + q3[2]*bw3*.19, q3[1] + q3[3]*bw3*.19);
+          ctx.closePath();
+        }
+        ctx.fillStyle = 'rgba(252,254,255,'+(.84*sf*alpha)+')';
+        ctx.fill();
+      }
+    } else {
+      /* 아주 멀리서는 가는 능선 하나로 */
+      ctx.beginPath();
+      for (i=a;i<b;i++){ x = B.x[i]; y = B.y[i]; if (i===a) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.lineWidth = Math.max(1, lw*.7);
+      ctx.strokeStyle = rgba(mixC(tone, [60,42,26], .5), .60*alpha);
+      ctx.stroke();
+    }
+  }
+  function drawReliefRanges(m, alpha, ma, land, only){
+    var D = reliefData(), lw, k, tone;
+    var B = rbuf(64);
+    for (var i=0;i<D.ranges.length;i++){
+      var b = D.ranges[i];
+      if (only && b.pl !== only) continue;
+      k = clamp(b.h * reliefUpl(b.k, ma), 0, 1);
+      if (k < .045) continue;
+      lw = clamp(R * b.w * D2R * 2 * (.72 + .62*k), 1.5, Math.min(13, R*.11));
+      tone = reliefTone(k, land);
+      if (B.x.length < b.cnt) B = rbuf(b.cnt);
+      var cnt = 0, p = { x:0, y:0, z:0 };
+      for (var j=0;j<b.cnt;j++){
+        if (!projRel(m, b.vx[j], b.vy[j], b.vz[j], false, p)){
+          if (cnt >= 2) reliefRun(B, 0, cnt, lw, tone, alpha, k, b.sn, i+1);
+          cnt = 0;
+          continue;
+        }
+        B.x[cnt] = p.x; B.y[cnt] = p.y; B.z[cnt] = p.z; cnt++;
+      }
+      if (cnt >= 2) reliefRun(B, 0, cnt, lw, tone, alpha, k, b.sn, i+1);
+    }
+  }
+  function drawReliefAreas(m, alpha, ma, land, only){
+    var D = reliefData(), p = { x:0, y:0, z:0 };
+    for (var i=0;i<D.areas.length;i++){
+      var a = D.areas[i];
+      if (only && a.pl !== only) continue;
+      var k = clamp(a.h * reliefUpl(a.k, ma), 0, 1);
+      if (k < .05) continue;
+      var col = a.ice ? mixC([246,250,255], [206,228,246], .4)
+                      : (a.low ? mixC(land, [30,72,50], .30) : reliefAreaTone(k, land));
+      var xs = 0, ys = 0, front = 0, n = a.cnt;
+      var X = RBUF2.x, Y = RBUF2.y;
+      if (!X || X.length < n){ RBUF2.x = X = new Float32Array(n+4); RBUF2.y = Y = new Float32Array(n+4); }
+      for (var j=0;j<n;j++){
+        projRel(m, a.vx[j], a.vy[j], a.vz[j], true, p);
+        if (p.z > .02) front++;
+        X[j] = p.x; Y[j] = p.y;
+        xs += p.x; ys += p.y;
+      }
+      if (!front) continue;
+      xs /= n; ys /= n;
+      var rad = 0;
+      for (var j2=0;j2<n;j2++){
+        var dd = Math.hypot(X[j2]-xs, Y[j2]-ys);
+        if (dd > rad) rad = dd;
+      }
+      if (rad < 2) continue;
+      /* 고원 빛 — 가장자리를 넓게 번지게 칠해 지도처럼 */
+      var a0 = (a.ice ? .70 : (.22 + .34*k)) * alpha;
+      ctx.beginPath();
+      ctx.moveTo((X[n-1]+X[0])/2, (Y[n-1]+Y[0])/2);
+      for (var j3=0;j3<n;j3++){
+        var jn = (j3+1) % n;
+        ctx.quadraticCurveTo(X[j3], Y[j3], (X[j3]+X[jn])/2, (Y[j3]+Y[jn])/2);
+      }
+      ctx.closePath();
+      ctx.lineJoin = 'round';
+      /* 부드러운 가장자리 — 같은 색을 넓게 한 번 덧그어 번지게 */
+      ctx.lineWidth = Math.max(3, R*.055);
+      ctx.strokeStyle = rgba(col, a0*.46);
+      ctx.stroke();
+      ctx.fillStyle = rgba(col, a0*.90);
+      ctx.fill();
+      if (a.ice) continue;
+    }
+  }
+  var RBUF2 = { x:null, y:null };
+  function drawReliefHills(m, alpha, land, only){
+    var D = reliefData();
+    if (alpha < .05) return;
+    var sz = clamp(R*.0105, 1.6, 6.5), p = { x:0, y:0, z:0 };
+    var dark = rgba(mixC(land, [40,34,24], .55), .20*alpha);
+    var light = rgba(mixC(land, [255,252,236], .5), .17*alpha);
+    ctx.beginPath();
+    for (var i=0;i<D.hills.length;i++){
+      var h = D.hills[i];
+      if (only && h.pl !== only) continue;
+      for (var j=0;j<h.cnt;j++){
+        if (!projRel(m, h.vx[j], h.vy[j], h.vz[j], false, p)) continue;
+        ctx.moveTo(p.x - sz, p.y + sz*.62);
+        ctx.lineTo(p.x, p.y - sz*.55);
+        ctx.lineTo(p.x + sz, p.y + sz*.62);
+      }
+    }
+    ctx.lineWidth = Math.max(.8, sz*.34);
+    ctx.strokeStyle = dark; ctx.stroke();
+    ctx.beginPath();
+    for (var i2=0;i2<D.hills.length;i2++){
+      var h2 = D.hills[i2];
+      if (only && h2.pl !== only) continue;
+      for (var j2=0;j2<h2.cnt;j2++){
+        if (!projRel(m, h2.vx[j2], h2.vy[j2], h2.vz[j2], false, p)) continue;
+        ctx.moveTo(p.x - sz*.85, p.y + sz*.4);
+        ctx.lineTo(p.x - sz*.1, p.y - sz*.7);
+      }
+    }
+    ctx.lineWidth = Math.max(.6, sz*.26);
+    ctx.strokeStyle = light; ctx.stroke();
+  }
+  /* 지구의 역사(판 이동) — 판마다 그 판에 붙은 산맥만 */
+  function drawReliefPlate(key, m, a){
+    var ma = reliefMa();
+    var alpha = a * (st.mode === 'earth' ? 1 : .5);
+    var land = vis.land;
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    drawReliefAreas(m, alpha, ma, land, key);
+    drawReliefRanges(m, alpha, ma, land, key);
+    if (st.mode === 'earth') drawReliefHills(m, alpha, land, key);
+    ctx.restore();
+  }
+  /* 오늘의 해안선 위 — 판이 하나(제자리) */
+  function drawReliefGeo(a){
+    var ma = reliefMa();
+    var alpha = a * (st.mode === 'earth' ? 1 : .5);
+    var land = vis.land;
+    var m = camMat();
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    drawReliefAreas(m, alpha, ma, land, null);
+    drawReliefRanges(m, alpha, ma, land, null);
+    if (st.mode === 'earth') drawReliefHills(m, alpha, land, null);
+    ctx.restore();
+  }
+
   function drawContinents(){
     if (window.NOLAND) return;
     var a = vis.continents*(1 - vis.ice*0.68);
@@ -5382,6 +5769,11 @@ var App = (function(){
         ctx.strokeStyle = 'rgba(236,255,246,'+(0.32*a)+')';
         ctx.stroke();
       }
+      /* 지형 고도 — 육지 안쪽에만 (지금 경로로 잘라 낸다) */
+      ctx.save();
+      ctx.clip('evenodd');
+      drawReliefGeo(a);
+      ctx.restore();
     }
 
     part.forEach(function(p){
@@ -5401,6 +5793,10 @@ var App = (function(){
         ctx.strokeStyle = 'rgba(236,255,246,'+(0.30*a)+')';
         ctx.stroke();
       }
+      ctx.save();
+      ctx.clip('evenodd');
+      drawReliefGeo(a);
+      ctx.restore();
     });
     ctx.restore();
   }
@@ -5444,7 +5840,7 @@ var App = (function(){
         if (Math.acos(clamp(dot2, -1, 1)) - poly.rad > viewHalf) continue;
         vis.push(poly);
       }
-      if (vis.length) shown.push({ s:s, m:PMAT[k], polys:vis });
+      if (vis.length) shown.push({ k:k, s:s, m:PMAT[k], polys:vis });
     }
     if (!shown.length) return;
 
@@ -5474,6 +5870,11 @@ var App = (function(){
       if (!drew) continue;
       ctx.fillStyle = lg;
       ctx.fill();
+      /* 지형 고도 — 이 판의 땅 안쪽에만 */
+      ctx.save();
+      ctx.clip();
+      drawReliefPlate(it.k, it.m, a);
+      ctx.restore();
     }
 
     /* 3) 해안선 — 얇고 밝게 (판이 맞닿은 땅 경계는 그리지 않는다) */
@@ -6958,14 +7359,17 @@ var App = (function(){
     plateTourStart: function(opts){
       opts = opts || {};
       if (!PLATE) return null;
-      if (!TOUR_VEC) tourBuild();
-      TOUR = { t:0, lastStep:null, lastLabel:null,
+      /* 보던 시대에서 출발한다 (오늘날·초기 지구에서만 캄브리아기부터) */
+      var i0 = tourStartIndex(opts.from);
+      var keys = TOUR_KEYS.slice(i0), seg = TOUR_SEG.slice(i0);
+      TOUR = { t:0, keys:keys, seg:seg, vec:tourBuild(keys),
+               lastStep:null, lastLabel:null,
                onStep:opts.onStep, onTick:opts.onTick, onEnd:opts.onEnd };
       var info = tourInfo();
       TOUR.lastStep = info.step;
       TOUR.lastLabel = info.year + '|' + info.label;
-      for (var k=0;k<PLATE_KEYS.length;k++) st.plateQ[PLATE_KEYS[k]] = qExp(TOUR_VEC[PLATE_KEYS[k]][0]);
-      st.plateEra = TOUR_KEYS[0].era;
+      for (var k=0;k<PLATE_KEYS.length;k++) st.plateQ[PLATE_KEYS[k]] = qExp(TOUR.vec[PLATE_KEYS[k]][0]);
+      st.plateEra = keys[0].era;
       return info;
     },
     plateTourStop: function(){
@@ -7919,9 +8323,11 @@ var PhotoBox = (function(){
     if (plateTimer){ clearInterval(plateTimer); plateTimer = null; }
     App.plateTourStop();
     S.platePlaying = true;
-    /* 보던 각도·확대 그대로 시작한다 — 카메라는 건드리지 않는다 */
-    if (S.idx !== 3) select(3, true, true, true);
+    /* 보던 시대에서 이어서 시작한다 — 오늘날·초기 지구에서만 캄브리아기부터.
+       각도·확대도 그대로 둔다 (카메라는 건드리지 않는다) */
+    var from = S.idx;
     var first = App.plateTourStart({
+      from: from,
       onStep: function(idx){ select(idx, true, true, true); },
       onTick: function(info){ plateTourBadge(info); },
       onEnd: function(){
@@ -7931,6 +8337,8 @@ var PhotoBox = (function(){
         select(MODES.earth.steps.length - 1, true, true, true);   // 오늘날 상태로 정지
       }
     });
+    /* 시작 시대가 지금 카드와 다르면(빙하기 등) 카드를 그 시대에 맞춘다 */
+    if (first && first.step !== S.idx) select(first.step, true, true, true);
     renderPlatePlay();
     plateTourBadge(first);
   }
