@@ -52,10 +52,10 @@ header{position:relative;z-index:5;display:flex;align-items:center;gap:12px;padd
 .mode.hist[aria-selected="true"]{box-shadow:0 4px 18px rgba(255,207,110,.3)}
 .navsep{width:1px;height:26px;background:var(--line);margin:0 3px;flex:0 0 auto;align-self:center}
 .yearbadge{position:absolute;left:14px;top:2px;z-index:3;display:flex;flex-direction:column;gap:2px;
-  pointer-events:none;padding:5px 13px 7px;border-radius:14px;
-  background:linear-gradient(180deg,rgba(8,13,24,.78),rgba(8,13,24,.12));border:1px solid var(--line)}
+  pointer-events:none;padding:6px 13px;border-radius:14px;
+  background:rgba(8,13,24,.74);border:1px solid var(--line);box-shadow:none}
 .yearbadge[hidden]{display:none}
-.yearbadge b{font-size:23px;font-weight:900;letter-spacing:-.03em;color:#fff6df;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.yearbadge b{font-size:23px;font-weight:900;letter-spacing:-.03em;color:#fff6df;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .yearbadge span{font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
 .arealegend{position:absolute;left:14px;top:88px;z-index:3;display:flex;flex-wrap:wrap;gap:5px;max-width:44%;pointer-events:none}
 .arealegend[hidden]{display:none}
@@ -286,7 +286,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   .gctrl{right:8px;bottom:8px;gap:6px;flex-direction:row}
   .gbtn{width:44px;height:44px}
   .hint{font-size:11.5px;padding:6px 10px;left:8px;bottom:60px;max-width:62%}
-  .yearbadge{left:8px;top:0;padding:3px 10px 5px}
+  .yearbadge{left:8px;top:0;padding:5px 10px}
   .yearbadge b{font-size:18px}
   .yearbadge span{font-size:10.5px}
   .arealegend{left:8px;top:64px;max-width:52%;gap:4px}
@@ -338,7 +338,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   .gbtn{width:38px;height:38px}
   .hint{display:none}
   .foot-note{display:none}
-  .yearbadge{top:0;padding:2px 9px 4px}
+  .yearbadge{top:0;padding:4px 9px}
   .yearbadge b{font-size:15px}
   .yearbadge span{font-size:10px}
   .arealegend{top:52px}
@@ -445,8 +445,7 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
 </main>
 
 <footer>
-  <div class="chips" id="chips" role="tablist" aria-label="시대"></div>
-  <div class="readstatus" id="readStatus" hidden>
+  <div class="chips" id="chips" role="tablist" aria-label="시대"></div>  <div class="readstatus" id="readStatus" hidden>
     <span id="rsText" class="rs-lab">🔊 읽는 중</span>
     <button id="rsStop" type="button">⏹ 멈추기</button>
   </div>
@@ -458,6 +457,8 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   </div>
   <div class="foot-note"><span>오늘의 해안선은 Natural Earth 지도(1:50m·1:110m)를 바탕으로 했고, 옛 대륙 모양과 옛 나라 영역은 이해를 돕기 위해 단순하게 그린 개략도예요.</span><span>출처: Natural Earth·NASA·USGS·Smithsonian·한국민족문화대백과 등 공개 자료</span></div>
 </footer>
+
+<audio id="rdAudio" preload="auto" playsinline hidden aria-hidden="true"></audio>
 
 <script>
 /* =========================================================
@@ -6845,7 +6846,9 @@ var App = (function(){
     S.hintT = setTimeout(function(){ els.hint.classList.add('faded'); }, 7000);
   }
 
-  /* ---------- 음성 ---------- */
+  /* ---------- 음성 ----------
+     1순위: 미리 만들어 둔 AI 음성 파일 ./audio/{키}.mp3
+     2순위: 파일이 없거나 재생이 안 될 때만 브라우저 음성(speechSynthesis) */
   var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
   var koVoice = null;
   function pickVoice(){
@@ -6858,17 +6861,139 @@ var App = (function(){
     if (window.speechSynthesis.onvoiceschanged !== undefined){
       window.speechSynthesis.onvoiceschanged = pickVoice;
     }
-  } else {
-    els.read.style.display = 'none';
   }
 
   var rd = { tok: 0 };
+  var AUDIO_DIR = 'audio/';
+
+  /* 오디오 요소는 하나만 만들어 계속 쓴다.
+     iOS Safari는 첫 사용자 클릭 때 이 요소가 한 번 재생되면, 그 뒤에는
+     다음 장으로 넘어갈 때도 클릭 없이 같은 요소로 이어서 재생할 수 있다. */
+  var AU = { el:null, key:'', txt:'', tok:0, mode:'', active:false,
+             onDone:null, guard:null, started:false, timer:null, failed:{} };
+
+  function auEl(){
+    if (AU.el) return AU.el;
+    try {
+      var a = document.getElementById('rdAudio');
+      if (!a){
+        a = new Audio();
+        a.id = 'rdAudio';
+        a.hidden = true;
+        try { document.body.appendChild(a); } catch(e){}
+      }
+      a.preload = 'auto';
+      try { a.setAttribute('playsinline', ''); } catch(e){}
+      try { a.setAttribute('webkit-playsinline', ''); } catch(e){}
+      a.addEventListener('ended', auOnEnded);
+      a.addEventListener('error', auOnError);
+      a.addEventListener('playing', auOnPlaying);
+      a.addEventListener('timeupdate', auOnPlaying);
+      AU.el = a;
+    } catch(e){ AU.el = null; }
+    return AU.el;
+  }
+  function auOnPlaying(){
+    AU.started = true;
+    if (AU.timer){ clearTimeout(AU.timer); AU.timer = null; }
+  }
+  function auOnEnded(){
+    if (AU.mode !== 'file') return;
+    var cb = AU.onDone;
+    AU.mode = ''; AU.active = false; AU.onDone = null;
+    if (cb) cb();
+  }
+  /* 파일이 없거나(404) 깨졌을 때 → 이 장만 브라우저 음성으로 읽고, 같은 파일은 다시 시도하지 않는다 */
+  function auOnError(){
+    if (AU.mode !== 'file') return;
+    auFallback();
+  }
+  function auFallback(){
+    var txt = AU.txt, tok = AU.tok, onDone = AU.onDone, guard = AU.guard, key = AU.key;
+    auStop();
+    if (key) AU.failed[key] = 1;
+    if (tok !== rd.tok) return;
+    if (guard && !guard()) return;
+    speakChunks(splitSpeech(txt), tok, onDone, guard);
+  }
+  function auStop(){
+    if (AU.timer){ clearTimeout(AU.timer); AU.timer = null; }
+    AU.onDone = null; AU.mode = ''; AU.active = false;
+    var a = AU.el;
+    if (!a) return;
+    try { a.pause(); } catch(e){}
+    try { a.currentTime = 0; } catch(e){}
+  }
+  function auPause(){
+    if (AU.mode !== 'file' || !AU.el) return false;
+    try { AU.el.pause(); } catch(e){ return false; }
+    return true;
+  }
+  function auResume(){
+    if (AU.mode !== 'file' || !AU.el) return false;
+    var a = AU.el;
+    /* 아직 시작도 못 했거나 이미 끝난 소리면 처음부터 다시 읽는 편이 낫다 */
+    if (a.ended || !(a.currentTime > 0.05)) return false;
+    var p;
+    try { p = a.play(); } catch(e){ return false; }
+    if (p && p.catch) p.catch(function(){});
+    return true;
+  }
+
+  /* 이 장에 맞는 오디오 파일 이름. 도시(핀 번호 없음)처럼 파일이 없는 화면은 '' */
+  function currentAudioKey(){
+    if (S.site){
+      return (typeof S.site.idx === 'number') ? (S.mode + '-' + (S.idx + 1) + '-p' + S.site.idx) : '';
+    }
+    return S.mode + '-' + (S.idx + 1);
+  }
+
+  /* MP3 재생을 시작한다. 못 하면 false를 돌려주고 부르는 쪽이 브라우저 음성으로 넘어간다 */
+  function auPlay(key, txt, tok, onDone, guard){
+    var a = auEl();
+    if (!a || !key || AU.failed[key]) return false;
+    AU.key = key; AU.txt = txt; AU.tok = tok;
+    AU.onDone = onDone || null; AU.guard = guard || null;
+    AU.mode = 'file'; AU.active = true; AU.started = false;
+    if (AU.timer){ clearTimeout(AU.timer); AU.timer = null; }
+    try {
+      a.src = AUDIO_DIR + key + '.mp3';
+      try { a.currentTime = 0; } catch(e){}
+    } catch(e){ AU.mode = ''; AU.active = false; return false; }
+    var p;
+    try { p = a.play(); } catch(e){ AU.mode = ''; AU.active = false; return false; }
+    if (p && p.catch){
+      p.catch(function(err){
+        if (AU.mode !== 'file' || AU.key !== key) return;
+        /* 파일 자체를 못 열 때만 폴백. 다른 소리로 바뀌며 생긴 AbortError나
+           아직 클릭 전이라 막힌 NotAllowedError는 파일 문제가 아니다 */
+        if (err && err.name === 'NotSupportedError') auFallback();
+      });
+    }
+    /* 소리가 너무 늦게 오면(없는 파일·느린 망) 기다리지 않고 브라우저 음성으로 */
+    AU.timer = setTimeout(function(){
+      AU.timer = null;
+      if (AU.mode !== 'file' || AU.key !== key || AU.started) return;
+      var a2 = AU.el;
+      if (a2 && a2.readyState >= 2) return;   /* 준비는 됐고 시작 신호만 늦은 것 */
+      auFallback();
+    }, 6000);
+    return true;
+  }
+
+  /* 지금 화면을 읽는다 — 파일이 있으면 파일로, 없으면 브라우저 음성으로 */
+  function speak(tok, onDone, guard){
+    var txt = currentReadText();
+    if (auPlay(currentAudioKey(), txt, tok, onDone, guard)) return;
+    speakChunks(splitSpeech(txt), tok, onDone, guard);
+  }
 
   /* 이미 나오고 있는 소리를 모두 멈춘다 (연속 읽기 상태는 건드리지 않는다) */
   function sCancel(){
     if (canSpeak){
       try { window.speechSynthesis.cancel(); } catch(e){}
     }
+    auStop();
     S.speaking = false;
     if (!S.play.on) els.read.classList.remove('playing');
   }
@@ -6940,10 +7065,10 @@ var App = (function(){
     sCancel();
     els.read.classList.add('playing');
     S.speaking = true;
-    speakChunks(splitSpeech(currentReadText()), tok, function(){
+    speak(tok, function(){
       S.speaking = false;
-      if (!S.play.on) els.read.classList.remove('playing');
-    });
+      if (!S.play.on){ els.read.classList.remove('playing'); auStop(); }
+    }, null);
   }
 
   /* ---------- 전체 연속 읽어주기 (▶) ----------
@@ -6958,7 +7083,7 @@ var App = (function(){
     if (els.readStatus) els.readStatus.classList.toggle('paused', paused);
     if (on && els.rsText){
       var m = MODES[S.mode];
-      els.rsText.textContent = (paused ? '⏸ 멈춤 · ' : '🔊 읽는 중 · ') +
+      els.rsText.textContent = (paused ? '⏸ 일시정지 · ' : '🔊 읽는 중 · ') +
         m.icon + ' ' + m.name + ' ' + (S.idx + 1) + '/' + m.steps.length + ' · ' + m.steps[S.idx].short;
     }
     els.read.classList.toggle('playing', (on && !paused) || S.speaking);
@@ -6971,12 +7096,13 @@ var App = (function(){
     rdSetUi();
     var txt = currentReadText();
     var go = function(){ if (tok === rd.tok && S.play.on && !S.play.paused) rdNext(); };
-    if (!canSpeak || !window.speechSynthesis){
+    /* 음성 파일도, 브라우저 음성도 없을 때만 글 길이로 시간을 맞춰 넘어간다 */
+    if ((!canSpeak || !window.speechSynthesis) && !currentAudioKey()){
       clearTimeout(S.play.timer);
       S.play.timer = setTimeout(go, Math.min(15000, 3000 + txt.length * 55));
       return;
     }
-    speakChunks(splitSpeech(txt), tok, go, function(){ return S.play.on && !S.play.paused; });
+    speak(tok, go, function(){ return S.play.on && !S.play.paused; });
   }
 
   function rdNext(){
@@ -7013,11 +7139,14 @@ var App = (function(){
     if (!S.play.on) return;
     S.play.paused = true;
     try { if (window.speechSynthesis) window.speechSynthesis.pause(); } catch(e){}
+    auPause();
     rdSetUi();
   }
   function rdResume(){
     if (!S.play.on) return;
     S.play.paused = false;
+    /* 음성 파일은 멈춘 자리에서 그대로 이어 재생한다 */
+    if (auResume()){ rdSetUi(); return; }
     var sy = window.speechSynthesis;
     if (sy && sy.paused){
       try { sy.resume(); } catch(e){}
