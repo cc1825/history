@@ -6025,6 +6025,26 @@ var App = (function(){
     return a._rings;
   }
 
+  /* 영역 이름을 놓을 자리 — 점 평균이 아니라 면적 무게중심
+     (해안선 점이 촘촘해 점 평균을 쓰면 이름이 바다 쪽으로 밀린다) */
+  function areaCenter(a){
+    var ring = (areaRings(a)[0]) || a.pts || [];
+    var A = 0, cx = 0, cy = 0, n = ring.length;
+    for (var i=0;i<n;i++){
+      var p1 = ring[i], p2 = ring[(i+1) % n];
+      var x1 = p1[1], y1 = p1[0], x2 = p2[1], y2 = p2[0];
+      var f = x1*y2 - x2*y1;
+      A += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f;
+    }
+    if (Math.abs(A) > 1e-9){
+      var la = cy / (3*A), lo = cx / (3*A);
+      if (isFinite(la) && isFinite(lo) && Math.abs(la) < 90 && Math.abs(lo) <= 180) return [la, lo];
+    }
+    var sla = 0, slo = 0, m = n || 1;
+    for (var k=0;k<n;k++){ sla += ring[k][0]; slo += ring[k][1]; }
+    return [sla/m, slo/m];
+  }
+
   function drawAreas(){
     var step = histStep();
     if (!step) return;
@@ -6081,9 +6101,7 @@ var App = (function(){
     var pinPts = (step.pins || []).map(function(s){ return project(s.lat, s.lon, true); })
       .filter(function(q){ return q.z > 0.06; });
     areas.forEach(function(a){
-      var la = 0, lo = 0, n = a.pts.length;
-      a.pts.forEach(function(p){ la += p[0]; lo += p[1]; });
-      la /= n; lo /= n;
+      var c = areaCenter(a), la = c[0], lo = c[1];
       var p = project(la, lo, true);
       if (p.z < 0.34) return;
       var w = ctx.measureText(a.name).width;
