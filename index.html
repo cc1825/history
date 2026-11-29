@@ -7207,14 +7207,14 @@ var App = (function(){
     S.platePlaying = true;
     var last = MODES.earth.steps.length - 1;
     /* 오늘날(마지막 장)에서 눌러도 판 이동이 시작되는 시대로 돌아가 끝까지 이어서 보여 준다 */
-    if (S.idx >= last || S.idx < 3) select(3, true, true);
+    if (S.idx >= last || S.idx < 3) select(3, true, false);   // 시작 시대가 화면에 들어오게
     renderPlatePlay();
     plateTimer = setInterval(function(){
       if (!S.platePlaying || S.mode !== 'earth' || S.idx >= MODES.earth.steps.length - 1){
         stopPlatePlay();
         return;
       }
-      select(S.idx + 1, true, true);
+      select(S.idx + 1, true, true);   // 재생 중에는 카메라를 고정해 대륙이 움직이는 걸 보여 준다
     }, 1900);
   }
 
