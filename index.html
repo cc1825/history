@@ -260,6 +260,42 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
 .foot-note span:last-child{text-align:right}
 
 /* ---------- responsive ---------- */
+
+/* ---------- 사진 썸네일 + 라이트박스 ---------- */
+.photos{display:none;flex-direction:column;gap:6px}
+.photos[hidden]{display:none}
+.photos:not([hidden]){display:flex}
+.ph-head{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#bfe3ff}
+.ph-head .lab{font-size:14px;line-height:1.4}
+.ph-hint{margin-left:auto;font-size:11px;font-weight:700;color:#8fa8c8;letter-spacing:-.01em}
+.ph-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.ph-grid.two{grid-template-columns:1fr 1fr}
+.ph-thumb{position:relative;display:block;width:100%;padding:0;border:0;border-radius:13px;overflow:hidden;
+  background:#0b1220;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.ph-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.ph-grid:not(.two) .ph-thumb{max-height:170px;aspect-ratio:16/9}
+.ph-grid.two .ph-thumb{max-height:122px;aspect-ratio:4/3}
+.ph-thumb:active{filter:brightness(.9)}
+.ph-mag{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font-size:12px;background:rgba(4,8,16,.62);
+  border:1px solid rgba(255,255,255,.22);pointer-events:none}
+
+#lightbox{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  background:rgba(3,6,12,.94);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#lightbox[hidden]{display:none}
+.lb-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:9px;max-width:min(96vw,920px);max-height:100%}
+#lbImg{max-width:100%;max-height:74vh;border-radius:12px;object-fit:contain;background:#000;
+  box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.lb-fig figcaption{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+#lbCap{font-size:15px;font-weight:800;color:#f2f7ff;line-height:1.45;letter-spacing:-.01em}
+#lbCredit{font-size:11px;font-weight:600;color:#93a9c6;line-height:1.4}
+.lb-close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:44px;height:44px;
+  border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(10,16,28,.82);
+  color:#eaf2ff;font-size:17px;font-weight:800;display:grid;place-items:center;line-height:1}
+.lb-close:active{background:rgba(40,56,86,.9)}
+body.lb-open{overflow:hidden}
+
 @media (max-width:900px), (orientation:portrait){
   header{padding:6px 10px 2px;gap:8px;flex-wrap:nowrap}
   .brand h1{font-size:15px}
@@ -296,6 +332,10 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   .pinchips{gap:5px}
   .pinchip{min-height:33px;font-size:11.5px;padding:0 9px 0 7px}
   .visit{font-size:12.5px;padding:8px 10px}
+  .ph-grid:not(.two) .ph-thumb{max-height:132px}
+  .ph-grid.two .ph-thumb{max-height:92px}
+  #lbCap{font-size:13.5px}
+  #lbImg{max-height:66vh}
   .made{font-size:12.5px;padding:8px 10px}
   .foot-note{display:none}
   .nav{width:40px;height:40px}
@@ -426,6 +466,10 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
         </div>
         <div class="fact" id="siteFact"><span class="lab">💡</span><span id="siteFactText"></span></div>
         <div class="visit trip" id="siteTravel"><span class="lab">✈️</span><span id="siteTravelText"></span></div>
+        <div class="photos" id="sitePhotos" hidden>
+          <div class="ph-head"><span class="lab">📷</span><span>사진으로 보기</span><span class="ph-hint">눌러서 크게</span></div>
+          <div class="ph-grid" id="sitePhotoGrid"></div>
+        </div>
         <div class="visit" id="siteVisit"><span class="lab">🏛</span><span id="siteVisitText"></span></div>
         <div class="cmp-mini" id="siteCompare"></div>
         <div class="tagRow" id="siteTags"></div>
@@ -444,6 +488,17 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   </aside>
 </main>
 
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="lb-close" id="lbClose" type="button" aria-label="닫기">✕</button>
+  <figure class="lb-fig">
+    <img id="lbImg" alt="">
+    <figcaption>
+      <b id="lbCap"></b>
+      <span id="lbCredit"></span>
+    </figcaption>
+  </figure>
+</div>
+
 <footer>
   <div class="chips" id="chips" role="tablist" aria-label="시대"></div>  <div class="readstatus" id="readStatus" hidden>
     <span id="rsText" class="rs-lab">🔊 읽는 중</span>
@@ -455,10 +510,9 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
     <button class="nav" id="nextBtn" aria-label="다음 시대">›</button>
     <button class="playmode" id="autoBtn" aria-label="자동 넘김" aria-pressed="false">▶</button>
   </div>
-  <div class="foot-note"><span>오늘의 해안선은 Natural Earth 지도(1:50m·1:110m)를 바탕으로 했고, 옛 대륙 모양과 옛 나라 영역은 이해를 돕기 위해 단순하게 그린 개략도예요.</span><span>출처: Natural Earth·NASA·USGS·Smithsonian·한국민족문화대백과 등 공개 자료</span></div>
+  <div class="foot-note"><span>오늘의 해안선은 Natural Earth 지도(1:50m·1:110m)를 바탕으로 했고, 옛 대륙 모양과 옛 나라 영역은 이해를 돕기 위해 단순하게 그린 개략도예요.</span><span>출처: Natural Earth·NASA·USGS·Smithsonian·한국민족문화대백과 등 공개 자료 · 사진: Wikimedia Commons(CC0·퍼블릭 도메인·CC BY)</span></div>
 </footer>
 
-<audio id="rdAudio" preload="auto" playsinline hidden aria-hidden="true"></audio>
 
 <script>
 /* =========================================================
@@ -6794,6 +6848,299 @@ var App = (function(){
 })();
 
 /* =========================================================
+   PHOTOS — 사진 썸네일 + 전체화면 라이트박스
+   img/*.jpg 는 위키미디어 공용에서 받아 800px·약 50KB로 줄인 사진입니다.
+   출처·라이선스는 work/img_credits.json 에 모두 적어 두었습니다.
+   좌표: 이 앱과 같은 폴더의 img/ (GitHub Pages https://cc1825.github.io/history/img/)
+   ========================================================= */
+var PHOTOS = {
+  "울루루 (에어즈 록)": [{s:"img/p001-1.jpg",c:"호주 사막에 우뚝 선 붉은 바위",a:"Dietmar Rabich",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Petermann_Ranges_(AU),_Uluru-Kata_Tjuta_National_Park,_Uluru,_Kuniya_Walk_--_2019_--_3651.jpg"}],
+  "태백 구문소": [{s:"img/p002-1.jpg",c:"낙동강이 석회암 절벽을 깎아 만든 협곡",a:"Dittwjfsdgkvkdjg",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Gumunso.jpg"}],
+  "윈난 석림": [{s:"img/p003-1.jpg",c:"돌기둥이 숲을 이룬 윈난 석림",a:"CEphoto, Uwe Aranas",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Shilin_Yunnan_China_Shilin-Stone-Forest-03a.jpg"},{s:"img/p003-2.jpg",c:"2억 7천만 년 전 바다가 남긴 석회암 기둥",a:"Dan Lundberg",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:1996_-256-11_Kunming_Stone_Forest_of_Lunan_(47515606921).jpg"}],
+  "구이린": [{s:"img/p004-1.jpg",c:"리장강을 따라 솟은 카르스트 봉우리",a:"Huangdan2060",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Li_River_and_mountains_in_Yangshuo_County,_Guilin2.jpg"}],
+  "그랜드 캐니언": [{s:"img/p005-1.jpg",c:"20억 년 지층이 드러난 계곡",a:"Mgimelfarb",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Grand_Canyon_South_Rim_at_Sunset.jpg"},{s:"img/p005-2.jpg",c:"콜로라도강이 파 내린 협곡",a:"This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention m",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Grand_Canyon_Colorado_river_by_Moroder.jpg"}],
+  "장자제": [{s:"img/p006-1.jpg",c:"영화 아바타의 모델이 된 돌기둥",a:"chensiyuan",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg"}],
+  "페트리파이드 포레스트": [{s:"img/p007-1.jpg",c:"돌이 된 나무가 흩어진 사막",a:"The original uploader was Y6y6y6 at English Wikipedia.",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Logs_in_Petrified_Forest_National_Park.jpg"}],
+  "아치스 · 모뉴먼트 밸리": [{s:"img/p008-1.jpg",c:"아치스 국립공원의 천연 아치",a:"“Jon Zander (Digon3)”",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Delicate_Arch_in_Arches_National_Park_3.jpg"}],
+  "요세미티": [{s:"img/p009-1.jpg",c:"화강암 절벽이 둘러싼 골짜기",a:"King of Hearts",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Valley_View_Yosemite_August_2013_002.jpg"}],
+  "유카탄 반도": [{s:"img/p010-1.jpg",c:"석회암이 녹아 생긴 물웅덩이 세노테",a:"Shinya Suzuki",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Cenote_Ik_Kil,_Yucatan,_Dec_2011_-_06.jpg"}],
+  "앨버타 공룡 주립공원": [{s:"img/p011-1.jpg",c:"공룡 뼈가 쏟아져 나온 나쁜 땅",a:"edk7",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Badlands,_Red_Deer_River_Valley,_Dinosaur_Provincial_Park,_Alberta._(50352612681).jpg"}],
+  "고성 상족암": [{s:"img/p012-1.jpg",c:"공룡 발자국이 남은 고성 바닷가 바위",a:"KMJ0521",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Sangjokam_County_park.jpg"}],
+  "장예 단샤": [{s:"img/p013-1.jpg",c:"줄무늬가 흐르는 붉은 산",a:"YubYub41",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Zhangye_Danxia.JPG"},{s:"img/p013-2.jpg",c:"무지개처럼 겹겹이 쌓인 지층",a:"iamangela9",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Danxia-landform-1562852.jpg"}],
+  "히말라야": [{s:"img/p014-1.jpg",c:"인도가 밀어 올린 지구의 지붕",a:"Vyacheslav Argenberg",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Mount_Everest,_Nepal,_Himalayas.jpg"}],
+  "로키 산맥 (밴프)": [{s:"img/p015-1.jpg",c:"로키 산맥의 빙하 호수",a:"Dietmar Rabich",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Banff_National_Park_(AB,_Canada),_Lake_Louise_--_2022_--_2197.jpg"}],
+  "옐로스톤": [{s:"img/p016-1.jpg",c:"미생물이 물들인 옐로스톤 온천",a:"Dietmar Rabich",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Yellowstone_National_Park_(WY,_USA),_Grand_Prismatic_Spring_--_2022_--_2514.jpg"}],
+  "하와이 화산": [{s:"img/p017-1.jpg",c:"판이 뚫린 열점 위의 화산",a:"Brocken Inaglory",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Rainbow_and_eruption_of_Halema%60uma%60u_vent_at_Kilauea.jpg"}],
+  "주자이거우": [{s:"img/p018-1.jpg",c:"물빛이 층층이 흐르는 계곡",a:"Suicasmo",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Panda_Lake_(Jiuzhaigou).jpg"}],
+  "황산": [{s:"img/p019-1.jpg",c:"구름바다 위로 솟은 기암",a:"Miaulian",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Anhui_Huangshan.jpg"}],
+  "제주도": [{s:"img/p020-1.jpg",c:"화산이 만든 성산일출봉",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg"},{s:"img/p020-2.jpg",c:"용암이 식어 만들어진 주상절리",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_02.jpg"}],
+  "한탄강": [{s:"img/p021-1.jpg",c:"현무암 협곡을 흐르는 한탄강",a:"Jjw",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Jaein_Pokpo_180519002.jpg"}],
+  "독도 · 울릉도": [{s:"img/p022-1.jpg",c:"동해 끝에 선 독도",a:"Morales9199",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Dokdo_Island.jpg"}],
+  "싱벨리르": [{s:"img/p023-1.jpg",c:"두 판이 갈라지는 사이 틈",a:"Andreas Tille",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Thingvellir.jpg"}],
+  "우유니 소금사막": [{s:"img/p024-1.jpg",c:"하늘을 비추는 거울 사막",a:"Luca Galuzzi (Lucag), edit by Trialsanderrors",l:"CC BY-SA 2.5",u:"https://commons.wikimedia.org/wiki/File:Piles_of_Salt_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006_a.jpg"}],
+  "카파도키아": [{s:"img/p025-1.jpg",c:"화산재가 굳어 만들어진 기둥",a:"This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention m",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Fairy_chimneys_in_Cappadocia.JPG"}],
+  "게이랑에르 피오르": [{s:"img/p026-1.jpg",c:"빙하가 깎아 만든 깊은 바다 골짜기",a:"Ximonic (Simo Räsänen)",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Geirangerfjord_from_%C3%98rnesvingen,_2013_June.jpg"}],
+  "삼엽충": [{s:"img/p027-1.jpg",c:"눈이 잘 보이는 삼엽충 화석",a:"Gary Todd",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Fossil_Trilobite_(with_cast).jpg"}],
+  "아노말로카리스": [{s:"img/p028-1.jpg",c:"파인애플 모양 입의 아노말로카리스",a:"Ghedoghedo",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Anomalocaris_canadensis_fossil_1.jpg"}],
+  "할루키게니아": [{s:"img/p029-1.jpg",c:"가시와 다리가 줄지은 할루키게니아",a:"Han Zeng",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:USNM_PAL_83935_Hallucigenia_sparsa_Image_1.jpg"}],
+  "피카이아": [{s:"img/p030-1.jpg",c:"우리 등뼈의 먼 조상 피카이아",a:"Stefan Walkowski",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Pikaia_-_fossil.jpg"}],
+  "카메로케라스": [{s:"img/p031-1.jpg",c:"곧은 껍데기를 단 거대 두족류",a:"James St. John",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Cameroceras_inaequabile_fossil_nautiloid,_northern_Kentucky.jpg"}],
+  "둔클레오스테우스": [{s:"img/p032-1.jpg",c:"뼈판 이빨의 데본기 사냥꾼",a:"Steveoc 86",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Dunkleosteus_skull_steveoc.jpg"}],
+  "틱타알릭": [{s:"img/p033-1.jpg",c:"팔처럼 생긴 지느러미의 틱타알릭",a:"James St. John",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Tiktaalik_roseae_(fish_to_amphibian_transitional_fossil)_(Fram_Formation,_Upper_Devonian;_Ellesmere_Island,_Arctic_Canada)_3_(49755118823).jpg"}],
+  "메가네우라": [{s:"img/p034-1.jpg",c:"날개 폭 70cm의 잠자리 친척",a:"Ghedoghedo",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Meganeura_fossil_1.JPG"}],
+  "아르트로플레우라": [{s:"img/p035-1.jpg",c:"몸길이 2m의 거대 노래기",a:"Ghedoghedo",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Arthropleura_armata.jpg"}],
+  "디메트로돈": [{s:"img/p036-1.jpg",c:"등에 큰 돛을 세운 디메트로돈",a:"Jeff Kubina from Columbia, Maryland",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Dimetrodon_skeleton.jpg"}],
+  "브라키오사우루스": [{s:"img/p037-1.jpg",c:"앞다리가 더 긴 브라키오사우루스",a:"Matt Wedel",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Brachiosaurus_mount.jpg"}],
+  "스테고사우루스": [{s:"img/p038-1.jpg",c:"등판이 줄지은 스테고사우루스",a:"Mike Pennington",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Stegosaurus_skeleton_at_National_Museum_of_Scotland.jpg"}],
+  "프테라노돈": [{s:"img/p039-1.jpg",c:"하늘을 날던 파충류 프테라노돈",a:"Mira Mechtley",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Pteranodon_longiceps_skeleton.jpg"}],
+  "암모나이트": [{s:"img/p040-1.jpg",c:"소용돌이 껍데기의 암모나이트",a:"Vintage Fan 5678",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:A_Giant_Ammonite_Fossil_in_Bristol_Museum_and_Art_Gallery.jpg"}],
+  "티라노사우루스": [{s:"img/p041-1.jpg",c:"티라노사우루스 뼈대",a:"Jonathan Chen",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Regina_Tyrannosaurus_BMNHC.jpg"},{s:"img/p041-2.jpg",c:"사람 팔만 한 이빨이 박힌 머리뼈",a:"Gary Todd",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Tyrannosaurus_Rex_Skull_(cast).jpg"}],
+  "트리케라톱스": [{s:"img/p042-1.jpg",c:"세 뿔과 목 방패의 트리케라톱스",a:"Source: Allie_Caulfield Derivative: User:MathKnight",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:LA-Triceratops_mount-2.jpg"}],
+  "벨로키랍토르": [{s:"img/p043-1.jpg",c:"깃털이 있던 작은 사냥꾼",a:"Eduard Solà Vázquez",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Velociraptor_skeleton_white_background.jpg"}],
+  "모사사우루스": [{s:"img/p044-1.jpg",c:"바다를 지배한 모사사우루스",a:"Ghedoghedo",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Mosasaurus_hoffmannii_-_skeleton.jpg"}],
+  "매머드": [{s:"img/p045-1.jpg",c:"긴 털과 굽은 엄니의 매머드",a:"Grom22",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Mammoth_Petr_skeleton_on_site.jpg"}],
+  "검치호랑이": [{s:"img/p046-1.jpg",c:"이빨이 칼처럼 긴 검치호랑이",a:"BrokenSphere",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Smilodon_californicus_skeleton_UCMP.JPG"}],
+  "메갈로돈": [{s:"img/p047-1.jpg",c:"손바닥만 한 메갈로돈 이빨",a:"WorldwrestlingfederationVKM",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Megalodon_shark_tooth_fossil.jpg"}],
+  "거대사슴": [{s:"img/p048-1.jpg",c:"사슴뿔 폭 3m의 거대사슴",a:"Joe Passe",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Irish_elk_skeleton_in_Trinity_College.jpg"}],
+  "올두바이 협곡": [{s:"img/p049-1.jpg",c:"인류의 첫 돌도구가 나온 협곡",a:"David Berkowitz",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Olduvai_Gorge-1.jpg"}],
+  "아파르 계곡": [{s:"img/p050-1.jpg",c:"루시가 발견된 아파르 계곡",a:"Sailko",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Replica_dei_resti_di_australopithecus_afarensis_detto_lucy_o_dinknesh,_da_hadar_(afar),_3,2_milioni_di_anni_fa_03.jpg"}],
+  "드마니시": [{s:"img/p051-1.jpg",c:"가장 오래된 인류 뼈가 나온 드마니시",a:"Guy Bar-Oz",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Dmanisi_archaeological_site.JPG"}],
+  "자바섬": [{s:"img/p052-1.jpg",c:"자바 원인이 발견된 상기란",a:"Gerbil",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Sangiran_17-02.JPG"}],
+  "베이징 주구점": [{s:"img/p053-1.jpg",c:"베이징 원인이 나온 주구점 동굴",a:"Mutt",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Zhoukoudian_Entrance.JPG"}],
+  "오모 계곡": [{s:"img/p054-1.jpg",c:"16만 년 전 사람 화석이 나온 오모 계곡",a:"Rod Waddington from Kergunyah, Australia",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Downtown_Kibish,_Omo_Valley,_Ethiopia_(11114735884).jpg"}],
+  "블롬보스 동굴": [{s:"img/p055-1.jpg",c:"붉은 흙으로 그린 그림이 남은 동굴",a:"Vincent Mourre / Inrap",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Blombos_point.JPG"}],
+  "호주 북부": [{s:"img/p056-1.jpg",c:"호주 북부에 남은 옛사람들의 그림",a:"Helgen KM, Portela Miguez R, Kohen J, Helgen L",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Australian_rock_art_of_Zaglossus_-_ZooKeys-255-103-g002.jpeg"}],
+  "베링 육지 다리": [{s:"img/p057-1.jpg",c:"빙하기에 드러난 아시아와 아메리카의 길",a:"NASA/GSFC/JPL/MISR-Team",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Bering_Strait.jpeg"}],
+  "클로비스": [{s:"img/p058-1.jpg",c:"아메리카 첫 사냥꾼의 창촉",a:"Photograph by Mike Peel (www.mikepeel.net).",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Clovis_spear_point,_British_Museum.jpg"}],
+  "공주 석장리": [{s:"img/p059-1.jpg",c:"우리나라 첫 구석기 유적 석장리",a:"Ismoon (talk) 21:48, 16 May 2018 (UTC)",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Stone_hand_axe2._Seokjangni,_Gongju._Korea._Yonsei_University_Museum.jpg"}],
+  "쇼베 동굴": [{s:"img/p060-1.jpg",c:"3만 년 전 코뿔소 벽화가 남은 쇼베 동굴",a:"HTO",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Lions_painting,_Chauvet_Cave_(museum_replica).jpg"}],
+  "연천 전곡리": [{s:"img/p061-1.jpg",c:"주먹도끼가 나온 전곡리 유적",a:"Aspere",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:250207_%EC%97%B0%EC%B2%9C_%EC%A0%84%EA%B3%A1%EB%A6%AC_%EC%9C%A0%EC%A0%81_12.jpg"}],
+  "서울 암사동": [{s:"img/p062-1.jpg",c:"한강가 신석기 움집 마을",a:"The original uploader was Jtm71 at Korean Wikipedia.",l:"CC BY-SA 2.0 kr",u:"https://commons.wikimedia.org/wiki/File:Korea-Seoul-Amsadong-Neolithic.age-01.jpg"}],
+  "부산 동삼동": [{s:"img/p063-1.jpg",c:"조개껍데기가 쌓인 신석기 패총",a:"Donggeon",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Dongsam-dong_Shell_Midden.jpg"}],
+  "양양 오산리": [{s:"img/p064-1.jpg",c:"8천 년 전 움집터가 나온 오산리",a:"ChongDae",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Osanri_Prehistoric_Museum.jpg"}],
+  "강화 부근리 고인돌": [{s:"img/p065-1.jpg",c:"탁자 모양의 강화 고인돌",a:"Taewangkorea",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Dolmen_at_Ganghwa_Island.jpg"}],
+  "고창 죽림리 고인돌": [{s:"img/p066-1.jpg",c:"고창에 모인 고인돌 무리",a:"Steve46814",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Korea-Gwangju-Gochang_Dolmens_5349-06.JPG"}],
+  "화순 도곡리 고인돌": [{s:"img/p067-1.jpg",c:"화순 능선을 따라 늘어선 고인돌",a:"Mar del Este",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Korea-Hwasun_Dolmen_sites01.jpg"}],
+  "부여 송국리": [{s:"img/p068-1.jpg",c:"비파 모양 집터가 나온 송국리",a:"Conor J. Meagher from Seoul, Korea",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Korea_Buyeo_Songgukri_tomb_artifacts.jpg"}],
+  "평양 (왕검성 터)": [{s:"img/p069-1.jpg",c:"고조선의 도읍 왕검성 터",a:"David Stanley from Nanaimo, Canada",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Aeryon_Hall,_Moran_Hill,_Pyongyang_(5063173807).jpg"}],
+  "강화 마니산": [{s:"img/p070-1.jpg",c:"단군이 하늘에 제사 지냈다는 참성단",a:"Ssnm1015",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:%EC%B0%B8%EC%84%B1%EB%8B%A8_%EC%86%8C%EC%82%AC%EB%82%98%EB%AC%B4.jpg"}],
+  "조양 (비파형 동검)": [{s:"img/p071-1.jpg",c:"만주에서 나온 비파형 동검",a:"Ismoon (talk) 11:10, 3 December 2017 (UTC)",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Korean-type_bronze_dagger_and_mirror.National_Museum_of_Korea.jpg"}],
+  "부여 (만주 송화강)": [{s:"img/p072-1.jpg",c:"부여 나라가 일어난 송화강",a:"Yanze Zhu",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:The_Beauty_Of_Songhua_River_(165930353).jpeg"}],
+  "김해 (변한)": [{s:"img/p073-1.jpg",c:"철을 팔던 변한의 김해",a:"HappyMidnight",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:%EA%B9%80%ED%95%B4_%EB%8C%80%EC%84%B1%EB%8F%99_%EA%B3%A0%EB%B6%84%EA%B5%B0Ancient_Tombs_in_Daeseong-dong,_Gimhae_10.JPG"}],
+  "국내성 (고구려)": [{s:"img/p074-1.jpg",c:"압록강가 고구려 도읍 국내성",a:"Prcshaw",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:The_Ji_Wen_Gate_Photo_Of_Gungnae_Fortress.jpg"}],
+  "위례성 (백제)": [{s:"img/p075-1.jpg",c:"한강가 백제 위례성 터",a:"Gary Todd from Xinzheng, China",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Cross_Section_of_Pungnaptoseong_Fortress_Wall_(30086510592).jpg"}],
+  "경주 (서라벌)": [{s:"img/p076-1.jpg",c:"천년 고도 서라벌",a:"Basile Morin",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Sunset_over_the_Tumuli_Park_in_Gyeongju_Historic_Site_Wolseong_District_South_Korea.jpg"}],
+  "김해 (금관가야)": [{s:"img/p077-1.jpg",c:"금관가야 왕들의 무덤",a:"HappyMidnight",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:%EA%B9%80%ED%95%B4_%EB%8C%80%EC%84%B1%EB%8F%99_%EA%B3%A0%EB%B6%84%EA%B5%B0Ancient_Tombs_in_Daeseong-dong,_Gimhae_01.JPG"}],
+  "광개토대왕비": [{s:"img/p078-1.jpg",c:"고구려의 영토를 새긴 비석",a:"Tokyo National Museum",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Gwanggaeto_stele_Mizutani_Rubbing06.jpg"}],
+  "충주 고구려비": [{s:"img/p079-1.jpg",c:"충주에 남은 고구려 비석",a:"Lawinc82",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Chungju_Goguryeo_Stele.JPG"}],
+  "평양 (장수왕 천도)": [{s:"img/p080-1.jpg",c:"장수왕이 옮긴 평양성 안학궁 터",a:"wikimapia",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Anhakgung.jpg"}],
+  "무령왕릉": [{s:"img/p081-1.jpg",c:"벽돌무덤에서 금관이 나온 무령왕릉",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:King_Muryeong_Tomb_01.jpg"}],
+  "부여 능산리 (금동대향로)": [{s:"img/p082-1.jpg",c:"백제의 향기가 담긴 금동대향로",a:"Gary Todd from Xinzheng, China",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Baekje_Gilt_Bronze_Incense_Burner,_6th-7th_Cent._(30165906226).jpg"}],
+  "익산 미륵사지": [{s:"img/p083-1.jpg",c:"동아시아에서 가장 큰 백제 석탑 터",a:"Jjw",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Mireuksaji_Stone_Pagoda_20190505.png"}],
+  "단양 적성비": [{s:"img/p084-1.jpg",c:"신라가 영토를 넓힌 기록 적성비",a:"Lawinc82",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Danyang_Jeokseongbi_01.JPG"}],
+  "경주 첨성대·황룡사": [{s:"img/p085-1.jpg",c:"별을 보던 신라의 천문대",a:"Basile Morin",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Cheomseongdae_Observatory_under_blue_sky_in_Gyeongju_South_Korea.jpg"},{s:"img/p085-2.jpg",c:"황룡사 9층 목탑 터",a:"Abasaa",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Hwangnyongsa_Temple_Site_02.JPG"}],
+  "경주 불국사·석굴암": [{s:"img/p086-1.jpg",c:"다보탑과 석가탑이 선 불국사",a:"Basile Morin",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Bulguksa_temple_entrance_gate_stairs_flower_bed_and_blue_sky_in_Gyeongju_South_Korea.jpg"},{s:"img/p086-2.jpg",c:"돌로 만든 굴 속의 부처",a:"myllissa from Seoul, S. Korea",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Korea-Gyeongju-Seokguram-Buddha_statue-05.jpg"}],
+  "문무왕릉 (대왕암)": [{s:"img/p087-1.jpg",c:"물속에 잠든 문무왕릉 대왕암",a:"Shinfull",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Daewangam_Park.jpg"}],
+  "청해진 (완도)": [{s:"img/p088-1.jpg",c:"장보고가 세운 바다 무역 기지 청해진",a:"완도군청",l:"CC BY-SA 2.0 kr",u:"https://commons.wikimedia.org/wiki/File:Cheonghaejin_jangdo.jpg"}],
+  "발해 동모산": [{s:"img/p089-1.jpg",c:"대조영이 나라를 세운 동모산(돈화)",a:"Theodore Xu",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Mudan_River_-_Dunhua_Section.jpg"}],
+  "발해 상경성": [{s:"img/p090-1.jpg",c:"당나라 도읍을 닮은 발해 상경성",a:"호고호",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Bohai_Shangjing_Longquanfu_Museum.jpg"}],
+  "개성 (송악)": [{s:"img/p091-1.jpg",c:"고려가 도읍한 송악 개성",a:"Christophe95",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Kaesong_in_2018.jpg"}],
+  "흥화진 (강동 6주)": [{s:"img/p092-1.jpg",c:"서희가 담판한 강동 6주 압록강 가",a:"Heteroscedasticity",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Yalu_river_(nonni_river_tributary)_in_Greater_Khingan_range,_Manchuria,_China.JPG"}],
+  "귀주": [{s:"img/p093-1.jpg",c:"거란을 이긴 강감찬 장군",a:"공공누리",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:%EA%B0%95%EA%B0%90%EC%B0%AC_%EC%9E%A5%EA%B5%B0_%ED%9D%89%EC%83%81.jpg"}],
+  "동북 9성 (함흥)": [{s:"img/p094-1.jpg",c:"윤관이 개척한 동북 9성 함흥",a:"Mario Micklisch",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Hamhung-north-korea-september-2015.jpg"}],
+  "강화도 (고려 궁궐)": [{s:"img/p095-1.jpg",c:"39년을 버틴 고려의 섬 궁궐",a:"Nt",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Natural_Scenery_in_Ganghwa_Island_6.jpg"}],
+  "해인사": [{s:"img/p096-1.jpg",c:"팔만대장경을 모신 해인사",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Haeinsa_Temple_01.jpg"},{s:"img/p096-2.jpg",c:"12만 장 나무판 팔만대장경",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Tripitaka_Koreana_02.jpg"}],
+  "진도 (삼별초)": [{s:"img/p097-1.jpg",c:"삼별초가 끝까지 싸운 진도",a:"myself (User:Piotrus)",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Jindo_015.JPG"}],
+  "개성 (공민왕)": [{s:"img/p098-1.jpg",c:"자주를 되찾은 공민왕",a:"yeowatzup",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Koryo_Museum,_Kaesong,_North_Korea_(2914916058).jpg"}],
+  "진포 (군산)": [{s:"img/p099-1.jpg",c:"화포로 왜선을 이긴 진포 앞바다(군산)",a:"Trainholic",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Gunsan_Inner_Harbor_Railway.jpg"}],
+  "청주 흥덕사": [{s:"img/p100-1.jpg",c:"금속활자로 찍은 직지의 고향",a:"Unknown authorUnknown author",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Jikji_pages.jpg"}],
+  "경복궁·한양": [{s:"img/p101-1.jpg",c:"조선의 법궁 경복궁",a:"Frank Schulenburg",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Gyeonghoeru_(Royal_Banquet_Hall)_at_Gyeongbokgung_Palace,_Seoul.jpg"},{s:"img/p101-2.jpg",c:"경복궁 정문 광화문",a:"*Youngjin",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Gwanghwamun_20240413.jpg"}],
+  "종묘": [{s:"img/p102-1.jpg",c:"조선 왕들의 신주를 모신 종묘",a:"Bgag",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Jongmyo_Shrine_02.jpg"}],
+  "여연 (4군)": [{s:"img/p103-1.jpg",c:"최윤덕이 되찾은 압록강 너머 4군",a:"Heteroscedasticity",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Yalu_river_(nonni_river_tributary)_in_Greater_Khingan_range,_Manchuria,_China.JPG"}],
+  "온성 (6진)": [{s:"img/p104-1.jpg",c:"김종서가 개척한 두만강 6진",a:"冥想",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Tumen_River_near_Songhak-ri.jpg"}],
+  "세종대왕릉 (영릉)": [{s:"img/p105-1.jpg",c:"훈민정음을 남긴 세종의 무덤",a:"*Youngjin",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Yeongneung_(Sejong)_01.jpg"}],
+  "부산진성": [{s:"img/p106-1.jpg",c:"임진왜란이 시작된 부산진성",a:"Oh Dong-geon",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Jeungsanwaeseong.jpg"}],
+  "한산도": [{s:"img/p107-1.jpg",c:"학익진으로 이긴 한산도 앞바다",a:"Asfreeas(talk / Contributions) at the Korean Wikipedia",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Korea-Tongyeong-Hansan_Island-Overview-01.jpg"}],
+  "행주산성": [{s:"img/p108-1.jpg",c:"권율이 이긴 행주산성",a:"IRTC1015",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Haengjusanseong-Toseong.jpg"}],
+  "진주성": [{s:"img/p109-1.jpg",c:"김시민이 지킨 진주성",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Jinjuseong_Fortress_02_-_Gongbukmun_Gate.jpg"}],
+  "명량 (울돌목)": [{s:"img/p110-1.jpg",c:"13척으로 이긴 명량 울돌목",a:"Doo ho Kim from Seoul, Republic of Korea",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Jindo_Bridge.jpg"}],
+  "의령": [{s:"img/p111-1.jpg",c:"곽재우 의병이 일어난 의령",a:"의령사랑 위키 어린이 기자단(Uiryeong Love Wiki children press corps)",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:%EA%B3%BD%EC%9E%AC%EC%9A%B0%EC%83%9D%EA%B0%80%EC%82%AC%EC%A7%841.jpg"}],
+  "남한산성": [{s:"img/p112-1.jpg",c:"병자호란의 남한산성",a:"Noh Mun Duek",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Wall_of_Namhansanseong_Fortress_(%EB%82%A8%ED%95%9C%EC%82%B0%EC%84%B1).jpg"}],
+  "수원 화성": [{s:"img/p113-1.jpg",c:"정조가 설계한 새 도시 수원 화성",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress_01.jpg"}],
+  "규장각": [{s:"img/p114-1.jpg",c:"정조가 세운 왕의 도서관",a:"Sadopaul",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Changdeokgung_Gyujanggak_in_Gweolnaegaksa_in_2026_(3).jpg"}],
+  "다산초당": [{s:"img/p115-1.jpg",c:"정약용이 실학을 쓴 초당",a:"Cho's",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Dasanchodang_(%E8%8C%B6%E5%B1%B1%E8%8D%89%E5%A0%82)_-_panoramio.jpg"}],
+  "전주 (판소리)": [{s:"img/p116-1.jpg",c:"북 하나로 이야기를 노래하는 판소리",a:"Steve46814",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Korea-Busan_3404-06_Pansori.JPG"}],
+  "안동 하회마을": [{s:"img/p117-1.jpg",c:"강이 감싸 도는 양반 마을",a:"Bernard Gagnon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Hahoe_Folk_Village_03.jpg"}],
+  "광성보 (신미양요)": [{s:"img/p118-1.jpg",c:"어재연이 싸운 광성보",a:"Jjw",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Gwangseongbo.JPG"}],
+  "연무당 (강화도 조약)": [{s:"img/p119-1.jpg",c:"강화도 조약을 맺은 자리",a:"Unknown authorUnknown author",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:GanghwaTreaty.jpg"}],
+  "우정총국": [{s:"img/p120-1.jpg",c:"갑신정변이 일어난 우정총국",a:"Richard Mortel from Riyadh, Saudi Arabia",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Central_Post_Office_building,_Seoul,_1893_(1)_(26259287247).jpg"}],
+  "황토현 (동학)": [{s:"img/p121-1.jpg",c:"전봉준이 봉기한 황토현",a:"주경천",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:%EA%B5%AC%EB%AF%BC%EC%82%AC.jpg"}],
+  "우금치": [{s:"img/p122-1.jpg",c:"우금치에서 패한 뒤 붙잡힌 전봉준",a:"Murakami Tenshin (村上天眞)",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Jeon_Bong-jun_under_arrest_(27_February_1895).jpg"}],
+  "덕수궁": [{s:"img/p123-1.jpg",c:"대한제국의 마지막 궁 덕수궁",a:"Chamberikore",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Deoksugungpalacefromthebuilding.jpg"}],
+  "독립문": [{s:"img/p124-1.jpg",c:"독립협회가 세운 독립문",a:"D. E. Grenier",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Independence_Gate_Seoul_Korea_1955.jpg"}],
+  "중명전 (을사늑약)": [{s:"img/p125-1.jpg",c:"나라를 빼앗긴 을사늑약의 자리",a:"Lawinc82",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Jungmyeongjeon_03.jpg"}],
+  "하얼빈역": [{s:"img/p126-1.jpg",c:"안중근이 이토를 쏜 하얼빈역",a:"Jonashtand",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:201907_Harbin_Railway_Station_03.jpg"}],
+  "탑골공원": [{s:"img/p127-1.jpg",c:"3·1운동이 시작된 탑골공원",a:"오모군",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Original_Main_Gate_of_Tapgol_Park_from_Right_Side.jpg"}],
+  "아우내 장터": [{s:"img/p128-1.jpg",c:"유관순이 만세를 외친 아우내 장터",a:"Laurent Pawlowski",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Yu_gwansun.JPG"}],
+  "상하이 임시정부": [{s:"img/p129-1.jpg",c:"상하이에 세운 임시정부 청사",a:"독립기념관",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:After_First_New-year_Commemoration_of_Provisional_Government_of_the_Republic_of_Korea_(1st_January_1920).jpg"}],
+  "서대문형무소": [{s:"img/p130-1.jpg",c:"독립운동가를 가둔 서대문형무소",a:"Noh Mun Duek",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Overview_of_the_Old_Seodaemun_Prison_(%EA%B5%AC%EC%84%9C%EB%8C%80%EB%AC%B8%ED%98%95%EB%AC%B4%EC%86%8C).jpg"}],
+  "봉오동": [{s:"img/p131-1.jpg",c:"봉오동에서 이긴 홍범도와 독립군",a:"Unknown authorUnknown author",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:%E6%B4%AA%E8%8C%83%E5%9B%BE%E4%B8%8E%E5%B9%B4%E8%BD%BB%E6%88%98%E5%A3%AB.jpg"}],
+  "청산리": [{s:"img/p132-1.jpg",c:"김좌진이 이긴 청산리",a:"Unknown authorUnknown author",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Battle_of_Qingshanli.JPG"}],
+  "홍커우 공원": [{s:"img/p133-1.jpg",c:"윤봉길이 폭탄을 던진 홍커우 공원",a:"Unknown authorUnknown author",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Hongkew_Park_Shanghai.jpg"}],
+  "충칭 (한국광복군)": [{s:"img/p134-1.jpg",c:"광복군이 창설된 충칭",a:"Maple Doctor",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Chongqing_Skyline_At_Night.png"}],
+  "신간회 (서울)": [{s:"img/p135-1.jpg",c:"신간회 회장을 맡은 이상재",a:"미상",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:%EB%8F%85%EB%A6%BD%EC%9A%B4%EB%8F%99%EA%B0%80_%EC%9D%B4%EC%83%81%EC%9E%AC.jpg"}],
+  "광주학생운동": [{s:"img/p136-1.jpg",c:"학생들이 만세를 외친 광주",a:"LERK",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Gwangju_student_independence_movement_memorial_hall_20190522_100032.jpg"}],
+  "판문점": [{s:"img/p137-1.jpg",c:"휴전이 이뤄진 판문점",a:"Christophe95",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Monument_in_Panmunjom.jpg"}],
+  "인천 (월미도)": [{s:"img/p138-1.jpg",c:"인천상륙작전이 시작된 월미도",a:"US Navy",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Battle_of_Inchon.png"}],
+  "4·19민주묘지": [{s:"img/p139-1.jpg",c:"4·19 혁명 희생자를 모신 묘지",a:"그루터기 (Gruturgi)",l:"CC BY-SA 2.0 kr",u:"https://commons.wikimedia.org/wiki/File:4.19_%EB%AF%BC%EC%A3%BC%EB%AC%98%EC%A7%80_1.jpg"}],
+  "경부고속도로 (양재)": [{s:"img/p140-1.jpg",c:"경부고속도로 양재 구간",a:"LandAndTree",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Gyeongbu_Expressway_Daejeon_IC_Tollgate_20240731_(02).jpg"}],
+  "광주 (5·18)": [{s:"img/p141-1.jpg",c:"5·18 민주화 운동 기념 공원",a:"이강철",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:5%C2%B718%EA%B8%B0%EB%85%90%EA%B3%B5%EC%9B%90_%EC%9E%85%EA%B5%AC.jpg"}],
+  "서울시청 (6월 민주항쟁)": [{s:"img/p142-1.jpg",c:"6월 민주항쟁이 모인 서울시청 앞",a:"Mobius6",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Seoul_City_Hall_20190608_005.jpg"}],
+  "잠실 (88 올림픽)": [{s:"img/p143-1.jpg",c:"88 올림픽이 열린 잠실 주경기장",a:"Jeong seolah",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Seoul_Jamsil_Main_Stadium.jpg"}],
+  "나로우주센터 (고흥)": [{s:"img/p144-1.jpg",c:"누리호를 쏘아 올린 나로우주센터",a:"Kiyoen569",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Nuri_KSLV-II_TLV.jpg"}],
+  "알타미라 동굴": [{s:"img/p145-1.jpg",c:"알타미라 동굴의 들소 벽화",a:"User:MatthiasKabel",l:"CC BY 2.5",u:"https://commons.wikimedia.org/wiki/File:Reproduction_cave_of_Altamira_01.jpg"}],
+  "차탈회위크": [{s:"img/p146-1.jpg",c:"지붕으로 다니던 첫 농경 마을",a:"Wikimedia Commons",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:CatalHoyukSouthArea.JPG"}],
+  "우루크": [{s:"img/p147-1.jpg",c:"수메르의 첫 도시 우루크",a:"Picture taken by Marcus Cyron",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Part_of_front_of_Inanna_temple_of_Kara_Indasch_from_Uruk_Vorderasiatisches_Museum_Berlin.jpg"}],
+  "우르": [{s:"img/p148-1.jpg",c:"층층이 오른 우르 지구라트",a:"en:User:Hardnfast",l:"CC BY 3.0",u:"https://commons.wikimedia.org/wiki/File:Ancient_ziggurat_at_Ali_Air_Base_Iraq_2005.jpg"}],
+  "바빌론": [{s:"img/p149-1.jpg",c:"바빌론의 이슈타르 문",a:"Osama Shukir Muhammed Amin FRCP(Glasg)",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:One_dragon_of_the_Ishtar_Gate_of_Babylon,_Iraq,_colored_glazed_and_molded_bricks,_6th_century_BCE._Pergamon_Museum_in_Berlin.jpg"}],
+  "기자 피라미드": [{s:"img/p150-1.jpg",c:"사막에 선 기자 피라미드",a:"Ricardo Liberato",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg"},{s:"img/p150-2.jpg",c:"피라미드를 지키는 스핑크스",a:"Petar Milošević",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Great_Sphinx_of_Giza_(%D8%A3%D8%A8%D9%88_%D8%A7%D9%84%D9%87%D9%88%D9%84).jpg"}],
+  "룩소르 · 카르나크": [{s:"img/p151-1.jpg",c:"돌기둥이 숲을 이룬 카르나크 신전",a:"Hamerani",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Karnak_temple_complex_12.jpg"}],
+  "아부심벨": [{s:"img/p152-1.jpg",c:"바위를 깎아 만든 람세스 2세 신전",a:"Diego Delso",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Templo_de_Rams%C3%A9s_II,_Abu_Simbel,_Egipto,_2022-04-02,_DD_26-28_HDR.jpg"}],
+  "모헨조다로": [{s:"img/p153-1.jpg",c:"곧은 길과 하수도가 있던 모헨조다로",a:"Saqib Qayyum",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Mohenjo-daro_complex_entrance_gate.JPG"}],
+  "하라파": [{s:"img/p154-1.jpg",c:"인더스 문명의 도시 하라파",a:"Obed Suhail",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:WellAndBathingPlatforms-Harappa.jpg"}],
+  "안양 은허": [{s:"img/p155-1.jpg",c:"갑골문이 나온 상나라 도읍 은허",a:"xiquinhosilva",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Yinxu_Royal_Tombs_(53565246028).jpg"}],
+  "엘 미라도르": [{s:"img/p156-1.jpg",c:"정글 속 마야의 거대 피라미드",a:"Dennis G. Jarvis",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Flickr_-_archer10_(Dennis)_-_Guatemala_1828_-_La_Danta_at_the_Mayan_site_of_El_Mirador.jpg"}],
+  "아테네": [{s:"img/p157-1.jpg",c:"아크로폴리스 위의 파르테논 신전",a:"Jebulon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Colonnade_Parthenon_Acropolis,_Athens,_Greece.jpg"}],
+  "올림피아": [{s:"img/p158-1.jpg",c:"고대 올림픽이 열린 올림피아",a:"Annatsach",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Archaeological_Site_of_Ancient_Olympia_-_9.jpg"}],
+  "페르세폴리스": [{s:"img/p159-1.jpg",c:"페르시아 왕의 계단 도시",a:"Hansueli Krapf",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Persepolis_24.11.2009_11-18-45.jpg"}],
+  "알렉산드리아": [{s:"img/p160-1.jpg",c:"알렉산드로스가 세운 지중해 도시",a:"Vyacheslav Argenberg",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Egypt,_Alexandria.jpg"}],
+  "로마 · 콜로세움": [{s:"img/p161-1.jpg",c:"5만 명이 들어간 로마의 경기장",a:"Diliff",l:"CC BY-SA 2.5",u:"https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome-April_2007-1-_copie_2B.jpg"},{s:"img/p161-2.jpg",c:"로마 제국의 중심 포로 로마노",a:"BeBo86",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Forum_romanum_6k_(5760x2097).jpg"}],
+  "폼페이": [{s:"img/p162-1.jpg",c:"화산재에 덮여 남은 폼페이",a:"Jebulon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Composition_ruins_Pompeii.jpg"}],
+  "카르타고": [{s:"img/p163-1.jpg",c:"로마와 겨룬 바다 도시 카르타고",a:"Calips",l:"CC BY 2.5",u:"https://commons.wikimedia.org/wiki/File:Tunisie_Carthage_Ruines_08.JPG"}],
+  "장안 (한나라)": [{s:"img/p164-1.jpg",c:"한나라 수도 장안의 미앙궁 터",a:"猫猫的日记本",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Historic_Site_of_Weiyang_Palace_08_2013-09.JPG"}],
+  "사마르칸트": [{s:"img/p165-1.jpg",c:"비단길이 모인 사마르칸트 레기스탄",a:"Registan_-_Gusjer.jpg: Gustavo Jeronimo from Aranjuez, Spain derivative work: MrPanyGoff",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:RegistanSquare_Samarkand.jpg"}],
+  "장안 (당나라)": [{s:"img/p166-1.jpg",c:"당나라 장안의 대명궁 터",a:"xiquinhosilva",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Daming_Palace_National_Heritage_Park_-_Danfeng_Gate_01.jpg"}],
+  "둔황 막고굴": [{s:"img/p167-1.jpg",c:"벽화가 가득한 둔황 막고굴",a:"Hiroooooo",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Reproduced_Mural_of_220_cave,_Mogao_caves,_Dunhuang.jpg"}],
+  "부다가야": [{s:"img/p168-1.jpg",c:"부처가 깨달음을 얻은 부다가야",a:"Sumita Roy Dutta",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Mahabodhi_Temple_DSCN8010_1.jpg"}],
+  "나라": [{s:"img/p169-1.jpg",c:"큰 부처를 모신 나라 도다이지",a:"Balon Greyjoy",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:20190121_T%C5%8Ddai-ji_Great_Buddha_Hall-1.jpg"}],
+  "바그다드": [{s:"img/p170-1.jpg",c:"지혜의 집이 있던 바그다드",a:"Farhadmirza",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Al-Mustansiriya_University_in_Baghdad_2026.jpg"}],
+  "코르도바": [{s:"img/p171-1.jpg",c:"이슬람과 그리스도교가 겹친 코르도바 대성당",a:"Ruggero Poggianella",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Cordoba,_la_Mezquita_-_Mihrab.jpg"}],
+  "예루살렘": [{s:"img/p172-1.jpg",c:"세 종교가 함께 여기는 예루살렘",a:"Godot13",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Jerusalem-2013(2)-Temple_Mount-Dome_of_the_Rock_(SE_exposure).jpg"}],
+  "파리 · 노트르담": [{s:"img/p173-1.jpg",c:"장미창이 빛나는 노트르담 대성당",a:"Benh LIEU SONG",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Notre_Dame_Paris_front_facade_lower.jpg"}],
+  "카라코룸": [{s:"img/p174-1.jpg",c:"몽골 초원의 수도 카라코룸",a:"Jonashtand",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:202408_Erdene_Zuu_Monastery_36.jpg"}],
+  "대도 (베이징)": [{s:"img/p175-1.jpg",c:"원·명·청의 도읍 베이징 자금성",a:"Ermell",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg"}],
+  "항저우": [{s:"img/p176-1.jpg",c:"남송이 사랑한 항저우 서호",a:"Windmemories",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:20260424_West_Lake_and_Hangzhou_Skyline.jpg"}],
+  "베네치아": [{s:"img/p177-1.jpg",c:"물길로 이어진 상인의 도시",a:"Didier Descouens",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:(Venice)_Rio_and_chiesa_di_San_Vidal_viewed_from_Grand_Canal.jpg"}],
+  "피렌체": [{s:"img/p178-1.jpg",c:"르네상스가 꽃핀 피렌체 두오모",a:"Petar Milošević",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Florence_Duomo_from_Michelangelo_hill.jpg"}],
+  "마인츠": [{s:"img/p179-1.jpg",c:"구텐베르크가 인쇄술을 만든 마인츠",a:"Flocci Nivis",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:20230314_Cloister_Mainz_Cathedral_03.jpg"}],
+  "로마 · 시스티나": [{s:"img/p180-1.jpg",c:"미켈란젤로가 그린 시스티나 천장",a:"Wikimedia Commons",l:"CC BY 2.5",u:"https://commons.wikimedia.org/wiki/File:Lightmatter_Sistine_Chapel_ceiling.jpg"}],
+  "팔로스 항구": [{s:"img/p181-1.jpg",c:"콜럼버스가 떠난 팔로스 항구",a:"MiguelAngel fotografo",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Restos_arqueol%C3%B3gicos_del_Puerto_hist%C3%B3rico_de_Palos_de_la_Frontera.jpg"}],
+  "리스본": [{s:"img/p182-1.jpg",c:"대항해의 출발점 리스본 벨렝탑",a:"Lisbon Photoshoots",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Bel%C3%A9m_Tower_in_Lisbon,_Portugal.jpg"}],
+  "세비야": [{s:"img/p183-1.jpg",c:"신대륙 물자가 들어오던 세비야",a:"Jebulon",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Pinnacles_Cathedral_Seville_Spain.jpg"}],
+  "테노치티틀란": [{s:"img/p184-1.jpg",c:"호수 위에 세운 아즈텍 수도",a:"GAED",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Templo_Mayor_50.jpg"}],
+  "쿠스코": [{s:"img/p185-1.jpg",c:"안데스 잉카의 도시 마추픽추",a:"Diego Delso",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG"}],
+  "런던 · 왕립학회": [{s:"img/p186-1.jpg",c:"뉴턴이 이끈 왕립학회의 런던",a:"Jakub Hałun",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:View_of_the_Royal_Observatory_Greenwich_from_One_Tree_Hill_in_Greenwich_Park,_London,_20260719_0940_4508.jpg"}],
+  "파리 · 백과전서": [{s:"img/p187-1.jpg",c:"생각을 모은 백과전서",a:"Long List of Contributors to the Encyclopédie",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Encyclopedie_de_D%27Alembert_et_Diderot_-_Premiere_Page_-_ENC_1-NA5.jpg"}],
+  "필라델피아": [{s:"img/p188-1.jpg",c:"독립선언을 한 필라델피아",a:"颐园居",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Independence_Hall,_Philadelphia_20240528.jpg"}],
+  "파리 · 바스티유": [{s:"img/p189-1.jpg",c:"프랑스 혁명이 시작된 바스티유",a:"Guillaume Flament",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Place_de_la_Bastille_depuis_l%27Op%C3%A9ra.jpg"}],
+  "맨체스터": [{s:"img/p190-1.jpg",c:"면 공장 굴뚝이 솟은 맨체스터",a:"Paul E. Trouche, Charleston, South Carolina (publisher)",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Rock_Hill_-_Manchester_Cotton_Mill.jpg"}],
+  "스톡턴": [{s:"img/p191-1.jpg",c:"첫 철도가 달린 스톡턴",a:"Kabelleger",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Locomotion_No._1_New_Bridge.jpg"}],
+  "버밍엄": [{s:"img/p192-1.jpg",c:"금속 공장이 모인 버밍엄",a:"Ivan Lissitsyn at en.wikipedia",l:"Public domain",u:"https://commons.wikimedia.org/wiki/File:Worcester_Birmingham_Canal_Locks.jpg"}],
+  "뉴욕": [{s:"img/p193-1.jpg",c:"이민자를 맞은 자유의 여신상",a:"William Warby",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_NY.jpg"}],
+  "사라예보": [{s:"img/p194-1.jpg",c:"제1차 세계대전이 시작된 사라예보",a:"Dudva",l:"CC0",u:"https://commons.wikimedia.org/wiki/File:Latin_Bridge_in_Sarajevo_(06.2025).jpg"}],
+  "베르됭": [{s:"img/p195-1.jpg",c:"참호전이 벌어진 베르됭",a:"Wolfgang Staudt from Saarbruecken, Germany",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Verdun_Fort_Douaumont_(1616904728).jpg"}],
+  "노르망디": [{s:"img/p196-1.jpg",c:"연합군이 상륙한 노르망디 해변",a:"Rennett Stowe from USA",l:"CC BY 2.0",u:"https://commons.wikimedia.org/wiki/File:Omaha_Beach,_Normandy,_France_(14867438661).jpg"}],
+  "히로시마": [{s:"img/p197-1.jpg",c:"원자폭탄이 남긴 히로시마 평화기념관",a:"Jakub Hałun",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_(Genbaku_Dome),_20240817_0823_4200.jpg"}],
+  "뉴욕 유엔 본부": [{s:"img/p198-1.jpg",c:"세계가 모인 유엔 본부",a:"Jakub Hałun",l:"CC BY 4.0",u:"https://commons.wikimedia.org/wiki/File:Shore_of_the_East_River_with_Headquarters_of_the_United_Nations,_New_York_City,_20231005_1132_2230.jpg"}],
+  "베를린": [{s:"img/p199-1.jpg",c:"장벽이 서 있던 베를린 브란덴부르크 문",a:"א (Aleph) Creator: Johann Gottfried Schadow",l:"CC BY-SA 2.5",u:"https://commons.wikimedia.org/wiki/File:Brandenburg_Gate_Quadriga_at_Night.jpg"}],
+  "케이프커내버럴": [{s:"img/p200-1.jpg",c:"아폴로가 달로 떠난 케이프커내버럴",a:"Gzzz",l:"CC BY-SA 4.0",u:"https://commons.wikimedia.org/wiki/File:Atlantis_Kennedy_Space_Center_Visitor_Complex_4.jpg"}],
+  "실리콘밸리": [{s:"img/p201-1.jpg",c:"컴퓨터 회사가 모인 실리콘밸리",a:"Grendelkhan",l:"CC BY-SA 3.0",u:"https://commons.wikimedia.org/wiki/File:Googleplex_with_Pride_colors_2015.gk.jpg"}],
+  "서울": [{s:"img/p202-1.jpg",c:"올림픽을 지나 오늘의 서울",a:"Flickr - Laurie Nevay https://www.flickr.com/photos/laurienevay/",l:"CC BY-SA 2.0",u:"https://commons.wikimedia.org/wiki/File:Skyline_view_from_Seoul_City_(South_Korea).jpg"}]
+};
+
+var PhotoBox = (function(){
+  'use strict';
+  var box, grid, lb, lbImg, lbCap, lbCredit, lbClose, lastFocus = null;
+
+  function el(id){ return document.getElementById(id); }
+  function ready(){
+    if (box) return true;
+    box = el('sitePhotos'); grid = el('sitePhotoGrid');
+    lb = el('lightbox'); lbImg = el('lbImg'); lbCap = el('lbCap');
+    lbCredit = el('lbCredit'); lbClose = el('lbClose');
+    if (!box || !grid || !lb) return false;
+    if (lbClose) lbClose.addEventListener('click', close);
+    lb.addEventListener('click', function(e){
+      if (e.target === lb) close();          /* 배경을 누르면 닫힘 */
+    });
+    window.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && lb && !lb.hidden) close();
+    });
+    return true;
+  }
+  function open(list, i){
+    if (!ready()) return;
+    var p = list[i];
+    if (!p) return;
+    lastFocus = document.activeElement;
+    lbImg.src = p.s;
+    lbImg.alt = p.c || '';
+    lbCap.textContent = p.c || '';
+    var bits = [];
+    if (p.a) bits.push(p.a);
+    if (p.l) bits.push(p.l);
+    bits.push('Wikimedia Commons');
+    lbCredit.textContent = '사진: ' + bits.join(' · ');
+    lb.hidden = false;
+    document.body.classList.add('lb-open');
+    try { lbClose.focus(); } catch(e){}
+  }
+  function close(){
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    lbImg.removeAttribute('src');
+    document.body.classList.remove('lb-open');
+    try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch(e){}
+  }
+  function hide(){
+    if (box) box.hidden = true;
+    if (grid) grid.innerHTML = '';
+    close();
+  }
+  function show(site){
+    if (!ready() || !site) return;
+    var list = PHOTOS[site.name] || null;
+    if (!list || !list.length){ hide(); return; }
+    grid.innerHTML = '';
+    grid.className = 'ph-grid' + (list.length > 1 ? ' two' : '');
+    list.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ph-thumb';
+      b.setAttribute('aria-label', (p.c || site.name) + ' 크게 보기');
+      var im = document.createElement('img');
+      im.src = p.s;
+      im.alt = p.c || site.name;
+      im.decoding = 'async';
+      im.draggable = false;
+      var mag = document.createElement('span');
+      mag.className = 'ph-mag';
+      mag.textContent = '🔍';
+      b.appendChild(im);
+      b.appendChild(mag);
+      b.addEventListener('click', function(){ open(list, i); });
+      grid.appendChild(b);
+    });
+    box.hidden = false;
+  }
+  function init(){ ready(); }
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+  return { show: show, hide: hide, close: close };
+})();
+
+/* =========================================================
    UI — 화면 조립과 조작
    ========================================================= */
 (function(){
@@ -6846,9 +7193,7 @@ var App = (function(){
     S.hintT = setTimeout(function(){ els.hint.classList.add('faded'); }, 7000);
   }
 
-  /* ---------- 음성 ----------
-     1순위: 미리 만들어 둔 AI 음성 파일 ./audio/{키}.mp3
-     2순위: 파일이 없거나 재생이 안 될 때만 브라우저 음성(speechSynthesis) */
+  /* ---------- 음성 ---------- */
   var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
   var koVoice = null;
   function pickVoice(){
@@ -6861,139 +7206,17 @@ var App = (function(){
     if (window.speechSynthesis.onvoiceschanged !== undefined){
       window.speechSynthesis.onvoiceschanged = pickVoice;
     }
+  } else {
+    els.read.style.display = 'none';
   }
 
   var rd = { tok: 0 };
-  var AUDIO_DIR = 'audio/';
-
-  /* 오디오 요소는 하나만 만들어 계속 쓴다.
-     iOS Safari는 첫 사용자 클릭 때 이 요소가 한 번 재생되면, 그 뒤에는
-     다음 장으로 넘어갈 때도 클릭 없이 같은 요소로 이어서 재생할 수 있다. */
-  var AU = { el:null, key:'', txt:'', tok:0, mode:'', active:false,
-             onDone:null, guard:null, started:false, timer:null, failed:{} };
-
-  function auEl(){
-    if (AU.el) return AU.el;
-    try {
-      var a = document.getElementById('rdAudio');
-      if (!a){
-        a = new Audio();
-        a.id = 'rdAudio';
-        a.hidden = true;
-        try { document.body.appendChild(a); } catch(e){}
-      }
-      a.preload = 'auto';
-      try { a.setAttribute('playsinline', ''); } catch(e){}
-      try { a.setAttribute('webkit-playsinline', ''); } catch(e){}
-      a.addEventListener('ended', auOnEnded);
-      a.addEventListener('error', auOnError);
-      a.addEventListener('playing', auOnPlaying);
-      a.addEventListener('timeupdate', auOnPlaying);
-      AU.el = a;
-    } catch(e){ AU.el = null; }
-    return AU.el;
-  }
-  function auOnPlaying(){
-    AU.started = true;
-    if (AU.timer){ clearTimeout(AU.timer); AU.timer = null; }
-  }
-  function auOnEnded(){
-    if (AU.mode !== 'file') return;
-    var cb = AU.onDone;
-    AU.mode = ''; AU.active = false; AU.onDone = null;
-    if (cb) cb();
-  }
-  /* 파일이 없거나(404) 깨졌을 때 → 이 장만 브라우저 음성으로 읽고, 같은 파일은 다시 시도하지 않는다 */
-  function auOnError(){
-    if (AU.mode !== 'file') return;
-    auFallback();
-  }
-  function auFallback(){
-    var txt = AU.txt, tok = AU.tok, onDone = AU.onDone, guard = AU.guard, key = AU.key;
-    auStop();
-    if (key) AU.failed[key] = 1;
-    if (tok !== rd.tok) return;
-    if (guard && !guard()) return;
-    speakChunks(splitSpeech(txt), tok, onDone, guard);
-  }
-  function auStop(){
-    if (AU.timer){ clearTimeout(AU.timer); AU.timer = null; }
-    AU.onDone = null; AU.mode = ''; AU.active = false;
-    var a = AU.el;
-    if (!a) return;
-    try { a.pause(); } catch(e){}
-    try { a.currentTime = 0; } catch(e){}
-  }
-  function auPause(){
-    if (AU.mode !== 'file' || !AU.el) return false;
-    try { AU.el.pause(); } catch(e){ return false; }
-    return true;
-  }
-  function auResume(){
-    if (AU.mode !== 'file' || !AU.el) return false;
-    var a = AU.el;
-    /* 아직 시작도 못 했거나 이미 끝난 소리면 처음부터 다시 읽는 편이 낫다 */
-    if (a.ended || !(a.currentTime > 0.05)) return false;
-    var p;
-    try { p = a.play(); } catch(e){ return false; }
-    if (p && p.catch) p.catch(function(){});
-    return true;
-  }
-
-  /* 이 장에 맞는 오디오 파일 이름. 도시(핀 번호 없음)처럼 파일이 없는 화면은 '' */
-  function currentAudioKey(){
-    if (S.site){
-      return (typeof S.site.idx === 'number') ? (S.mode + '-' + (S.idx + 1) + '-p' + S.site.idx) : '';
-    }
-    return S.mode + '-' + (S.idx + 1);
-  }
-
-  /* MP3 재생을 시작한다. 못 하면 false를 돌려주고 부르는 쪽이 브라우저 음성으로 넘어간다 */
-  function auPlay(key, txt, tok, onDone, guard){
-    var a = auEl();
-    if (!a || !key || AU.failed[key]) return false;
-    AU.key = key; AU.txt = txt; AU.tok = tok;
-    AU.onDone = onDone || null; AU.guard = guard || null;
-    AU.mode = 'file'; AU.active = true; AU.started = false;
-    if (AU.timer){ clearTimeout(AU.timer); AU.timer = null; }
-    try {
-      a.src = AUDIO_DIR + key + '.mp3';
-      try { a.currentTime = 0; } catch(e){}
-    } catch(e){ AU.mode = ''; AU.active = false; return false; }
-    var p;
-    try { p = a.play(); } catch(e){ AU.mode = ''; AU.active = false; return false; }
-    if (p && p.catch){
-      p.catch(function(err){
-        if (AU.mode !== 'file' || AU.key !== key) return;
-        /* 파일 자체를 못 열 때만 폴백. 다른 소리로 바뀌며 생긴 AbortError나
-           아직 클릭 전이라 막힌 NotAllowedError는 파일 문제가 아니다 */
-        if (err && err.name === 'NotSupportedError') auFallback();
-      });
-    }
-    /* 소리가 너무 늦게 오면(없는 파일·느린 망) 기다리지 않고 브라우저 음성으로 */
-    AU.timer = setTimeout(function(){
-      AU.timer = null;
-      if (AU.mode !== 'file' || AU.key !== key || AU.started) return;
-      var a2 = AU.el;
-      if (a2 && a2.readyState >= 2) return;   /* 준비는 됐고 시작 신호만 늦은 것 */
-      auFallback();
-    }, 6000);
-    return true;
-  }
-
-  /* 지금 화면을 읽는다 — 파일이 있으면 파일로, 없으면 브라우저 음성으로 */
-  function speak(tok, onDone, guard){
-    var txt = currentReadText();
-    if (auPlay(currentAudioKey(), txt, tok, onDone, guard)) return;
-    speakChunks(splitSpeech(txt), tok, onDone, guard);
-  }
 
   /* 이미 나오고 있는 소리를 모두 멈춘다 (연속 읽기 상태는 건드리지 않는다) */
   function sCancel(){
     if (canSpeak){
       try { window.speechSynthesis.cancel(); } catch(e){}
     }
-    auStop();
     S.speaking = false;
     if (!S.play.on) els.read.classList.remove('playing');
   }
@@ -7044,19 +7267,60 @@ var App = (function(){
     step();
   }
 
+  /* ---------- 소리로 읽기 전처리 ----------
+     '~' 는 목소리가 그냥 흘려버리거나 '물결'로 읽어서, '부터 … 까지'로 바꿔 준다.
+     · 말줄임 범위  : 45억 4천만 ~ 45억 년 전 → 45억 4천만 년 전부터 45억 년 전까지
+     · 숫자 범위    : 4~5시간 → 4시간부터 5시간까지 / 30~55m → 30m부터 55m까지
+     · 낱말 범위    : 쥐라기~백악기 → 쥐라기부터 백악기까지 */
+  var NUM_FIX = [['6.3억', '6억 3천만']];
+  function sayTime(t){
+    t = String(t || '');
+    if (t.indexOf('~') < 0) return t;
+    NUM_FIX.forEach(function(f){ t = t.split(f[0]).join(f[1]); });
+    var parts = t.split(/\s*~\s*/);
+    if (parts.length !== 2) return t.replace(/\s*~\s*/g, '부터 ') + '까지';
+    var a = parts[0].trim(), b = parts[1].trim();
+    if (!/(년|세기|오늘|지금)/.test(a)){
+      if (/년\s*전$/.test(b)) a += ' 년 전';
+      else if (/년$/.test(b)) a += '년';
+      else if (/세기$/.test(b)) a += '세기';
+    }
+    return a + '부터 ' + b + '까지';
+  }
+  function sayMade(t){
+    t = String(t || '');
+    if (t.indexOf('~') < 0) return t;
+    var parts = t.split(/\s*·\s*/);
+    parts[0] = sayTime(parts[0]);
+    return parts.join(', ');
+  }
+  function sayText(t){
+    t = String(t || '');
+    if (t.indexOf('~') < 0) return t;
+    NUM_FIX.forEach(function(f){ t = t.split(f[0]).join(f[1]); });
+    /* 숫자 + 단위 범위 */
+    t = t.replace(/([0-9][0-9,.]*)\s*(년|월|일|시간|분|초|km|cm|m|억|만|개|곳)?\s*~\s*([0-9][0-9,.]*)\s*(년|월|일|시간|분|초|km|cm|m|억|만|개|곳)?/g,
+      function(m, a, ua, b, ub){
+        var u = ua || ub || '';
+        return a + u + '부터 ' + b + u + '까지';
+      });
+    /* 한글 낱말 범위 (쥐라기~백악기) */
+    t = t.replace(/([가-힣]{2,8})~([가-힣]{2,8})/g, function(m, a, b){ return a + '부터 ' + b + '까지'; });
+    return t;
+  }
   function currentReadText(){
     if (S.site){
       var s = S.site;
       return s.name + '. ' +
-        (s.made ? '만들어진 때, ' + s.made + '. ' : (s.time ? s.time + '. ' : '')) +
-        (s.size ? '크기는 ' + s.size + '. ' : '') +
-        s.text + (s.fact ? ' ' + s.fact : '') +
-        (s.travel ? ' 여행 포인트. ' + s.travel : '') + (s.visit ? ' ' + s.visit : '');
+        (s.made ? '만들어진 때, ' + sayMade(s.made) + '. ' : (s.time ? sayTime(s.time) + '. ' : '')) +
+        (s.size ? '크기는 ' + sayText(s.size) + '. ' : '') +
+        sayText(s.text) + (s.fact ? ' ' + sayText(s.fact) : '') +
+        (s.travel ? ' 여행 포인트. ' + sayText(s.travel) : '') + (s.visit ? ' ' + sayText(s.visit) : '');
     }
     var m = MODES[S.mode], st = m.steps[S.idx];
-    return st.time + '. ' + st.title + '. ' + st.text + ' ' + st.fact +
-      (st.ask ? ' ' + st.ask : '') +
-      (st.compare ? ' ' + st.compare.text : '');
+    return sayTime(st.time) + '. ' + sayText(st.title) + '. ' + sayText(st.text) + ' ' + sayText(st.fact) +
+      (st.ask ? ' ' + sayText(st.ask) : '') +
+      (st.compare ? ' ' + sayText(st.compare.text) : '');
   }
 
   /* ---------- 한 장 읽어 주기 (스피커 아이콘) ---------- */
@@ -7065,10 +7329,10 @@ var App = (function(){
     sCancel();
     els.read.classList.add('playing');
     S.speaking = true;
-    speak(tok, function(){
+    speakChunks(splitSpeech(currentReadText()), tok, function(){
       S.speaking = false;
-      if (!S.play.on){ els.read.classList.remove('playing'); auStop(); }
-    }, null);
+      if (!S.play.on) els.read.classList.remove('playing');
+    });
   }
 
   /* ---------- 전체 연속 읽어주기 (▶) ----------
@@ -7096,13 +7360,12 @@ var App = (function(){
     rdSetUi();
     var txt = currentReadText();
     var go = function(){ if (tok === rd.tok && S.play.on && !S.play.paused) rdNext(); };
-    /* 음성 파일도, 브라우저 음성도 없을 때만 글 길이로 시간을 맞춰 넘어간다 */
-    if ((!canSpeak || !window.speechSynthesis) && !currentAudioKey()){
+    if (!canSpeak || !window.speechSynthesis){
       clearTimeout(S.play.timer);
       S.play.timer = setTimeout(go, Math.min(15000, 3000 + txt.length * 55));
       return;
     }
-    speak(tok, go, function(){ return S.play.on && !S.play.paused; });
+    speakChunks(splitSpeech(txt), tok, go, function(){ return S.play.on && !S.play.paused; });
   }
 
   function rdNext(){
@@ -7139,14 +7402,11 @@ var App = (function(){
     if (!S.play.on) return;
     S.play.paused = true;
     try { if (window.speechSynthesis) window.speechSynthesis.pause(); } catch(e){}
-    auPause();
     rdSetUi();
   }
   function rdResume(){
     if (!S.play.on) return;
     S.play.paused = false;
-    /* 음성 파일은 멈춘 자리에서 그대로 이어 재생한다 */
-    if (auResume()){ rdSetUi(); return; }
     var sy = window.speechSynthesis;
     if (sy && sy.paused){
       try { sy.resume(); } catch(e){}
@@ -7513,12 +7773,14 @@ var App = (function(){
       var sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; els.siteTags.appendChild(sp);
     });
     els.card.classList.add('site');
+    if (window.PhotoBox) PhotoBox.show(site);
     if (els.cityBrowse){ els.cityBrowse.hidden = true; els.cityBrowse.classList.remove('show'); }
     cardTopLater();          // 상세 화면은 언제나 맨 위에서
     rdSetUi();
   }
   function hideSite(){
     S.site = null;
+    if (window.PhotoBox) PhotoBox.hide();
     els.card.classList.remove('site');
     markSel(-1);
     sCancel();
@@ -7848,6 +8110,10 @@ var App = (function(){
   selectMode('earth');
   els.hint.classList.remove('faded');
 })();
+
+</script>
+</body>
+</html>
 
 </script>
 </body>
