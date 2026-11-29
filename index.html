@@ -4588,6 +4588,17 @@ var App = (function(){
   function mixC(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
   function seedRand(seed){ var s = seed; return function(){ s = (s*1664525 + 1013904223) % 4294967296; return s/4294967296; }; }
   function smoothstep(e0,e1,x){ var t = clamp((x-e0)/(e1-e0),0,1); return t*t*(3-2*t); }
+  /* 확대하면 달이 지구본을 가리지 않도록 부드럽게 사라집니다.
+     기본 배율(1배)에서는 그대로 보이고, 1.05배까지 100%, 1.05~1.25배에서 서서히,
+     1.25배부터는 완전히 숨깁니다. */
+  var MOON_FADE_IN = 1.05, MOON_FADE_OUT = 1.25;
+  function moonFade(){
+    if (st.mode === 'korea' || st.mode === 'world' || st.mode === 'alive') return 0;
+    var z = st.zoom;
+    if (z <= MOON_FADE_IN) return 1;
+    if (z >= MOON_FADE_OUT) return 0;
+    return 1 - smoothstep(MOON_FADE_IN, MOON_FADE_OUT, z);
+  }
 
   /* ---------- projection ---------- */
   function project(lat, lon, noPush){
@@ -6957,6 +6968,8 @@ var App = (function(){
     if (TOUR) return;                  // 판 이동 재생 중에는 달이 화면을 가리지 않게
     if (st.mode === 'korea' || st.mode === 'world' || st.mode === 'alive') return;
     if (isAnim('impact')) return;      // 충돌 애니메이션이 달을 직접 그립니다
+    var fade = moonFade();             // 확대하면 궤도까지 함께 흐려지며 사라집니다
+    if (fade < 0.02) return;
     var closeness = vis.moon;
     var dist = R*(1.72 - 0.12*closeness);
     var ang = t*0.16;
@@ -6968,6 +6981,7 @@ var App = (function(){
     var mr = R*(0.07 + 0.07*closeness);
     // 궤도
     ctx.save();
+    ctx.globalAlpha = fade;
     ctx.beginPath();
     ctx.ellipse(cx, cy, dist, dist*0.8, 0, 0, TAU);
     ctx.strokeStyle = 'rgba(180,205,240,.10)';
@@ -7056,14 +7070,20 @@ var App = (function(){
       ctx.strokeStyle = 'rgba(255,190,120,'+(0.28*(1-prog*0.3))+')';
       ctx.lineWidth = R*0.03; ctx.stroke();
     } else {
-      // 4단계: 달이 멀어지며 자리 잡음
+      // 4단계: 달이 멀어지며 자리 잡음 (확대하면 이 달도 함께 사라집니다)
+      var mfade = moonFade();
       var dist2 = lerp(R*1.35, R*2.15, prog);
       var an2 = 0.82 + prog*0.22;
       var mx = cx + Math.cos(an2)*dist2, my = cy - Math.sin(an2)*dist2*0.62;
       var mr2 = R*(0.19 - 0.05*prog);
       mx = clamp(mx, stageRect.left + mr2*1.2, stageRect.left + stageRect.width - mr2*1.2);
       my = clamp(my, stageRect.top + mr2*1.2, stageRect.top + stageRect.height - mr2*1.2);
-      paintMoon(mx, my, mr2, 77);
+      if (mfade > 0.02){
+        var prevA = ctx.globalAlpha;
+        ctx.globalAlpha = prevA * mfade;
+        paintMoon(mx, my, mr2, 77);
+        ctx.globalAlpha = prevA;
+      }
       // 남은 파편
       var rnd3 = seedRand(555);
       for (var k=0;k<40;k++){
@@ -7416,7 +7436,7 @@ var App = (function(){
     },
     hits: function(){ return hit.map(function(h){ return { x:Math.round(h.x), y:Math.round(h.y), name:h.site.name }; }); },
     view: function(){ return { cx:Math.round(cx), cy:Math.round(cy), R:Math.round(R), zoom:st.zoom, tZoom:st.tZoom, stage:stageRect }; },
-    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), anim: st.animStage, map: (curStepDef().map || 'geo'), dot: dotR(1), zoomMax: maxZoom() }; },
+    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), anim: st.animStage, map: (curStepDef().map || 'geo'), dot: dotR(1), zoomMax: maxZoom(), moonFade: moonFade() }; },
     state: st
   };
 })();
