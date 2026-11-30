@@ -564,15 +564,6 @@ body.lb-open{overflow:hidden}
         <p class="tc-more"></p>
       </div>
     </div>
-    <div class="sec-terms" id="terms">
-      <button type="button" data-term="subduction">섭입</button>
-      <button type="button" data-term="collision">대륙 충돌</button>
-      <button type="button" data-term="uplift">융기</button>
-      <button type="button" data-term="fold">습곡</button>
-      <button type="button" data-term="arc">화산호</button>
-      <button type="button" data-term="erosion">침식</button>
-      <button type="button" data-term="karst">카르스트</button>
-    </div>
     <div class="sec-steps" id="secSteps" hidden></div>
     <div class="sec-note">모식적 단면 · 지구본: Merdith et al. 2021 · Cao et al. 2017 (CC BY 4.0) · 세로는 과장</div>
   </section>
@@ -1324,7 +1315,7 @@ var HIST = [
     kNote:'중국은 한나라, 지중해는 로마 제국이 다스렸어요. 비단길로 동서가 이어지고 불교가 퍼졌어요.',
     wNote:'한반도는 고구려·백제·신라·가야 네 나라가 다투는 삼국 시대였어요.',
     kPins:[
-      { name:'국내성 (고구려)', lat:41.04, lon:126.19, kind:'고구려 도읍', tags:['고구려','압록강'],
+      { name:'국내성 (고구려)', lat:41.13, lon:126.19, kind:'고구려 도읍', tags:['고구려','압록강'],
         text:'주몽이 세운 고구려가 수도를 옮긴 곳이에요. 압록강 가의 넓은 성이에요.',
         fact:'광개토대왕비는 이 근처 지안에 서 있어요. 1,600년도 더 전의 이야기가 돌에 새겨져 있어요.',
         visit:'지금은 중국 지안에서 옛 성터와 광개토대왕비를 볼 수 있어요.' },
@@ -1399,7 +1390,7 @@ var HIST = [
         text:'광개토대왕의 업적을 새긴 큰 비석이에요. 높이 6m가 넘고, 1,700여 자의 글자가 새겨져 있어요.',
         fact:'비석에는 신라를 도와 왜를 물리친 이야기도 적혀 있어요.',
         visit:'지금은 중국 지안에서 볼 수 있어요.' },
-      { name:'충주 고구려비', lat:37.02, lon:127.95, kind:'고구려 비석', tags:['충북 충주','장수왕'],
+      { name:'충주 고구려비', lat:37.02, lon:127.87, kind:'고구려 비석', tags:['충북 충주','장수왕'],
         text:'고구려가 남쪽으로 내려와 세운 비석이에요. 장수왕 때 만들어진 것으로 보여요.',
         visit:'지금은 충주 고구려비전시관에서 볼 수 있어요.',
         fact:'한반도 안에서 발견된 유일한 고구려 비석이에요.' },
@@ -1495,7 +1486,7 @@ var HIST = [
         text:'대조영이 698년 발해를 세운 곳이에요. 고구려 사람들과 말갈 사람들이 함께 모였어요.',
         visit:'지금은 중국 둔화에 발해 건국을 기리는 비가 서 있어요.',
         fact:'발해는 스스로 고구려의 옛 땅을 되찾았다고 말했어요. 그래서 고구려를 잇는 나라로 여겼어요.' },
-      { name:'발해 상경성', lat:44.10, lon:129.40, kind:'발해 수도', tags:['만주','해동성국'],
+      { name:'발해 상경성', lat:44.11, lon:129.22, kind:'발해 수도', tags:['만주','해동성국'],
         text:'발해가 수도를 옮긴 큰 성이에요. 바둑판처럼 반듯한 길과 큰 궁궐이 있었어요.',
         fact:'당시 중국 사람들은 발해를 해동성국, 곧 바다 동쪽의 으뜸 나라라고 불렀어요.',
         visit:'지금은 중국 헤이룽장성에서 옛 성터를 볼 수 있어요.' }
@@ -2032,11 +2023,11 @@ var HIST = [
     kNote:'이 무렵 세계는 제2차 세계대전을 겪고, 다시는 전쟁이 없도록 유엔을 만들었어요.',
     wNote:'한반도는 만주와 상하이에서 독립운동을 이어 가다 1945년 광복을 맞았어요.',
     kPins:[
-      { name:'봉오동', lat:43.30, lon:129.70, kind:'독립군의 승리', tags:['만주','홍범도'],
+      { name:'봉오동', lat:43.13, lon:129.76, kind:'독립군의 승리', tags:['만주','홍범도'],
         text:'1920년 6월 홍범도의 대한독립군이 일본 군대를 물리친 곳이에요.',
         fact:'봉오동 전투에서 홍범도의 부대는 300명도 되지 않는 병력으로 일본 군대를 크게 물리쳤어요. 청산리 대첩과 함께 독립군의 큰 승리로 기억돼요.',
         visit:'지금은 만주 봉오동에 전투 기념비가 서 있어요.' },
-      { name:'청산리', lat:42.70, lon:129.20, kind:'독립군의 승리', tags:['만주','김좌진'],
+      { name:'청산리', lat:42.43, lon:128.83, kind:'독립군의 승리', tags:['만주','김좌진'],
         text:'1920년 10월 김좌진이 이끄는 북로군정서가 일본 군대를 크게 무찌른 곳이에요.',
         fact:'김좌진은 "대한 독립이 되찾아질 때까지 싸우겠다"고 했어요. 이 전투로 독립군은 일본이 두려워하는 존재가 되었어요.',
         visit:'지금은 만주 청산리에 기념비가 있어요.' },
@@ -3500,18 +3491,12 @@ function beastPin(id, pos, pl){
       { k:'rift', name:'판게아 분열', t:185, rng:[205,140],
         cam:{ lat:0, lon:-20, zoom:1.05 },
         text:'판게아 가운데에 금이 가고 갈라지기 시작했어요. 갈라진 틈으로 바닷물이 들어와 새 바다가 생겼어요.' },
-      { k:'india', name:'인도판 북상', t:100, rng:[110,52],
-        cam:{ lat:-22, lon:78, zoom:1.25 },
-        text:'인도는 1년에 손톱이 자라는 것보다 조금 더 빠르게, 아주 오래도록 북쪽으로 달려갔어요.' },
-      { k:'collide', name:'인도-유라시아 충돌', t:50, rng:[55,33], section:'himalaya',
-        cam:{ lat:14, lon:82, zoom:1.3 },
-        text:'달려오던 인도가 드디어 유라시아와 쿵 부딪혔어요. 그 사이 바다(테티스해)는 거의 사라졌어요.' },
-      { k:'himalaya', name:'히말라야 형성', t:20, rng:[35,0], section:'himalaya',
-        cam:{ lat:28, lon:86, zoom:1.35 },
-        text:'부딪힌 두 땅이 서로를 밀어 올려, 세상에서 가장 높은 산맥 히말라야가 자라고 있어요.' },
-      { k:'atlantic', name:'대서양 확장', t:120, rng:[140,0], section:'ridge',
+      { k:'atlantic', name:'대서양 확장', t:120, rng:[140,95], section:'ridge',
         cam:{ lat:8, lon:-30, zoom:1.1 },
         text:'판게아가 갈라진 뒤 대서양은 계속 넓어졌어요. 지금도 1년에 2~3cm씩 넓어지고 있어요.' },
+      { k:'collide', name:'인도 충돌·히말라야', t:50, rng:[95,0], section:'himalaya',
+        cam:{ lat:14, lon:82, zoom:1.3 },
+        text:'달려오던 인도가 유라시아와 쿵 부딪혔어요. 두 땅이 서로를 밀어 올려 세상에서 가장 높은 히말라야가 자라고 있어요.' },
       { k:'korea', name:'한반도 위치 변화', t:100, rng:[130,60],
         cam:{ lat:41, lon:134, zoom:1.3 },
         text:'한반도는 5억 4천만 년 전엔 적도 근처에 있었어요. 3천만 년 전 동해가 열리면서 지금 자리에 왔어요.' }
@@ -5326,7 +5311,11 @@ var Plate = (function(){
    stages는 앞에서부터 뒤로(오래된 때 → 오늘) 내려가는 t를 가진다. */
 window.SEC_REGIONS = [
   { k:'himalaya', em:'🏔️', name:'히말라야', full:'히말라야 · 티베트',
-    lat:28.2, lon:86.6, zoom:1.35, stages:null },
+    lat:28.2, lon:86.6, zoom:1.35,
+    stages:[ {t:60, lab:'인도판 북상', ac:'인도판이 1년에 몇 cm씩 북쪽으로 달려와 테티스해를 좁혀요.'},
+             {t:45, lab:'대륙 충돌', ac:'인도판이 유라시아판과 쿵 부딪혀 두 땅이 한 덩어리가 돼요.'},
+             {t:18, lab:'지각 압축·융기', ac:'두꺼워진 지각이 솟아오르고 암석층이 물결처럼 접혀요.'},
+             {t:0,  lab:'히말라야·티베트', ac:'세상에서 가장 높은 산맥과 넓은 고원이 지금도 조금씩 자라고 있어요.'} ] },
   { k:'japan', em:'🌋', name:'일본 해구', full:'일본 해구 · 환태평양 섭입대',
     lat:37.0, lon:143.0, zoom:1.55,
     stages:[ {t:40, lab:'바다판이 들어감'}, {t:15, lab:'동해가 갈라짐'},
@@ -5546,7 +5535,8 @@ window.createSection = function(cvs){
     ctx.closePath();
   }
 
-  function pill(txt,x,y,col,alpha,align){
+  var TERM_HITS = [];
+  function pill(txt,x,y,col,alpha,align,key){
     if (alpha <= 0.02) return;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -5564,6 +5554,8 @@ window.createSection = function(cvs){
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, lx, y+0.5);
     ctx.restore();
+    /* 그림 속 낱말을 직접 눌러 뜻을 볼 수 있게 자리를 기억한다 */
+    if (key && alpha > 0.3) TERM_HITS.push({ k:key, x:lx-8, y:y-h/2-4, w:w+16, h:h+8 });
   }
 
   function arrowH(x0,x1,e,col,w,alpha){
@@ -5938,29 +5930,29 @@ window.createSection = function(cvs){
     var a1 = 1 - ramp(T,58,50);
     if (a1 > 0.02){
       if (V.x0 < 0.10) pill('인도판', px(0.105), pyE(plainE(T,0.105)+2.9), '#ffcf9a', a1);
-      if (W > 380 && V.x0 < 0.20) pill('테티스해', px(clamp((xi+XE)/2, Math.max(0.26,V.x0+0.03), 0.42)), pyE(-2.6), '#b6e2f7', a1*0.95);
+      if (W > 320 && V.x0 < 0.20) pill('테티스해', px(clamp((xi+XE)/2, Math.max(0.26,V.x0+0.03), 0.42)), pyE(-2.6), '#b6e2f7', a1*0.95);
       if (V.x1 > 0.90) pill('유라시아판', px(0.845), pyE(surfE(T,0.845)+2.6), '#bfe9ff', a1);
-      if (W > 300) pill('섭입', px(XE+0.06), pyE(-26), '#ffd0a8', a1*0.92, 'left');
-      if (W > 460) pill('마그마', px(XE-0.03), pyE(-40), '#ffb98a', a1*0.85, 'right');
-      if (W > 360) pill('화산호', px(0.60), pyE(surfE(T,0.60)+2.35), '#ffc9a0', a1);
+      if (W > 300) pill('섭입', px(XE+0.06), pyE(-26), '#ffd0a8', a1*0.92, 'left', 'subduction');
+      if (W > 370) pill('마그마', px(XE-0.03), pyE(-40), '#ffb98a', a1*0.85, 'right', 'magma');
+      if (W > 320) pill('화산호', px(0.60), pyE(surfE(T,0.60)+2.35), '#ffc9a0', a1, 'center', 'arc');
     }
     var a2 = ramp(T,57,51)*(1-ramp(T,45,39));
     if (a2 > 0.02){
       if (W > 420) pill('마지막 바다가 사라져요', px(0.375), pyE(-1.6), '#b6e2f7', a2*0.95);
-      pill('첫 접촉!', px(0.545), pyE(surfE(T,0.545)+1.9), '#ffd9a0', a2);
+      pill('첫 접촉!', px(0.545), pyE(surfE(T,0.545)+1.9), '#ffd9a0', a2, 'center', 'collision');
     }
     var a3 = ramp(T,43,33)*(1-ramp(T,25,17));
-    if (a3 > 0.02){
-      if (H > 205) pill('습곡(접힘)', H >= 300 ? px(0.53) : px(0.408), H >= 300 ? 20 : pyE(surfE(T,0.408)+2.5), '#ffe1b0', a3);
-      if (W > 400 && H > 200) pill('충상단층(겹쳐짐)', px(0.50), pyE(-7.5), '#ffd9a0', a3*0.95, 'left');
-      if (W > 460 && H > 200) pill('지각이 두꺼워져요', px(0.80), pyE(-48), '#ffc0a0', a3*0.9);
-    }
     var a4 = ramp(T,40,8);
+    if (a3 > 0.02 || a4 > 0.5){
+      if (H > 150) pill('습곡(접힘)', H >= 300 ? px(0.53) : px(0.408), H >= 300 ? 22 : Math.max(16, pyE(surfE(T,0.408)+2.5)), '#ffe1b0', Math.max(a3, a4*0.9), 'center', 'fold');
+      if (W > 340 && H > 170) pill('충상단층(겹쳐짐)', px(0.50), pyE(-7.5), '#ffd9a0', a3*0.95, 'left', 'thrust');
+      if (W > 360 && H > 170) pill('지각이 두꺼워져요', px(0.80), pyE(-48), '#ffc0a0', a3*0.9, 'center', 'uplift');
+    }
     if (a4 > 0.02){
-      if (H > 150) pill('히말라야', H >= 300 ? px(0.30) : px(0.368), H >= 300 ? 20 : pyE(surfE(T,0.368)+2.1), '#fff2d6', a4);
-      if (W > 340) pill('티베트 고원', px(0.79), pyE(plateauE(T,0.79)+1.7), '#e8f0ff', a4);
-      if (H > 210 && W > 520) pill('가파른 습곡 산맥', px(0.50), 20, '#ffe1b0', a4*0.85);
-      if (W > 460 && H > 200) pill('지각 뿌리', px(0.70), pyE(eurMohoE(T,0.70)-6), '#ffb99a', a4*0.85);
+      if (H > 120) pill('히말라야', H >= 300 ? px(0.30) : px(0.368), H >= 300 ? 20 : pyE(surfE(T,0.368)+2.1), '#fff2d6', a4);
+      if (W > 340) pill('티베트 고원', px(0.79), pyE(plateauE(T,0.79)+1.7), '#e8f0ff', a4, 'center', 'plateau');
+      if (H > 170 && W > 400) pill('가파른 습곡 산맥', px(0.50), 20, '#ffe1b0', a4*0.85, 'center', 'fold');
+      if (W > 300 && H > 150) pill('지각 뿌리', px(0.66), pyE(eurMohoE(T,0.66)-7), '#ffb99a', Math.max(a3, a4)*0.9, 'center', 'root');
     }
     if (t > 100.5){
       pill('아직 인도가 북쪽으로 오는 중', W/2, 18, '#ffd9a0', 0.9);
@@ -6279,12 +6271,12 @@ window.createSection = function(cvs){
     /* 이름표 */
     pill('태평양', px(0.110), pyE(-0.85), '#e6f6ff', 0.95);
     arrowH(0.03, 0.16, -1.55, '#ffb26b', Math.max(4, W*0.009), 0.8);
-    pill('해구', px(xi+0.014), pyE(0.40), '#d6efff', 0.95);
+    pill('해구', px(xi+0.014), pyE(0.40), '#d6efff', 0.95, 'center', 'trench');
     pill('일본 열도', px(arcX+0.005), pyE(crest+0.30), '#ffe0b4', 0.97);
     if (open > 0.12) pill('동해', px(bx), pyE(0.34), '#d6efff', 0.9*open);
     pill('아시아 대륙', px(0.885), pyE(contSurf(0.885)+0.30), '#ffe0b4', 0.97);
-    if (W > 400) pill('섭입', px(xi+0.085), pyE(-15), '#ffd0a8', 0.9, 'left');
-    if (W > 470) pill('마그마', px(ch[0]-0.02), pyE(-24), '#ffb98a', 0.75, 'right');
+    if (W > 320) pill('섭입', px(xi+0.085), pyE(-15), '#ffd0a8', 0.9, 'left', 'subduction');
+    if (W > 380) pill('마그마', px(ch[0]-0.02), pyE(-24), '#ffb98a', 0.75, 'right', 'magma');
     pill(t > 30.5 ? '일본은 아직 아시아에 붙어 있어요'
        : (open < 0.2 ? '동해가 갈라지기 시작했어요' : '동해가 넓어지고 있어요'),
        W/2, H-10, '#d9edff', 0.88);
@@ -6403,8 +6395,9 @@ window.createSection = function(cvs){
     pill('유라시아·아프리카판', px(Math.min(0.84, (landR+1)/2)), pyE(1.30), '#ffe0b4', 0.97);
     if (opened > 0.01){
       pill('대서양', px(mid - half*0.58), pyE(-0.50), '#e6f6ff', 0.95);
-      pill('해령', px(mid), pyE(0.30), '#ffd0b0', 0.98);
-      if (W > 430) pill('새로 생긴 해양 지각', px(mid + half*0.62), pyE(-1.28), '#d6efff', 0.85);
+      pill('해령', px(mid), pyE(0.30), '#ffd0b0', 0.98, 'center', 'ridge');
+      if (W > 340) pill('새로 생긴 해양 지각', px(mid + half*0.62), pyE(-1.28), '#d6efff', 0.85, 'center', 'seafloor');
+      if (W > 340) pill('열곡', px(mid), pyE(-2.05), '#ffc8a6', 0.9*opened, 'center', 'rift');
     }
     pill(opened < 0.01 ? '아직 하나로 붙어 있어요' : '두 판이 갈라지며 대서양이 넓어져요', W/2, H-10, '#d9edff', 0.88);
   }
@@ -6534,12 +6527,12 @@ window.createSection = function(cvs){
 
     /* 이름표 */
     pill('태평양', px(0.095), pyE(-0.80), '#e6f6ff', 0.95);
-    pill('해구', px(xi+0.014), pyE(0.38), '#d6efff', 0.95);
+    pill('해구', px(xi+0.014), pyE(0.38), '#d6efff', 0.95, 'center', 'trench');
     pill('안데스 산맥', px(crest), pyE(hi+0.28), '#fff2d6', 0.97);
-    if (W > 380) pill('알티플라노', px(0.700), pyE(plat+0.24), '#e8f0ff', 0.9*up);
+    if (W > 340) pill('알티플라노', px(0.770), pyE(plat+0.24), '#e8f0ff', 0.9*up, 'center', 'plateau');
     pill('남아메리카', px(0.905), pyE(surf(0.905)+0.26), '#ffe0b4', 0.97);
-    if (W > 430) pill('섭입', px(xi+0.075), pyE(-13), '#ffd0a8', 0.85, 'left');
-    if (W > 470 && up > 0.25) pill('지각 뿌리', px(0.595), pyE(moho(0.595)-3), '#ffb99a', 0.8);
+    if (W > 350) pill('섭입', px(xi+0.075), pyE(-13), '#ffd0a8', 0.85, 'left', 'subduction');
+    if (W > 360 && up > 0.25) pill('지각 뿌리', px(0.595), pyE(moho(0.595)-3), '#ffb99a', 0.8, 'center', 'root');
     pill(up < 0.15 ? '바다판이 대륙 밑으로 들어가요' : '부딪힌 힘이 산맥을 밀어 올려요', W/2, H-10, '#ffd9c0', 0.88);
   }
 
@@ -6714,11 +6707,11 @@ window.createSection = function(cvs){
 
     /* 이름표 */
     pill('땅속 단면', px(0.135), 12, '#ffe7b0', 0.92);
-    if (W > 430) pill('겹겹이 쌓인 지층', px(0.230), pyE(pileBase + 0.16), '#ffe7b0', 0.9*dep);
-    if (up > 0.25 && W > 430) pill('비스듬히 기울어진 지층', px(0.300), pyE(pileBase + 0.52), '#ffe7b0', 0.85*up);
+    if (W > 330) pill('겹겹이 쌓인 지층', px(0.230), pyE(pileBase + 0.16), '#ffe7b0', 0.9*dep, 'center', 'strata');
+    if (up > 0.25 && W > 330) pill('비스듬히 기울어진 지층', px(0.300), pyE(pileBase + 0.52), '#ffe7b0', 0.85*up, 'center', 'strata');
     if (up > 0.2) arrowV(0.545, pileBase+0.12, pileTop+0.02, '#8ff0b0', Math.max(2.4, W*0.005), 0.65*up);
     if (W > 360) pill('앞에서 본 모습', px(xSplit + 0.215), 12, '#ffe7b0', 0.9);
-    if (ero > 0.35 && W > 430) pill('줄무늬가 드러나요', px(xSplit + 0.225), pyE(pileTop - 0.10), '#fff2d6', 0.85*ero);
+    if (ero > 0.35 && W > 330) pill('줄무늬가 드러나요', px(xSplit + 0.225), pyE(pileTop - 0.10), '#fff2d6', 0.85*ero, 'center', 'erosion');
     var msg = t > 105 ? '아직 쌓이기 전 — ① 단계를 눌러 보세요'
       : (t > 32 ? '① 호수·강바닥에 붉은 모래와 진흙이 쌓여요'
       : (t > 14 ? '② 땅이 솟고 지층이 비스듬히 기울어요'
@@ -6861,13 +6854,13 @@ window.createSection = function(cvs){
     }
 
     /* 이름표 */
-    pill('석회암', px(0.135), pyE(base - 0.85), '#f6ecd2', 0.92);
+    pill('석회암', px(0.315), pyE(base - 0.85), '#f6ecd2', 0.9, 'center', 'limestone');
     if (W > 350 && up < 0.6) pill('얕은 바다', px(0.62), pyE(0.55), '#dff3ff', 0.9*(1-up));
-    if (up > 0.35) pill('솟아오른 땅', px(0.50), pyE(base + 0.34), '#ffe7b0', 0.8*up*(1-kar*0.8));
+    if (up > 0.35) pill('솟아오른 땅', px(0.50), pyE(base + 0.34), '#ffe7b0', 0.8*up*(1-kar*0.8), 'center', 'uplift');
     if (kar > 0.25){
       arrowV(0.50, base + 0.30, base + 0.02, '#8fd6ff', Math.max(2.2, W*0.0048), 0.6*kar);
-      if (W > 380) pill('빗물이 녹이는 틈', px(0.60), pyE(base + 0.40), '#dff3ff', 0.85*kar);
-      if (W > 430) pill('돌기둥', px(0.135), pyE(surf(0.135) - 0.12), '#fff2d6', 0.9*kar);
+      if (W > 320) pill('빗물이 녹이는 틈', px(0.60), pyE(base + 0.40), '#dff3ff', 0.85*kar, 'center', 'karst');
+      if (W > 330) pill('돌기둥', px(0.135), pyE(surf(0.135) - 0.12), '#fff2d6', 0.9*kar, 'center', 'karst');
     }
     var msg2 = t > 285 ? '아직 이 땅은 바다가 아니었어요 · ①부터'
       : (t > 245 ? '① 따뜻한 얕은 바다에 석회암이 쌓여요'
@@ -6883,6 +6876,7 @@ window.createSection = function(cvs){
     var rn = cvs.parentElement.getBoundingClientRect();
     if (Math.round(rn.width) !== W || Math.round(rn.height) !== H) resize();
     lastT = t; draws++;
+    TERM_HITS.length = 0;
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(bgCanvas(), 0, 0, W, H);
     if (MODE === 'himalaya') drawHimalaya(t, now);
@@ -6920,6 +6914,14 @@ window.createSection = function(cvs){
   }
   var api = {
     draw: draw,
+    termAt: function(x, y){
+      for (var i=TERM_HITS.length-1;i>=0;i--){
+        var b = TERM_HITS[i];
+        if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.k;
+      }
+      return null;
+    },
+    termHits: function(){ return TERM_HITS.slice(); },
     resize: resize,
     setMode: function(m){ if (m === MODE) return; MODE = m; BG.key = ''; setScale(); },
     mode: function(){ return MODE; },
@@ -7341,83 +7343,131 @@ var App = (function(){
     return out;
   }
 
-  /* 링 하나를 화면 경로로 붙인다 (행렬 m = 판 회전 × 카메라).
-     지구 뒤로 넘어간 부분은 가장자리를 따라 짧은 쪽 호로 이어 붙여,
-     큰 땅이 잘못된 직선으로 갈라지거나 극점을 감싸도 찢어지지 않게 한다. */
-  function ringPathRing(ring, m, T){
-    T = T || ctx;
-    var n = ring.n, x0 = ring.x, y0 = ring.y, z0 = ring.z;
-    var m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8];
-    var rawX = [], rawY = [], rawZ = [], vis = [], i, anyVis = false;
-    for (i=0;i<n;i++){
-      var ax = x0[i], ay = y0[i], az = z0[i];
-      var x = m0*ax + m1*ay + m2*az;
-      var y = m3*ax + m4*ay + m5*az;
-      var z = m6*ax + m7*ay + m8*az;
-      rawX.push(x); rawY.push(y); rawZ.push(z);
-      vis.push(z > 0);
-      if (z > 0) anyVis = true;
+  /* ---------- 구면 지평선 클리핑 (모든 다각형이 함께 쓴다) ----------
+     링 정점 중 지구 앞면(z > 0)만 남기고 자르되, 잘린 자리는 지구 가장자리
+     원호를 따라 이어 붙인다. 원호를 도는 방향은 링의 감김 방향(바깥에서 볼 때
+     반시계/시계)에서 정하므로 안쪽이 뒤집히지 않고, 조각과 조각 사이가 화면을
+     가로지르는 직선 현(chord)으로 이어지지 않는다. */
+  /* 가장자리 원호를 따라 aFrom → aTo (dir=+1 각이 커지는 쪽, -1 작아지는 쪽) */
+  function rimArcTo(T, aFrom, aTo, dir){
+    var d = aTo - aFrom;
+    if (dir > 0){ while (d <= 1e-6) d += TAU; }
+    else { while (d >= -1e-6) d -= TAU; }
+    var step = Math.min(0.09, Math.max(0.004, 6/Math.max(60, R)));
+    var steps = Math.max(1, Math.ceil(Math.abs(d)/step));
+    for (var i=1;i<=steps;i++){
+      var a = aFrom + d*i/steps;
+      T.lineTo(cx + R*Math.cos(a), cy - R*Math.sin(a));
     }
-    if (!anyVis) return false;
-
-    var allVis = true;
-    for (i=0;i<n;i++){ if (!vis[i]){ allVis = false; break; } }
+  }
+  /* 점 T에서 본 링의 입체각 합 — 2π를 넘으면 T가 링 안쪽이다.
+     (삼각형 T·v_i·v_{i+1} 의 입체각을 모두 더한다: Van Oosterom & Strackee) */
+  function ringContains(xs, ys, zs, n, tx, ty, tz){
+    var sum = 0;
+    for (var i=0;i<n;i++){
+      var j = (i+1 === n) ? 0 : i+1;
+      var ax = xs[i], ay = ys[i], az = zs[i];
+      var bx = xs[j], by = ys[j], bz = zs[j];
+      var det = ax*(by*tz - bz*ty) - ay*(bx*tz - bz*tx) + az*(bx*ty - by*tx);
+      var den = 1 + (ax*bx + ay*by + az*bz) + (bx*tx + by*ty + bz*tz) + (tx*ax + ty*ay + tz*az);
+      sum += 2*Math.atan2(det, den);
+    }
+    return Math.abs(sum) > 2*Math.PI;
+  }
+  function ringCoversFront(xs, ys, zs, n){ return ringContains(xs, ys, zs, n, 0, 0, 1); }
+  /* 가장자리에서 두 조각 사이를 잇는 길 — 가까운 쪽 호를 쓴다 */
+  function rimGapDir(aFrom, aTo){
+    var d = aTo - aFrom;
+    while (d <= 0) d += TAU;
+    while (d > TAU) d -= TAU;
+    return d <= Math.PI ? 1 : -1;
+  }
+  function discPath(T){
+    T.moveTo(cx + R, cy);
+    for (var i=1;i<=72;i++){
+      var a = TAU*i/72;
+      T.lineTo(cx + R*Math.cos(a), cy - R*Math.sin(a));
+    }
+    T.closePath();
+  }
+  /* xs, ys, zs (카메라 공간 단위벡터) → 화면 경로. 그린 것이 있으면 true */
+  function clipRingToPath(T, xs, ys, zs, n){
+    var i;
+    if (n < 3) return false;
+    var anyVis = false, allVis = true, first = -1;
+    for (i=0;i<n;i++){
+      if (zs[i] > 0){ anyVis = true; if (first < 0) first = i; }
+      else allVis = false;
+    }
+    if (!anyVis){
+      if (ringCoversFront(xs, ys, zs, n)){ discPath(T); return true; }
+      return false;
+    }
     if (allVis){
-      for (i=0;i<n;i++){
-        var sx0 = cx + R*rawX[i], sy0 = cy - R*rawY[i];
-        if (i === 0) T.moveTo(sx0, sy0); else T.lineTo(sx0, sy0);
-      }
+      T.moveTo(cx + R*xs[0], cy - R*ys[0]);
+      for (i=1;i<n;i++) T.lineTo(cx + R*xs[i], cy - R*ys[i]);
       T.closePath();
       return true;
     }
-
-    /* 앞/뒤가 섞인 링: 보이는 조각 + 가장자리 점으로 이어 붙인다 */
-    var seq = [];
-    for (i=0;i<n;i++){
-      var j = (i+1)%n;
-      if (vis[i] && vis[j]){
-        seq.push([rawX[i], rawY[i], rawZ[i]]);
-      } else if (vis[i] && !vis[j]){
-        seq.push([rawX[i], rawY[i], rawZ[i]]);
-        seq.push(rimOf(rawX[i], rawY[i], rawZ[i], rawX[j], rawY[j], rawZ[j]));
-      } else if (!vis[i] && vis[j]){
-        seq.push(rimOf(rawX[i], rawY[i], rawZ[i], rawX[j], rawY[j], rawZ[j]));
-        seq.push([rawX[j], rawY[j], rawZ[j]]);
-      }
-    }
-    if (seq.length < 3) return false;
-
-    var firstRim = -1;
-    for (i=0;i<seq.length;i++){ if (Math.abs(seq[i][2]) < 1e-6){ firstRim = i; break; } }
-    if (firstRim > 0) seq = seq.slice(firstRim).concat(seq.slice(0, firstRim));
-
-    T.moveTo(cx + R*seq[0][0], cy - R*seq[0][1]);
-    for (i=1;i<seq.length;i++) T.lineTo(cx + R*seq[i][0], cy - R*seq[i][1]);
-
-    var lastP = seq[seq.length-1];
-    if (Math.abs(lastP[2]) < 1e-6 && Math.abs(seq[0][2]) < 1e-6){
-      var aA = Math.atan2(lastP[1], lastP[0]), aB = Math.atan2(seq[0][1], seq[0][0]);
-      var dd = aB - aA;
-      while (dd > Math.PI) dd -= TAU;
-      while (dd < -Math.PI) dd += TAU;
-      var steps = Math.max(2, Math.ceil(Math.abs(dd)/0.12));
-      for (i=1;i<=steps;i++){
-        var a2 = aA + dd*i/steps;
-        T.lineTo(cx + R*Math.cos(a2), cy - R*Math.sin(a2));
+    /* 앞쪽 정점에서 시작해 한 바퀴 돈다 — 마지막 조각이 가장자리에서 열린 채로
+       끝나지 않아, 닫을 때 화면을 가로지르는 직선이 생기지 않는다. */
+    var pending = false, pendA = 0, started = false, drew = false;
+    for (var k=0;k<n;k++){
+      i = first + k; if (i >= n) i -= n;
+      var j = (i+1 === n) ? 0 : i+1;
+      var zi = zs[i], zj = zs[j];
+      if (zi > 0){
+        var sxi = cx + R*xs[i], syi = cy - R*ys[i];
+        if (started) T.lineTo(sxi, syi);
+        else { T.moveTo(sxi, syi); started = true; }
+        drew = true;
+      } else if (started) started = false;
+      if ((zi > 0) !== (zj > 0)){
+        var t = zi / (zi - zj);
+        var ex = xs[i] + (xs[j]-xs[i])*t, ey = ys[i] + (ys[j]-ys[i])*t;
+        var rr = Math.hypot(ex, ey) || 1;
+        ex /= rr; ey /= rr;
+        var ea = Math.atan2(ey, ex);
+        if (zi > 0){                      /* 나가는 자리 — 가장자리에서 멈춘다 */
+          T.lineTo(cx + R*ex, cy - R*ey);
+          pending = true; pendA = ea; started = false;
+        } else {                          /* 들어오는 자리 — 가장자리를 따라 와서 이어 붙인다 */
+          if (pending) rimArcTo(T, pendA, ea, rimGapDir(pendA, ea));
+          else T.moveTo(cx + R*ex, cy - R*ey);
+          pending = false;
+          started = true;
+        }
       }
     }
     T.closePath();
-    return true;
+    return drew;
   }
 
-  /* 두 점 사이에서 지구 가장자리(z=0)와 만나는 점 */
-  function rimOf(ax, ay, az, bx, by, bz){
-    var t = az / (az - bz);
-    var x = ax + (bx-ax)*t, y = ay + (by-ay)*t;
-    var r = Math.hypot(x, y) || 1;
-    return [x/r, y/r, 0];
+  /* 판 위의 링 하나를 화면 경로로 (행렬 m = 판 회전 × 카메라) */
+  var CLIPX = null, CLIPY = null, CLIPZ = null, CLIPN = 0;
+  function clipBuf(n){
+    if (CLIPN < n){
+      CLIPN = n;
+      CLIPX = new Float64Array(n); CLIPY = new Float64Array(n); CLIPZ = new Float64Array(n);
+    }
   }
-  /* 열린 선(해안선) 하나를 화면 경로로 — 지구 뒤로 넘어가면 끊는다 */
+  function ringPathRing(ring, m, T){
+    T = T || ctx;
+    var n = ring.n;
+    if (n < 3) return false;
+    clipBuf(n);
+    var x0 = ring.x, y0 = ring.y, z0 = ring.z;
+    var m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8];
+    var X = CLIPX, Y = CLIPY, Z = CLIPZ;
+    for (var i=0;i<n;i++){
+      var ax = x0[i], ay = y0[i], az = z0[i];
+      X[i] = m0*ax + m1*ay + m2*az;
+      Y[i] = m3*ax + m4*ay + m5*az;
+      Z[i] = m6*ax + m7*ay + m8*az;
+    }
+    return clipRingToPath(T, X, Y, Z, n);
+  }
+  /* 열린 선(해안선) 하나를 화면 경로로 — 지구 뒤로 넘어가면 가장자리에서 끊는다 */
   function linePathM(line, m){
     var n = line.n, x0 = line.x, y0 = line.y, z0 = line.z;
     var m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8];
@@ -7427,12 +7477,26 @@ var App = (function(){
       var x = m0*ax + m1*ay + m2*az;
       var y = m3*ax + m4*ay + m5*az;
       var z = m6*ax + m7*ay + m8*az;
-      if (z > 0.02){
+      if (z > 0){
         var sx = cx + R*x, sy = cy - R*y;
         if (!started){ ctx.moveTo(sx, sy); started = true; }
         else ctx.lineTo(sx, sy);
         drew = true;
-      } else started = false;
+      } else if (started){
+        /* 가장자리까지 이어 준다 — 선이 지평선에서 뚝 끊기지 않게 */
+        var j = i - 1;
+        if (j >= 0){
+          var bx2 = x0[j], by2 = y0[j], bz2 = z0[j];
+          var px2 = m0*bx2 + m1*by2 + m2*bz2;
+          var py2 = m3*bx2 + m4*by2 + m5*bz2;
+          var pz2 = m6*bx2 + m7*by2 + m8*bz2;
+          var tt = pz2 / (pz2 - z);
+          var ex = px2 + (x-px2)*tt, ey = py2 + (y-py2)*tt;
+          var rr = Math.hypot(ex, ey) || 1;
+          ctx.lineTo(cx + R*ex/rr, cy - R*ey/rr);
+        }
+        started = false;
+      }
     }
     return drew;
   }
@@ -7827,67 +7891,18 @@ var App = (function(){
     var a = st.lat*D2R, ca = Math.cos(a), sa = Math.sin(a);
     return { x: x, y: y*ca - z*sa, z: y*sa + z*ca };
   }
-  function rimCross(a, b){
-    var t = a.z / (a.z - b.z);
-    var x = a.x + (b.x-a.x)*t, y = a.y + (b.y-a.y)*t;
-    var r = Math.hypot(x,y) || 1;
-    return { x: x/r, y: y/r, z: 0 };
-  }
-  function scr(p){ return { x: cx + R*p.x, y: cy - R*p.y }; }
-
-  /* 반구(앞면)로 잘라 낸 다각형 경로. 뒤쪽 정점을 가장자리로 접지 않아 구멍이 생기지 않는다. */
+  /* 위경도 점 목록 → 앞면으로 잘라 낸 다각형 경로 (ringPathRing 과 같은 규칙) */
   function polyPath(pts, T){
     T = T || ctx;
-    var n = pts.length, raw = [], vis = [], i, anyVis = false;
+    var n = pts.length;
+    if (n < 3) return false;
+    clipBuf(n);
+    var X = CLIPX, Y = CLIPY, Z = CLIPZ, i, p;
     for (i=0;i<n;i++){
-      raw[i] = rawPoint(pts[i][0], pts[i][1]);
-      vis[i] = raw[i].z > 0;
-      if (vis[i]) anyVis = true;
+      p = rawPoint(pts[i][0], pts[i][1]);
+      X[i] = p.x; Y[i] = p.y; Z[i] = p.z;
     }
-    if (!anyVis) return false;
-
-    var seq = [];
-    var allVis = true;
-    for (i=0;i<n;i++){ if (!vis[i]) { allVis = false; break; } }
-
-    if (allVis){
-      for (i=0;i<n;i++){ var q = scr(raw[i]); if (i===0) T.moveTo(q.x,q.y); else T.lineTo(q.x,q.y); }
-      T.closePath();
-      return true;
-    }
-
-    for (i=0;i<n;i++){
-      var j = (i+1)%n;
-      if (vis[i] && vis[j]) seq.push(raw[i]);
-      else if (vis[i] && !vis[j]) { seq.push(raw[i]); seq.push(rimCross(raw[i], raw[j])); }
-      else if (!vis[i] && vis[j]) { seq.push(rimCross(raw[i], raw[j])); seq.push(raw[j]); }
-    }
-    if (seq.length < 3) return false;
-
-    // 가장자리 점에서 시작하도록 회전
-    var firstRim = -1;
-    for (i=0;i<seq.length;i++){ if (Math.abs(seq[i].z) < 1e-6){ firstRim = i; break; } }
-    if (firstRim > 0) seq = seq.slice(firstRim).concat(seq.slice(0, firstRim));
-
-    var p0 = scr(seq[0]);
-    T.moveTo(p0.x, p0.y);
-    for (i=1;i<seq.length;i++){ var p1 = scr(seq[i]); T.lineTo(p1.x, p1.y); }
-
-    // 마지막 점과 첫 점이 모두 가장자리면, 짧은 쪽 원호로 닫는다
-    var last = seq[seq.length-1];
-    if (Math.abs(last.z) < 1e-6 && Math.abs(seq[0].z) < 1e-6){
-      var aA = Math.atan2(last.y, last.x), aB = Math.atan2(seq[0].y, seq[0].x);
-      var d = aB - aA;
-      while (d > Math.PI) d -= TAU;
-      while (d < -Math.PI) d += TAU;
-      var steps = Math.max(2, Math.ceil(Math.abs(d)/0.08));
-      for (i=1;i<=steps;i++){
-        var a2 = aA + d*i/steps;
-        T.lineTo(cx + R*Math.cos(a2), cy - R*Math.sin(a2));
-      }
-    }
-    T.closePath();
-    return true;
+    return clipRingToPath(T, X, Y, Z, n);
   }
 
   /* 이번 화면에 그려지는 해안선과 똑같은 경로.
@@ -9297,11 +9312,13 @@ var App = (function(){
   function drawDot(x, y, r, col, label, pulse, dx, dy, align){
     var t = performance.now()*0.001;
     if (pulse){
-      var pr = r*(2.0 + 0.6*Math.sin(t*3));
+      /* 점이 바다로 번져 보이지 않게 옅은 파문은 작게 — 해안가 유적이 물 위에
+         찍힌 것처럼 보이던 원인 */
+      var pr = r*(1.5 + 0.35*Math.sin(t*3));
       ctx.beginPath(); ctx.arc(x,y,pr,0,TAU);
-      ctx.fillStyle = 'rgba('+col[0]+','+col[1]+','+col[2]+',.18)'; ctx.fill();
+      ctx.fillStyle = 'rgba('+col[0]+','+col[1]+','+col[2]+',.16)'; ctx.fill();
     }
-    ctx.beginPath(); ctx.arc(x,y,r*1.9,0,TAU);
+    ctx.beginPath(); ctx.arc(x,y,r*1.42,0,TAU);
     ctx.fillStyle = 'rgba(6,12,22,.55)'; ctx.fill();
     ctx.beginPath(); ctx.arc(x,y,r,0,TAU);
     ctx.fillStyle = 'rgb('+col[0]+','+col[1]+','+col[2]+')'; ctx.fill();
@@ -10463,7 +10480,7 @@ var PhotoBox = (function(){
     readStatus: $('#readStatus'), rsText: $('#rsText'), rsStop: $('#rsStop'),
     zIn: $('#zoomIn'), zOut: $('#zoomOut'), korea: $('#goKorea'), spin: $('#spinBtn'),
     secBtn: $('#secBtn'), secPanel: $('#sectionPanel'), secCanvas: $('#section'),
-    secTabs: $('#secTabs'), secClose: $('#secClose'), secSteps: $('#secSteps'), terms: $('#terms'), termCard: $('#termCard'),
+    secTabs: $('#secTabs'), secClose: $('#secClose'), secSteps: $('#secSteps'), termCard: $('#termCard'),
     pbToggles: $('#pbToggles'), evChips: $('#evChips'), speedBar: $('#speedBar'),
     timeBtn: $('#timeBtn'), maLabel: $('#maLabel'), spd: $('#spd'),
     evCard: $('#evCard'), evName: $('#evName'), evText: $('#evText'),
@@ -10688,6 +10705,36 @@ var PhotoBox = (function(){
     erosion:{ name:'침식', en:'Erosion',
       kid:'비, 바람, 얼음이 땅을 조금씩 깎아 내는 거예요.',
       more:'무른 암석은 빨리, 단단한 암석은 천천히 깎여서 땅 표면이 울퉁불퉁해지고, 깎인 자리에서 땅속 지층이 드러나요.' },
+    trench:{ name:'해구', en:'Trench',
+      kid:'바다판이 들어가면서 바다 밑이 길쭉하게 깊어져 파인 골이에요.',
+      more:'태평양의 마리아나 해구는 깊이가 1만 m가 넘어요. 에베레스트를 넣어도 머리가 잠길 만큼 깊어요.' },
+    ridge:{ name:'해령', en:'Mid-ocean ridge',
+      kid:'바다 한가운데에서 두 판이 갈라지며 솟아오른 긴 산맥이에요.',
+      more:'갈라진 틈으로 마그마가 올라와 새 바다 밑 땅을 만들어요. 대서양 중앙 해령은 길이가 1만 6천 km나 돼요.' },
+    rift:{ name:'열곡', en:'Rift',
+      kid:'판이 갈라지면서 땅이 움푹 내려앉은 긴 골짜기예요.',
+      more:'동아프리카 열곡처럼 대륙 안에서 갈라지기 시작한 곳은 아주 오랜 뒤에 새 바다가 돼요.' },
+    magma:{ name:'마그마', en:'Magma',
+      kid:'땅속 깊은 곳에서 돌이 녹아 된 뜨겁고 걸쭉한 액체예요.',
+      more:'마그마가 지표로 올라오면 용암이 돼요. 섭입하는 판에서 빠져나온 물이 위쪽 맨틀을 녹여 마그마를 만들어요.' },
+    thrust:{ name:'충상단층', en:'Thrust fault',
+      kid:'한쪽 암석이 다른 쪽 암석 위로 비스듬히 밀려 올라간 단층이에요.',
+      more:'넓은 지층이 겹겹이 포개지면서 지각이 짧아지고 두꺼워져요. 히말라야는 이런 겹침이 여러 번 일어나 만들어졌어요.' },
+    plateau:{ name:'고원', en:'Plateau',
+      kid:'높은 곳에 넓게 펼쳐진 평평한 땅이에요.',
+      more:'티베트 고원은 평균 높이가 4,500m나 돼요. 인도판이 밀어 올린 지각이 두꺼워져서 이렇게 높아졌어요.' },
+    root:{ name:'지각 뿌리', en:'Crustal root',
+      kid:'산맥 아래로 깊이 내려간 두꺼운 지각의 밑부분이에요.',
+      more:'가벼운 지각이 두꺼워지면 물에 뜬 배처럼 위로 떠오르려 해요. 그래서 지각 뿌리가 깊을수록 산이 더 높아요.' },
+    strata:{ name:'지층', en:'Strata',
+      kid:'모래와 진흙이 오랜 세월 겹겹이 쌓여 굳은 층이에요.',
+      more:'층마다 색과 단단한 정도가 달라요. 그래서 깎이고 나면 줄무늬처럼 보여요.' },
+    limestone:{ name:'석회암', en:'Limestone',
+      kid:'따뜻한 얕은 바다에서 조개껍데기와 산호가 쌓여 굳은 돌이에요.',
+      more:'빗물에 약하게 녹는 성질이 있어서 석림 같은 카르스트 지형과 동굴이 만들어져요.' },
+    seafloor:{ name:'해양 지각', en:'Oceanic crust',
+      kid:'바다 밑을 덮은 얇고 무거운 땅이에요.',
+      more:'해령에서 새로 생겨 양옆으로 밀려 나가다가, 오래되면 해구에서 다시 판 속으로 들어가요.' },
     karst:{ name:'카르스트', en:'Karst',
       kid:'빗물이 석회암을 녹여 만든 뾰족한 돌기둥과 동굴이에요.',
       more:'빗물에 섞인 이산화탄소가 약한 산이 되어 석회암을 조금씩 녹여요. 갈라진 틈을 따라 녹이면 돌기둥 숲이, 넓게 녹이면 동굴이 생겨요.' }
@@ -10742,11 +10789,9 @@ var PhotoBox = (function(){
     secStepIdx = -2;
     if (!st){
       els.secSteps.hidden = true;
-      if (els.terms) els.terms.hidden = false;
       return;
     }
     els.secSteps.hidden = false;
-    if (els.terms) els.terms.hidden = true;
     st.forEach(function(s, i){
       var b = document.createElement('button');
       b.type = 'button';
@@ -10786,11 +10831,7 @@ var PhotoBox = (function(){
     els.termCard.hidden = false;
     markTerms();
   }
-  function markTerms(){
-    if (!els.terms) return;
-    var btns = els.terms.querySelectorAll('button');
-    for (var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].dataset.term === SEC.open);
-  }
+  function markTerms(){}
 
   /* ---------- 음성 ---------- */
   var canSpeak = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
@@ -11749,12 +11790,6 @@ var PhotoBox = (function(){
       })(secBtns[ci]);
     }
   }
-  if (els.terms){
-    var termBtns = els.terms.querySelectorAll('button');
-    for (var ti=0; ti<termBtns.length; ti++){
-      (function(b){ b.addEventListener('click', function(){ showTerm(b.dataset.term); }); })(termBtns[ti]);
-    }
-  }
   if (els.termCard){
     var tx = els.termCard.querySelector('.tc-x');
     if (tx) tx.addEventListener('click', function(){ els.termCard.hidden = true; SEC.open = null; markTerms(); });
@@ -11847,6 +11882,14 @@ var PhotoBox = (function(){
   /* ---------- 시작 ---------- */
   if (els.secCanvas && window.createSection){
     section = window.createSection(els.secCanvas);
+    /* 그림 속 지질 용어를 직접 눌러 뜻을 본다 */
+    els.secCanvas.addEventListener('click', function(ev){
+      if (!section || !section.termAt) return;
+      var r = els.secCanvas.getBoundingClientRect();
+      var k = section.termAt(ev.clientX - r.left, ev.clientY - r.top);
+      if (k) showTerm(k);
+      else if (SEC.open){ els.termCard.hidden = true; SEC.open = null; }
+    });
     setSecMode('himalaya');
   }
   var tLast = 0;
