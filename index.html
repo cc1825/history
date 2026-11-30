@@ -5944,7 +5944,7 @@ window.createSection = function(cvs){
     var a3 = ramp(T,43,33)*(1-ramp(T,25,17));
     var a4 = ramp(T,40,8);
     if (a3 > 0.02 || a4 > 0.5){
-      if (H > 150) pill('습곡(접힘)', H >= 300 ? px(0.53) : px(0.408), H >= 300 ? 22 : Math.max(16, pyE(surfE(T,0.408)+2.5)), '#ffe1b0', Math.max(a3, a4*0.9), 'center', 'fold');
+      if (H > 150) pill('습곡(접힘)', H >= 300 ? px(0.56) : px(0.60), H >= 300 ? 22 : Math.max(16, pyE(surfE(T,0.408)+2.5)), '#ffe1b0', Math.max(a3, a4*0.9), 'center', 'fold');
       if (W > 340 && H > 170) pill('충상단층(겹쳐짐)', px(0.50), pyE(-7.5), '#ffd9a0', a3*0.95, 'left', 'thrust');
       if (W > 360 && H > 170) pill('지각이 두꺼워져요', px(0.80), pyE(-48), '#ffc0a0', a3*0.9, 'center', 'uplift');
     }
