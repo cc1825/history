@@ -8856,10 +8856,10 @@ var App = (function(){
     }
   }
 
-  /* ---------- 신생대 후반(0~30 Ma) — 오늘의 정밀 해안선·고도를 판 회전만 적용 ----------
+  /* ---------- 신생대 후반(0~26 Ma) — 오늘의 정밀 해안선·고도를 판 회전만 적용 ----------
      Cao 고지리 지도는 이 구간에서 땅 조각이 굵어 오늘날 지도와 모양·색이 크게 달라 보인다.
      그래서 20 Ma 아래는 오늘 지도(Natural Earth 해안선 + ETOPO1 고도)를 판 회전만 해서
-     그리고, 20~30 Ma 사이에 판구조 엔진 그림이 서서히 겹쳐 온다.
+     그리고, 20~26 Ma 사이에 판구조 엔진 그림이 서서히 겹쳐 온다(층마다 같은 무게로).
      0 Ma 에서는 회전이 0 이라 오늘날 지도와 완전히 같다. */
   var REC_FULL = 20, REC_MIX = 26;
   function recentQuat(key, t){
@@ -8897,7 +8897,7 @@ var App = (function(){
         drawGeoLand(a0, true);
         var wmix = clamp((tt - REC_FULL) / (REC_MIX - REC_FULL), 0, 1);
         if (wmix > 0.01){
-          /* 20~30 Ma — 판구조 엔진 그림이 서서히 겹쳐 온다 */
+          /* 20~26 Ma — 판구조 엔진 그림이 서서히 겹쳐 온다 */
           drawPlateEngine(tt, a0 * (wmix*wmix*(3-2*wmix)), wmix);
         }
         ctx.restore();
