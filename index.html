@@ -275,7 +275,7 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;hei
 input[type="range"]::-moz-range-track{height:12px;border-radius:8px;background:var(--track)}
 input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid var(--accent)}
 .playmode{width:52px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(16,23,40,.75);
-  color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto}
+  color:var(--ink);display:grid;place-items:center;font-size:16px;font-weight:800;flex:0 0 auto}
 .playmode.on{color:#08131f;background:var(--gold);border-color:var(--gold)}
 .foot-note{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:rgba(166,182,209,.72);padding:6px 2px 0}
 .foot-note span:last-child{text-align:right}
@@ -565,7 +565,6 @@ body.lb-open{overflow:hidden}
       </div>
     </div>
     <div class="sec-steps" id="secSteps" hidden></div>
-    <div class="sec-note">모식적 단면 · 지구본: Merdith et al. 2021 · Cao et al. 2017 (CC BY 4.0) · 세로는 과장</div>
   </section>
 
   <aside id="card" aria-live="polite">
@@ -648,20 +647,9 @@ body.lb-open{overflow:hidden}
 </div>
 
 <footer>
-  <div class="evrow" id="evChips" hidden></div>
   <div class="chips" id="chips" role="tablist" aria-label="시대"></div>  <div class="readstatus" id="readStatus" hidden>
     <span id="rsText" class="rs-lab">🔊 읽는 중</span>
     <button id="rsStop" type="button">⏹ 멈추기</button>
-  </div>
-  <div class="speedbar" id="speedBar" hidden>
-    <button id="timeBtn" class="tplay" type="button" aria-label="시대 재생" aria-pressed="false">▶</button>
-    <span class="malab" id="maLabel">540 Ma</span>
-    <span class="marange">540 Ma → 지금</span>
-    <div class="spd" id="spd">
-      <button type="button" data-spd="0.5">0.5×</button>
-      <button type="button" data-spd="1" class="on">1×</button>
-      <button type="button" data-spd="2">2×</button>
-    </div>
   </div>
   <div class="timeline">
     <button class="nav" id="prevBtn" aria-label="이전 시대">‹</button>
@@ -4919,65 +4907,6 @@ var Plate = (function(){
     }
   }
 
-  function ringPath(P, ri, m, path){
-    var n = P.cnt[ri];
-    if (!n || n > SCR.length / 3) return false;
-    var o = P.off[ri] * 3, big = P.big, X = SCR;
-    var i, j, x, y, z, visN = 0;
-    for (i = 0; i < n; i++){
-      var px = big[o + 3 * i], py = big[o + 3 * i + 1], pz = big[o + 3 * i + 2];
-      x = m[0] * px + m[1] * py + m[2] * pz;
-      y = m[3] * px + m[4] * py + m[5] * pz;
-      z = m[6] * px + m[7] * py + m[8] * pz;
-      X[3 * i] = x; X[3 * i + 1] = y; X[3 * i + 2] = z;
-      if (z > 0) visN++;
-    }
-    if (!visN) return false;
-    if (visN === n){
-      path.moveTo(CX + RR * X[0], CY - RR * X[1]);
-      for (i = 1; i < n; i++) path.lineTo(CX + RR * X[3 * i], CY - RR * X[3 * i + 1]);
-      path.closePath();
-      return true;
-    }
-    /* 지평선에서 자르고 가장자리 호로 잇는다 */
-    var cntOut = 0;
-    for (i = 0; i < n; i++){
-      j = (i + 1) % n;
-      var za = X[3 * i + 2], zb = X[3 * j + 2];
-      var va = za > 0, vb = zb > 0;
-      if (va) OIDX[cntOut++] = i;
-      if (va !== vb && cntOut < OIDX.length){
-        var tt = za / (za - zb);
-        var rx = X[3 * i] + (X[3 * j] - X[3 * i]) * tt;
-        var ry = X[3 * i + 1] + (X[3 * j + 1] - X[3 * i + 1]) * tt;
-        var rl = Math.hypot(rx, ry) || 1;
-        OIDX[cntOut] = -1;
-        ORIX[2 * cntOut] = rx / rl; ORIX[2 * cntOut + 1] = ry / rl;
-        cntOut++;
-      }
-    }
-    if (!cntOut) return false;
-    var started = false, prevRim = false, prx = 0, pry = 0;
-    for (var k = 0; k < cntOut; k++){
-      if (OIDX[k] >= 0){
-        var ii = OIDX[k];
-        var sx = CX + RR * X[3 * ii], sy = CY - RR * X[3 * ii + 1];
-        if (!started){ path.moveTo(sx, sy); started = true; }
-        else path.lineTo(sx, sy);
-        prevRim = false;
-      } else {
-        var ax = ORIX[2 * k], ay = ORIX[2 * k + 1];
-        if (prevRim && started) rimArc(null, path, prx, pry, ax, ay);
-        else if (!started){ path.moveTo(CX + RR * ax, CY - RR * ay); started = true; }
-        else path.lineTo(CX + RR * ax, CY - RR * ay);
-        prevRim = true; prx = ax; pry = ay;
-      }
-    }
-    if (prevRim && OIDX[0] < 0 && started) rimArc(null, path, prx, pry, ORIX[0], ORIX[1]);
-    path.closePath();
-    return true;
-  }
-
   var MAT = {};
   /* 판별 화면 행렬 (cam × 좌표계 변환 × R(q)) — 한 프레임에 한 번
      저장한 점은 GPlates 좌표(x=cos·coslon, y=cos·sinlon, z=sinlat)이고
@@ -5135,12 +5064,354 @@ var Plate = (function(){
     ctx.restore();
   }
 
+  /* =========================================================
+     연속 모프 — 키프레임 두 장 사이를 '실제 도형'으로 보간한다
+     · 같은 판(plate id) 안에서 두 시점의 링을 짝지어, 등간격으로 다시 나눈
+       정점을 그대로 섞는다. 해안선·육지·고지대 윤곽이 눈앞에서 실제로
+       늘고 줄고 움직인다. (알파로 겹쳐 보이는 이중상이 생기지 않는다)
+     · 짝이 없는 링은 자기 중심을 기준으로 서서히 자라거나 사라진다.
+     · 고도 띠의 높이값(면적비)도 시간에 따라 섞여, 색이 초록→황토→갈색으로
+       이어서 오르내린다.
+     ========================================================= */
+  function mclamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  function sstep(v){ v = mclamp(v, 0, 1); return v * v * (3 - 2 * v); }
+
+  /* 링 하나를 N등분해 다시 뽑는다 (중심에서 가장 먼 점을 시작점으로, 같은 방향으로) */
+  var RLACC = new Float64Array(8193);
+  function ringResample(P, ri, N){
+    var n = P.cnt[ri], o = P.off[ri] * 3, big = P.big;
+    if (n < 3 || N < 3) return null;
+    var cx = P.cen[3 * ri], cy = P.cen[3 * ri + 1], cz = P.cen[3 * ri + 2];
+    var bi = 0, bd = 2, i;
+    for (i = 0; i < n; i++){
+      var d = big[o + 3 * i] * cx + big[o + 3 * i + 1] * cy + big[o + 3 * i + 2] * cz;
+      if (d < bd){ bd = d; bi = i; }
+    }
+    if (RLACC.length < n + 2) RLACC = new Float64Array(n + 2);
+    RLACC[0] = 0;
+    for (var k = 0; k < n; k++){
+      var i0 = o + 3 * ((bi + k) % n), i1 = o + 3 * ((bi + k + 1) % n);
+      var dx = big[i1] - big[i0], dy = big[i1 + 1] - big[i0 + 1], dz = big[i1 + 2] - big[i0 + 2];
+      RLACC[k + 1] = RLACC[k] + Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+    var total = RLACC[n];
+    if (!(total > 1e-9)) return null;
+    var out = new Float32Array(N * 3), seg = 0;
+    for (var m = 0; m < N; m++){
+      var want = total * m / N;
+      while (seg < n - 1 && RLACC[seg + 1] < want) seg++;
+      var dd = RLACC[seg + 1] - RLACC[seg];
+      var tt = dd > 1e-12 ? (want - RLACC[seg]) / dd : 0;
+      var a0 = o + 3 * ((bi + seg) % n), a1 = o + 3 * ((bi + seg + 1) % n);
+      var x = big[a0] + (big[a1] - big[a0]) * tt;
+      var y = big[a0 + 1] + (big[a1 + 1] - big[a0 + 1]) * tt;
+      var z = big[a0 + 2] + (big[a1 + 2] - big[a0 + 2]) * tt;
+      var L = Math.sqrt(x * x + y * y + z * z) || 1;
+      out[3 * m] = x / L; out[3 * m + 1] = y / L; out[3 * m + 2] = z / L;
+    }
+    return out;
+  }
+  /* 짝지은 두 링의 시작점을 가장 잘 맞는 자리로 돌린다 (정점 대응) */
+  function alignAB(A, B, N){
+    var best = 0, bestC = Infinity, o, k;
+    for (o = 0; o < N; o++){
+      var c = 0;
+      for (k = 0; k < N; k++){
+        var j = k + o; if (j >= N) j -= N;
+        var dx = A[3 * k] - B[3 * j], dy = A[3 * k + 1] - B[3 * j + 1], dz = A[3 * k + 2] - B[3 * j + 2];
+        c += dx * dx + dy * dy + dz * dz;
+        if (c >= bestC) break;
+      }
+      if (c < bestC){ bestC = c; best = o; }
+    }
+    if (!best) return B;
+    var R = new Float32Array(N * 3);
+    for (k = 0; k < N; k++){
+      var j2 = k + best; if (j2 >= N) j2 -= N;
+      R[3 * k] = B[3 * j2]; R[3 * k + 1] = B[3 * j2 + 1]; R[3 * k + 2] = B[3 * j2 + 2];
+    }
+    return R;
+  }
+
+  /* 첫 화면이 끊기지 않도록 모프 모형을 미리 만들어 둔다 (12ms씩 나눠서) */
+  function warmMorphs(){
+    if (!OK) return;
+    var iv = 0;
+    function step(){
+      var t0 = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+      while (iv < D.iv.length - 1){
+        hiAt(iv);
+        ['shallow', 'land', 'mountain', 'ice'].forEach(function(nm){ buildMorph(nm, iv); });
+        iv++;
+        var now = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+        if (now - t0 > 12) break;
+      }
+      if (iv < D.iv.length - 1) setTimeout(step, 130);
+    }
+    setTimeout(step, 700);
+  }
+
+  /* 구간 하나(iv) → 다음 구간(iv+1) 모프 모형 (한 번 만들어 두고 쓴다) */
+  var MORPHS = {};
+  function pidGroups(P, iv){
+    var g = {}, set = P.sets[iv] || [], k;
+    for (k = 0; k < set.length; k++){
+      var ri = set[k], pid = P.pid[ri];
+      (g[pid] || (g[pid] = [])).push(ri);
+    }
+    return g;
+  }
+  function buildMorph(name, iv){
+    var key = name + '@' + iv;
+    if (MORPHS[key]) return MORPHS[key];
+    var P = LAYERS[name];
+    var ga = pidGroups(P, iv), gb = pidGroups(P, iv + 1);
+    var entries = [], pids = {}, pid;
+    for (pid in ga) pids[pid] = 1;
+    for (pid in gb) pids[pid] = 1;
+    for (pid in pids){
+      var la = ga[pid] || [], lb = gb[pid] || [], i, j;
+      var cand = [];
+      for (i = 0; i < la.length; i++){
+        var ra = P.rad[la[i]];
+        var cxa = P.cen[3 * la[i]], cya = P.cen[3 * la[i] + 1], cza = P.cen[3 * la[i] + 2];
+        for (j = 0; j < lb.length; j++){
+          var rb = P.rad[lb[j]];
+          if (ra < rb * 0.38 || rb < ra * 0.38) continue;
+          var dot = cxa * P.cen[3 * lb[j]] + cya * P.cen[3 * lb[j] + 1] + cza * P.cen[3 * lb[j] + 2];
+          var dd = Math.acos(mclamp(dot, -1, 1));
+          if (dd > (ra + rb) * 0.95 + 0.03) continue;
+          var cost = dd / (ra + rb + 0.01) + 0.4 * Math.abs(Math.log((ra + 0.006) / (rb + 0.006)));
+          cand.push([cost, i, j]);
+        }
+      }
+      cand.sort(function(x, y){ return x[0] - y[0]; });
+      var ua = {}, ub = {};
+      for (var c = 0; c < cand.length; c++){
+        var it = cand[c];
+        if (ua[it[1]] || ub[it[2]]) continue;
+        ua[it[1]] = 1; ub[it[2]] = 1;
+        var r0 = la[it[1]], r1 = lb[it[2]];
+        var N = Math.min(56, Math.max(12, Math.max(P.cnt[r0], P.cnt[r1])));
+        var A = ringResample(P, r0, N), B = ringResample(P, r1, N);
+        if (!A || !B) continue;
+        B = alignAB(A, B, N);
+        entries.push({ kind:0, pid:Number(pid), n:N, A:A, B:B,
+                       cx:(P.cen[3 * r0] + P.cen[3 * r1]) / 2,
+                       cy:(P.cen[3 * r0 + 1] + P.cen[3 * r1 + 1]) / 2,
+                       cz:(P.cen[3 * r0 + 2] + P.cen[3 * r1 + 2]) / 2,
+                       rad:Math.max(P.rad[r0], P.rad[r1]) + 0.5 * mclamp(
+                         Math.acos(mclamp(P.cen[3*r0]*P.cen[3*r1]+P.cen[3*r0+1]*P.cen[3*r1+1]+P.cen[3*r0+2]*P.cen[3*r1+2],-1,1)),0,1),
+                       e0:P.rad[r0] });
+      }
+      for (i = 0; i < la.length; i++){
+        if (ua[i]) continue;
+        var q0 = la[i], n0 = P.cnt[q0];
+        var A0 = ringResample(P, q0, Math.min(56, Math.max(10, n0)));
+        if (!A0) continue;
+        entries.push({ kind:1, pid:Number(pid), n:A0.length / 3, A:A0, B:null,
+                       cx:P.cen[3 * q0], cy:P.cen[3 * q0 + 1], cz:P.cen[3 * q0 + 2],
+                       rad:P.rad[q0], e0:P.rad[q0] });
+      }
+      for (j = 0; j < lb.length; j++){
+        if (ub[j]) continue;
+        var q1 = lb[j], n1 = P.cnt[q1];
+        var B1 = ringResample(P, q1, Math.min(56, Math.max(10, n1)));
+        if (!B1) continue;
+        entries.push({ kind:2, pid:Number(pid), n:B1.length / 3, A:B1, B:null,
+                       cx:P.cen[3 * q1], cy:P.cen[3 * q1 + 1], cz:P.cen[3 * q1 + 2],
+                       rad:P.rad[q1], e0:P.rad[q1] });
+      }
+    }
+    MORPHS[key] = entries;
+    return entries;
+  }
+
+  /* 구간별 실제 넓이(스테라디안) — 고도 색의 세기(고지대 비율)를 잰다 */
+  var AREAS = {};
+  function ringSArea(P, ri){
+    var n = P.cnt[ri], o = P.off[ri] * 3, big = P.big, tot = 0;
+    var ax = big[o], ay = big[o + 1], az = big[o + 2];
+    for (var i = 1; i < n - 1; i++){
+      var bx = big[o + 3 * i], by = big[o + 3 * i + 1], bz = big[o + 3 * i + 2];
+      var cx2 = big[o + 3 * i + 3], cy2 = big[o + 3 * i + 4], cz2 = big[o + 3 * i + 5];
+      var det = ax * (by * cz2 - bz * cy2) - ay * (bx * cz2 - bz * cx2) + az * (bx * cy2 - by * cx2);
+      var den = 1 + (ax * bx + ay * by + az * bz) + (bx * cx2 + by * cy2 + bz * cz2) + (cx2 * ax + cy2 * ay + cz2 * az);
+      tot += 2 * Math.atan2(det, den);
+    }
+    return Math.abs(tot);
+  }
+  function ivArea(name, iv){
+    var key = name + iv;
+    if (AREAS[key] !== undefined) return AREAS[key];
+    var P = LAYERS[name], set = P.sets[iv] || [], s = 0;
+    for (var i = 0; i < set.length; i++) s += ringSArea(P, set[i]);
+    AREAS[key] = s;
+    return s;
+  }
+  /* 그 시점의 고지대 비율 0~1 (산맥 넓이 / 땅 넓이를 기준값으로 나눔) */
+  var HICACHE = {};
+  function hiAt(iv){
+    if (HICACHE[iv] !== undefined) return HICACHE[iv];
+    var m = ivArea('mountain', iv), l = ivArea('land', iv);
+    var v = l > 0.01 ? mclamp((m / l) / 0.25, 0, 1) : 0;
+    HICACHE[iv] = v;
+    return v;
+  }
+
+  /* ---------- 경로 만들기 (앞면만, 지평선은 가장자리 호로) ---------- */
+  function pathClip(n, path){
+    var X = SCR, i, j;
+    var visN = 0;
+    for (i = 0; i < n; i++) if (X[3 * i + 2] > 0) visN++;
+    if (!visN) return false;
+    if (visN === n){
+      path.moveTo(CX + RR * X[0], CY - RR * X[1]);
+      for (i = 1; i < n; i++) path.lineTo(CX + RR * X[3 * i], CY - RR * X[3 * i + 1]);
+      path.closePath();
+      return true;
+    }
+    /* 지평선에서 자르고 가장자리 호로 잇는다 */
+    var cntOut = 0;
+    for (i = 0; i < n; i++){
+      j = (i + 1) % n;
+      var za = X[3 * i + 2], zb = X[3 * j + 2];
+      var va = za > 0, vb = zb > 0;
+      if (va) OIDX[cntOut++] = i;
+      if (va !== vb && cntOut < OIDX.length){
+        var tt = za / (za - zb);
+        var rx = X[3 * i] + (X[3 * j] - X[3 * i]) * tt;
+        var ry = X[3 * i + 1] + (X[3 * j + 1] - X[3 * i + 1]) * tt;
+        var rl = Math.hypot(rx, ry) || 1;
+        OIDX[cntOut] = -1;
+        ORIX[2 * cntOut] = rx / rl; ORIX[2 * cntOut + 1] = ry / rl;
+        cntOut++;
+      }
+    }
+    if (!cntOut) return false;
+    var started = false, prevRim = false, prx = 0, pry = 0;
+    for (var k = 0; k < cntOut; k++){
+      if (OIDX[k] >= 0){
+        var ii = OIDX[k];
+        var sx = CX + RR * X[3 * ii], sy = CY - RR * X[3 * ii + 1];
+        if (!started){ path.moveTo(sx, sy); started = true; }
+        else path.lineTo(sx, sy);
+        prevRim = false;
+      } else {
+        var ax = ORIX[2 * k], ay = ORIX[2 * k + 1];
+        if (prevRim && started) rimArc(null, path, prx, pry, ax, ay);
+        else if (!started){ path.moveTo(CX + RR * ax, CY - RR * ay); started = true; }
+        else path.lineTo(CX + RR * ax, CY - RR * ay);
+        prevRim = true; prx = ax; pry = ay;
+      }
+    }
+    if (prevRim && OIDX[0] < 0 && started) rimArc(null, path, prx, pry, ORIX[0], ORIX[1]);
+    path.closePath();
+    return true;
+  }
+
+  /* 링 하나를 화면 좌표(SCR)로 — s < 1 이면 중심 쪽으로 줄어든 모습 */
+  function ringPathS(P, ri, m, s, path){
+    var n = P.cnt[ri];
+    if (!n || n > SCR.length / 3) return false;
+    var o = P.off[ri] * 3, big = P.big, X = SCR, i;
+    if (s >= 0.999){
+      for (i = 0; i < n; i++){
+        var px = big[o + 3 * i], py = big[o + 3 * i + 1], pz = big[o + 3 * i + 2];
+        X[3 * i] = m[0] * px + m[1] * py + m[2] * pz;
+        X[3 * i + 1] = m[3] * px + m[4] * py + m[5] * pz;
+        X[3 * i + 2] = m[6] * px + m[7] * py + m[8] * pz;
+      }
+    } else {
+      var cx0 = P.cen[3 * ri], cy0 = P.cen[3 * ri + 1], cz0 = P.cen[3 * ri + 2];
+      for (i = 0; i < n; i++){
+        var qx = cx0 + (big[o + 3 * i] - cx0) * s;
+        var qy = cy0 + (big[o + 3 * i + 1] - cy0) * s;
+        var qz = cz0 + (big[o + 3 * i + 2] - cz0) * s;
+        var L = Math.sqrt(qx * qx + qy * qy + qz * qz) || 1;
+        qx /= L; qy /= L; qz /= L;
+        X[3 * i] = m[0] * qx + m[1] * qy + m[2] * qz;
+        X[3 * i + 1] = m[3] * qx + m[4] * qy + m[5] * qz;
+        X[3 * i + 2] = m[6] * qx + m[7] * qy + m[8] * qz;
+      }
+    }
+    return pathClip(n, path);
+  }
+  function ringPath(P, ri, m, path){ return ringPathS(P, ri, m, 1, path); }
+
+  /* 모프 항목 하나를 화면 좌표로 (a = 0 → k0, 1 → k1) */
+  function entryPath(e, m, a, path){
+    var n = e.n, A = e.A, B = e.B, k, s = 1;
+    if (e.kind !== 0){
+      s = e.kind === 1 ? (1 - a) : a;
+      s = sstep(s);
+      if (s < 0.015) return false;
+    }
+    var X = SCR;
+    if (e.kind === 0){
+      for (k = 0; k < n; k++){
+        var x = A[3 * k] + (B[3 * k] - A[3 * k]) * a;
+        var y = A[3 * k + 1] + (B[3 * k + 1] - A[3 * k + 1]) * a;
+        var z = A[3 * k + 2] + (B[3 * k + 2] - A[3 * k + 2]) * a;
+        var L = Math.sqrt(x * x + y * y + z * z) || 1;
+        x /= L; y /= L; z /= L;
+        X[3 * k] = m[0] * x + m[1] * y + m[2] * z;
+        X[3 * k + 1] = m[3] * x + m[4] * y + m[5] * z;
+        X[3 * k + 2] = m[6] * x + m[7] * y + m[8] * z;
+      }
+    } else {
+      var cx0 = e.cx, cy0 = e.cy, cz0 = e.cz;
+      for (k = 0; k < n; k++){
+        var qx = cx0 + (A[3 * k] - cx0) * s;
+        var qy = cy0 + (A[3 * k + 1] - cy0) * s;
+        var qz = cz0 + (A[3 * k + 2] - cz0) * s;
+        var L2 = Math.sqrt(qx * qx + qy * qy + qz * qz) || 1;
+        qx /= L2; qy /= L2; qz /= L2;
+        X[3 * k] = m[0] * qx + m[1] * qy + m[2] * qz;
+        X[3 * k + 1] = m[3] * qx + m[4] * qy + m[5] * qz;
+        X[3 * k + 2] = m[6] * qx + m[7] * qy + m[8] * qz;
+      }
+    }
+    return pathClip(n, path);
+  }
+
+  /* 시점 t 의 보간 상태 — 구간 iv 안에서 a: 0(옛 끝) → 1(새 끝) */
+  function blendAt(t){
+    var iv = ivOf(t);
+    if (iv < 0) return { iv:-1, a:0 };
+    var sp = D.iv[iv], span = sp[0] - sp[1];
+    var a = span > 1e-6 ? (sp[0] - t) / span : 0;
+    if (iv >= D.iv.length - 1) a = 0;
+    return { iv:iv, a:mclamp(a, 0, 1) };
+  }
+
+  /* 고도 → 색 (저지대 초록 → 연두 → 황토 → 갈색) */
+  var RAMP = [
+    [0.00, [118, 166, 98]],
+    [0.22, [146, 176, 102]],
+    [0.44, [186, 178, 104]],
+    [0.62, [204, 164, 96]],
+    [0.80, [170, 126, 82]],
+    [1.00, [120, 84, 56]]
+  ];
+  function rampColor(e){
+    var i = 0;
+    for (i = 0; i < RAMP.length - 1; i++) if (e <= RAMP[i + 1][0]) break;
+    if (i >= RAMP.length - 1) i = RAMP.length - 2;
+    var x0 = RAMP[i][0], x1 = RAMP[i + 1][0];
+    var t2 = x1 > x0 ? (e - x0) / (x1 - x0) : 0;
+    t2 = mclamp(t2, 0, 1);
+    var c0 = RAMP[i][1], c1 = RAMP[i + 1][1];
+    return [c0[0] + (c1[0] - c0[0]) * t2, c0[1] + (c1[1] - c0[1]) * t2, c0[2] + (c1[2] - c0[2]) * t2];
+  }
+
   /* ---------- 공개 ---------- */
   var API = {
     ready: OK,
     range: OK ? D.meta.range : [0, 540],
     contFrom: OK ? (D.meta.contFrom || 402) : 402,
     ivAt: function(t){ return OK ? ivOf(t) : 0; },
+    blendAt: function(t){ return OK ? blendAt(t) : { iv:0, a:0 }; },
     quatOf: quatOf,
     rotateLL: rotateLL,
     moveLL: moveLL,
@@ -5155,25 +5426,39 @@ var Plate = (function(){
       if (a < 0.02) return;
       var vis = o.vis || {};
       var col = o.colors || {};
+      var landCol = col.land || [128, 160, 100];
       var viewHalf = Math.asin(Math.max(-1, Math.min(1,
         Math.max(o.stageW || r * 2, o.stageH || r * 2) * 0.62 / r))) + 0.02;
+      CX = cx; CY = cy; RR = r;
+
+      var pre = t > API.contFrom + 0.06;      // 402 Ma 이전: Merdith 대륙 지괴
+      var bl = blendAt(t);
+      var mA = pre ? 0 : bl.a;
+      var iv = bl.iv;
+      var hi = pre ? 0 : (function(){
+        var a0 = hiAt(iv);
+        var a1 = (iv + 1 < D.iv.length) ? hiAt(iv + 1) : a0;
+        return a0 + (a1 - a0) * mA;
+      })();
 
       /* 이번 프레임에 필요한 판 목록 */
       var need = [], seen = {};
       function want(pid){ if (!seen[pid] && PLATE_IX[pid] !== undefined){ seen[pid] = 1; need.push(pid); } }
-      var iv = ivOf(t);
-      ['shallow', 'land', 'mountain', 'ice'].forEach(function(nm){
-        var P = LAYERS[nm], set = P.sets[iv];
-        if (!set) return;
-        for (var k = 0; k < set.length; k++) want(P.pid[set[k]]);
-      });
-      if (t > API.contFrom - 0.05){
-        var CP = LAYERS.cont;
-        for (var ri = 0; ri < CP.n; ri++){
-          if (CP.off[ri] < 0) continue;
-          if (CP.b[ri] < t - 0.05 || CP.z[ri] > t + 0.05) continue;
-          want(CP.pid[ri]);
+      var streams = [];
+      function stream(name){
+        var e = buildMorph(name, iv);
+        streams.push({ name:name, e:e });
+        for (var k = 0; k < e.length; k++) want(e[k].pid);
+        return e;
+      }
+      if (pre){
+        var CP0 = LAYERS.cont;
+        for (var cr = 0; cr < CP0.n; cr++){
+          if (CP0.off[cr] < 0) continue;
+          want(CP0.pid[cr]);
         }
+      } else {
+        ['shallow', 'land', 'mountain', 'ice'].forEach(stream);
       }
       buildMatrices(cam, t, need);
 
@@ -5185,12 +5470,59 @@ var Plate = (function(){
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
-      var oldCont = t > API.contFrom - 0.05;
+      function cull(e, m){
+        var zc = m[6] * e.cx + m[7] * e.cy + m[8] * e.cz;
+        if (zc < -Math.sin(e.rad) - 0.02) return false;
+        if (Math.acos(mclamp(zc, -1, 1)) - e.rad > viewHalf) return false;
+        return true;
+      }
+
+      /* 402 Ma 이전 — 대륙 지괴 (생겨나고 사라질 때도 서서히) */
+      if (pre){
+        var CP = LAYERS.cont;
+        var pc = new Path2D(), drewC = 0;
+        for (var ri = 0; ri < CP.n; ri++){
+          if (CP.off[ri] < 0) continue;
+          var b0 = CP.b[ri], z0 = CP.z[ri];
+          if (z0 > t + 0.001) continue;
+          if (b0 < t - 0.001) continue;
+          var s0 = 1;
+          if (t > b0 - 1.8) s0 = sstep((b0 - t) / 1.8);
+          if (t < z0 + 1.8) s0 = Math.min(s0, sstep((t - z0) / 1.8));
+          if (s0 < 0.02) continue;
+          var m0 = MAT[CP.pid[ri]];
+          if (!m0) continue;
+          if (!cull({ cx:CP.cen[3 * ri], cy:CP.cen[3 * ri + 1], cz:CP.cen[3 * ri + 2], rad:CP.rad[ri] }, m0)) continue;
+          if (CP.rad[ri] * r < 1.6) continue;
+          if (ringPathS(CP, ri, m0, s0, pc)) drewC++;
+        }
+        if (drewC){
+          ctx.fillStyle = col.landGrad || col.land || '#7fa256';
+          ctx.fill(pc, 'nonzero');
+          if (!window.__NOSEAM){
+            ctx.strokeStyle = col.landSeam || col.land || '#7fa256';
+            ctx.lineWidth = seam;
+            ctx.stroke(pc);
+          }
+          ctx.strokeStyle = 'rgba(240,255,250,' + (0.26 * a) + ')';
+          ctx.lineWidth = lw * 0.9;
+          ctx.stroke(pc);
+        }
+        ctx.restore();
+        return;
+      }
 
       /* 1) 얕은 바다 */
-      if (vis.shallow !== 0 && !oldCont){
-        var ps = layerPath(LAYERS.shallow, t, cam, cx, cy, r, viewHalf);
-        if (ps){
+      var S = streams[0].e;
+      if (vis.shallow !== 0){
+        var ps = new Path2D(), ds = 0;
+        for (var i1 = 0; i1 < S.length; i1++){
+          var e1 = S[i1], m1 = MAT[e1.pid];
+          if (!m1 || !cull(e1, m1)) continue;
+          if (e1.rad * r < 1.3) continue;
+          if (entryPath(e1, m1, mA, ps)) ds++;
+        }
+        if (ds){
           ctx.fillStyle = col.shallow || 'rgba(70,150,190,0.55)';
           ctx.fill(ps, 'nonzero');
           ctx.strokeStyle = col.shallow || 'rgba(70,150,190,0.55)';
@@ -5198,45 +5530,80 @@ var Plate = (function(){
           ctx.stroke(ps);
         }
       }
-      /* 2) 땅 */
-      var pl = layerPath(LAYERS.land, t, cam, cx, cy, r, viewHalf);
-      /* 3) 대륙 지괴 (402 Ma 이전) */
-      var pc = oldCont ? layerPath(LAYERS.cont, t, cam, cx, cy, r, viewHalf) : null;
-      if (pl){
-        ctx.fillStyle = col.landGrad || col.land || '#7fa256';
+
+      /* 2) 땅 — 저지대 색은 고지대가 늘수록 따뜻해진다 */
+      var L = streams[1].e;
+      if (vis.land === 0) L = [];
+      /* 저지대 기본색 — 고지대가 많을수록(hi) 초록에서 황토로 서서히 따뜻해지고,
+         시대 색은 18%만 받아 시대가 바뀔 때도 색이 뚝 끊기지 않는다 */
+      var GREEN = col.lowland || [118, 162, 98];
+      var landWarm = [198, 172, 114];
+      var wmix = 0.38 * Math.pow(hi, 0.9);
+      var landBase = [
+        (GREEN[0] + (landWarm[0] - GREEN[0]) * wmix) * 0.82 + landCol[0] * 0.18,
+        (GREEN[1] + (landWarm[1] - GREEN[1]) * wmix) * 0.82 + landCol[1] * 0.18,
+        (GREEN[2] + (landWarm[2] - GREEN[2]) * wmix) * 0.82 + landCol[2] * 0.18
+      ];
+      var pl = new Path2D(), dl = 0;
+      for (var i2 = 0; i2 < L.length; i2++){
+        var e2 = L[i2], m2 = MAT[e2.pid];
+        if (!m2 || !cull(e2, m2)) continue;
+        if (e2.rad * r < 1.1) continue;
+        if (entryPath(e2, m2, mA, pl)) dl++;
+      }
+      if (dl){
+        var lg = ctx.createLinearGradient(cx - r * .7, cy - r * .85, cx + r * .55, cy + r * .9);
+        lg.addColorStop(0, 'rgb(' + ((landBase[0] + 26) | 0) + ',' + ((landBase[1] + 28) | 0) + ',' + ((landBase[2] + 20) | 0) + ')');
+        lg.addColorStop(.4, 'rgb(' + (landBase[0] | 0) + ',' + (landBase[1] | 0) + ',' + (landBase[2] | 0) + ')');
+        lg.addColorStop(1, 'rgb(' + (Math.max(0, landBase[0] - 42) | 0) + ',' + (Math.max(0, landBase[1] - 44) | 0) + ',' + (Math.max(0, landBase[2] - 38) | 0) + ')');
+        ctx.fillStyle = lg;
         ctx.fill(pl, 'nonzero');
-        /* 판 사이 틈 봉합 */
         if (!window.__NOSEAM){
-          ctx.strokeStyle = col.landSeam || col.land || '#7fa256';
+          ctx.strokeStyle = 'rgb(' + (landBase[0] | 0) + ',' + (landBase[1] | 0) + ',' + (landBase[2] | 0) + ')';
           ctx.lineWidth = seam;
           ctx.stroke(pl);
         }
-        ctx.strokeStyle = 'rgba(240,255,250,' + (0.34 * a) + ')';
+        ctx.strokeStyle = 'rgba(240,255,250,' + (0.32 * a) + ')';
         ctx.lineWidth = lw;
         ctx.stroke(pl);
       }
-      if (pc){
-        ctx.fillStyle = col.landGrad || col.land || '#7fa256';
-        ctx.fill(pc, 'nonzero');
-        ctx.strokeStyle = 'rgba(240,255,250,' + (0.26 * a) + ')';
-        ctx.lineWidth = lw * 0.9;
-        ctx.stroke(pc);
-      }
-      /* 4) 산맥 */
-      if (vis.mountain !== 0 && !oldCont){
-        var pm = layerPath(LAYERS.mountain, t, cam, cx, cy, r, viewHalf);
-        if (pm){
-          ctx.fillStyle = col.mountain || 'rgba(190,150,100,0.75)';
-          ctx.fill(pm, 'nonzero');
-          ctx.strokeStyle = col.mountain || 'rgba(190,150,100,0.75)';
-          ctx.lineWidth = seam * 0.8;
-          ctx.stroke(pm);
+
+      /* 3) 산맥·고원 — 높이값에 따라 색이 연속으로 달라진다 */
+      if (vis.mountain !== 0){
+        var M = streams[2].e;
+        var bucket = {}, order = [];
+        for (var i3 = 0; i3 < M.length; i3++){
+          var e3 = M[i3], m3 = MAT[e3.pid];
+          if (!m3 || !cull(e3, m3)) continue;
+          if (e3.rad * r < 1.0) continue;
+          var sz = mclamp(e3.e0 / 0.26, 0, 1);
+          var ev = mclamp(0.74 + 0.20 * sz + 0.06 * hi, 0, 1);
+          var q = Math.round(ev * 8) / 8;
+          var P3 = bucket[q];
+          if (!P3){ P3 = bucket[q] = new Path2D(); order.push(q); }
+          entryPath(e3, m3, mA, P3);
+        }
+        order.sort(function(x, y){ return x - y; });
+        for (var oi = 0; oi < order.length; oi++){
+          var qq = order[oi], cc = rampColor(qq);
+          ctx.fillStyle = 'rgb(' + (cc[0] | 0) + ',' + (cc[1] | 0) + ',' + (cc[2] | 0) + ')';
+          ctx.fill(bucket[qq], 'nonzero');
+          ctx.strokeStyle = 'rgb(' + (cc[0] | 0) + ',' + (cc[1] | 0) + ',' + (cc[2] | 0) + ')';
+          ctx.lineWidth = seam * 0.7;
+          ctx.stroke(bucket[qq]);
         }
       }
-      /* 5) 빙상 */
-      if (vis.ice !== 0 && !oldCont){
-        var pi = layerPath(LAYERS.ice, t, cam, cx, cy, r, viewHalf);
-        if (pi){
+
+      /* 4) 빙상 */
+      if (vis.ice !== 0){
+        var I = streams[3].e;
+        var pi = new Path2D(), di = 0;
+        for (var i4 = 0; i4 < I.length; i4++){
+          var e4 = I[i4], m4 = MAT[e4.pid];
+          if (!m4 || !cull(e4, m4)) continue;
+          if (entryPath(e4, m4, mA, pi)) di++;
+        }
+        if (di){
           ctx.fillStyle = col.ice || 'rgba(230,242,255,0.9)';
           ctx.fill(pi, 'nonzero');
           ctx.strokeStyle = col.ice || 'rgba(230,242,255,0.9)';
@@ -5245,7 +5612,7 @@ var Plate = (function(){
         }
       }
 
-      /* 6) 판 경계 — 5 Myr 단계 두 장을 시간 비율로 겹친다 */
+      /* 5) 판 경계 — 5 Myr 단계 두 장을 시간 비율로 겹친다 */
       var f = t / D.meta.bndDt, k = Math.floor(f), rr2 = f - k;
       if (k > D.bnd.length - 2) k = D.bnd.length - 2;
       if (k < 0) k = 0;
@@ -5272,26 +5639,41 @@ var Plate = (function(){
       ctx.restore();
     },
 
-    /* 검증용: 이 시점에 그리는 링·점 개수 */
+    /* 검증용: 이 시점의 보간 상태와 그리는 링·점 개수 */
     stats: function(t){
       if (!OK) return null;
-      var iv = ivOf(t), out = { iv: D.iv[iv], rings: {}, points: {} };
-      ['shallow', 'land', 'mountain', 'ice'].forEach(function(nm){
-        var P = LAYERS[nm], set = P.sets[iv] || [], pt = 0;
-        for (var k = 0; k < set.length; k++) pt += P.cnt[set[k]];
-        out.rings[nm] = set.length; out.points[nm] = pt;
-      });
-      var CP = LAYERS.cont, cn = 0, cpt = 0;
-      for (var ri = 0; ri < CP.n; ri++){
-        if (CP.off[ri] < 0) continue;
-        if (CP.b[ri] < t - 0.05 || CP.z[ri] > t + 0.05) continue;
-        cn++; cpt += CP.cnt[ri];
+      var bl = blendAt(t), iv = bl.iv < 0 ? 0 : bl.iv;
+      var h0 = hiAt(iv), h1 = (iv + 1 < D.iv.length) ? hiAt(iv + 1) : h0;
+      var out = { iv: D.iv[iv], a: Number(bl.a.toFixed(4)), pre: t > API.contFrom + 0.06,
+                  hi: Number((h0 + (h1 - h0) * bl.a).toFixed(3)),
+                  hi0: Number(h0.toFixed(3)), hi1: Number(h1.toFixed(3)), rings: {}, points: {}, morph: {} };
+      if (out.pre){
+        var CP = LAYERS.cont, cn = 0, cpt = 0;
+        for (var ri = 0; ri < CP.n; ri++){
+          if (CP.off[ri] < 0) continue;
+          if (CP.b[ri] < t - 0.05 || CP.z[ri] > t + 0.05) continue;
+          cn++; cpt += CP.cnt[ri];
+        }
+        out.rings.cont = cn; out.points.cont = cpt;
+        out.plates = NP;
+        return out;
       }
-      out.rings.cont = cn; out.points.cont = cpt;
+      ['shallow', 'land', 'mountain', 'ice'].forEach(function(nm){
+        var e = buildMorph(nm, iv), pt = 0, pr = 0;
+        for (var k = 0; k < e.length; k++){ pt += e[k].n; if (e[k].kind === 0) pr++; }
+        out.rings[nm] = e.length; out.points[nm] = pt;
+        out.morph[nm] = { pair: pr, only: e.length - pr };
+      });
       out.plates = NP;
       return out;
+    },
+    /* 구간 경계를 넘어도 도형이 이어지는지 검사용 */
+    seamCheck: function(t, name){
+      var P = LAYERS[name || 'land'], bl = blendAt(t + 0.0001), bl2 = blendAt(t - 0.0001);
+      return { a: bl.a, iv: bl.iv, a2: bl2.a, iv2: bl2.iv };
     }
   };
+  warmMorphs();
   return API;
 })();
 
@@ -8226,9 +8608,9 @@ var App = (function(){
                ridge:PT.vis.ridge, sub:PT.vis.sub, trans:PT.vis.trans, rift:PT.vis.rift },
         colors: {
           shallow: rgb(mixC(mixC(vis.seaT, [255,255,255], .10), vis.seaB, .18)),
+          land: [vis.land[0], vis.land[1], vis.land[2]],
           landGrad: landGradient(),
           landSeam: rgb(mixC(vis.land, [255,255,238], .10)),
-          mountain: rgb(mixC([206,170,118], vis.land, .18)),
           ice: 'rgba(232,244,255,0.92)'
         },
         bnd: { ridge:'#ff6a52', sub:'#5b93ff', trans:'#ffd24a', rift:'#b57bff' }
@@ -10047,6 +10429,8 @@ var App = (function(){
     setAnimStage: function(n){
       st.animStage = clamp(n, 0, 9); st.animT = 0; st.animPlaying = false;
     },
+    pauseAnim: function(){ st.animPlaying = false; },
+    resumeAnim: function(){ st.animPlaying = true; },
     /* 판 이동 연속 재생 — 카메라는 그대로 두고 판만 이어서 움직인다 */
     plateTourStart: function(opts){
       opts = opts || {};
@@ -10481,8 +10865,7 @@ var PhotoBox = (function(){
     zIn: $('#zoomIn'), zOut: $('#zoomOut'), korea: $('#goKorea'), spin: $('#spinBtn'),
     secBtn: $('#secBtn'), secPanel: $('#sectionPanel'), secCanvas: $('#section'),
     secTabs: $('#secTabs'), secClose: $('#secClose'), secSteps: $('#secSteps'), termCard: $('#termCard'),
-    pbToggles: $('#pbToggles'), evChips: $('#evChips'), speedBar: $('#speedBar'),
-    timeBtn: $('#timeBtn'), maLabel: $('#maLabel'), spd: $('#spd'),
+    pbToggles: $('#pbToggles'), evChips: null,
     evCard: $('#evCard'), evName: $('#evName'), evText: $('#evText'),
     hint: $('#hint'), modes: Array.prototype.slice.call(document.querySelectorAll('.mode')),
     stepper: $('#stepper'), impactPlay: $('#impactPlay')
@@ -10491,7 +10874,8 @@ var PhotoBox = (function(){
   var ORDER = ['earth', 'korea', 'world', 'alive'];
   var S = { mode:'earth', idx:0, site:null, speaking:false, animKey:'', lastAnimStage:-1,
             lastAnimPlaying:false, platePlaying:false, cardScroll:0, rdAdvancing:false,
-            play:{ on:false, paused:false, timer:null } };
+            play:{ on:false, paused:false, timer:null },
+            big:{ on:false, paused:false, phase:'time' } };
   /* ---------- 지질 시대 시계 · 단면도 ---------- */
   var STORY = 3;                      // 앞의 스토리 카드(45억~6.3억 년 전) 3장
   var TM = { t:540, playing:false, speed:1, tween:null, last:0, ev:'' };
@@ -10545,26 +10929,21 @@ var PhotoBox = (function(){
   function syncTimeUI(){
     if (!els.slider) return;
     if (S.mode !== 'earth'){
-      els.speedBar.hidden = true; els.evChips.hidden = true;
       if (els.pbToggles) els.pbToggles.hidden = true;
       if (els.secBtn) els.secBtn.style.display = 'none';
       markEvents();
+      syncAuto();
       return;
     }
     var live = S.idx >= STORY;
     els.slider.min = '0';
     els.slider.max = String(STORY + 540);
     els.slider.value = String(live ? (STORY + (540 - TM.t)) : S.idx);
-    els.maLabel.textContent = maKo(TM.t);
-    els.timeBtn.textContent = TM.playing ? '❚❚' : '▶';
-    els.timeBtn.setAttribute('aria-pressed', String(TM.playing));
-    els.timeBtn.setAttribute('aria-label', TM.playing ? '시대 재생 멈추기' : '시대 재생');
-    els.speedBar.hidden = !live;
-    els.evChips.hidden = !live;
     if (els.pbToggles) els.pbToggles.hidden = !live;
     if (els.secBtn) els.secBtn.style.display = (S.mode === 'earth') ? '' : 'none';
     markEvents();
     markSecSteps();
+    syncAuto();
   }
   /* 카드만 조용히 바꾼다 (카메라·스크롤 그대로) */
   function quietCard(i){
@@ -10605,13 +10984,6 @@ var PhotoBox = (function(){
   function toggleTime(){
     if (TM.playing) pauseTime(); else startTime();
   }
-  function setSpeed(v){
-    TM.speed = v;
-    if (els.spd){
-      var btns = els.spd.querySelectorAll('button');
-      for (var i=0;i<btns.length;i++) btns[i].classList.toggle('on', Number(btns[i].dataset.spd) === v);
-    }
-  }
   /* 슬라이더의 연도(Ma)에 해당하는 사건 칩이 스스로 켜진다 — 슬라이더 ↔ 사건 칩 양방향 매핑 */
   var evOnKey = null;
   function eventsAt(t){
@@ -10624,7 +10996,7 @@ var PhotoBox = (function(){
     return out;
   }
   function markEvents(){
-    if (!els.evChips) return;
+    if (!els.evChips){ evOnKey = null; return; }
     var on = (S.mode === 'earth') ? eventsAt(TM.t) : [];
     var key = on.join(',') + '|' + TM.ev;
     if (key === evOnKey) return;
@@ -10975,9 +11347,101 @@ var PhotoBox = (function(){
     });
   }
 
+  /* =========================================================
+     ▶ 지구의 역사 전체 연속 재생
+     불덩이 바다(달의 탄생) 4단계 → 캄브리아기 → 고생대 → 판게아 →
+     쥐라기 → 백악기 끝 → 신생대 → 빙하기·인류 → 오늘날까지 끊김 없이.
+     재생 중에는 ⏸ 로 바뀌어 언제든 멈출 수 있다.
+     ========================================================= */
+  function syncAuto(){
+    if (!els.auto) return;
+    if (S.mode !== 'earth'){
+      els.readStatus && (els.readStatus.hidden = !S.play.on);
+      return;
+    }
+    var on = S.big.on, paused = S.big.paused;
+    els.auto.classList.toggle('on', on && !paused);
+    els.auto.setAttribute('aria-pressed', String(on));
+    els.auto.textContent = on ? (paused ? '▶' : '⏸') : '▶';
+    els.auto.setAttribute('aria-label',
+      !on ? '지구의 역사 전체 연속 재생' : (paused ? '이어서 재생' : '재생 일시정지'));
+    if (els.readStatus){
+      els.readStatus.hidden = !on;
+      els.readStatus.classList.toggle('paused', paused);
+      if (on && els.rsText){
+        var cur = MODES.earth.steps[S.idx];
+        els.rsText.textContent = (paused ? '⏸ 멈춤 · '
+          : (S.big.phase === 'impact' ? '🌋 불덩이 바다 · ' : '▶ 재생 중 · '))
+          + (S.big.phase === 'impact' ? '달의 탄생 4단계' : maKo(TM.t) + ' · ' + (cur ? cur.short : ''));
+      }
+    }
+  }
+  function bigStop(){
+    if (!S.big.on && !S.big.paused){ syncAuto(); return; }
+    S.big.on = false; S.big.paused = false; S.big.phase = 'time';
+    if (TM.playing) pauseTime();
+    App.pauseAnim();
+    syncAuto();
+  }
+  function bigStart(){
+    rdInterrupt();
+    stopPlatePlay();
+    sCancel();
+    if (S.site) hideSite();
+    clearEvent();
+    var last = MODES.earth.steps.length - 1;
+    var atStart = (S.idx <= 0 && TM.t >= 539.5);
+    var atEnd = (S.idx >= last && TM.t <= 0.3);
+    S.big.on = true; S.big.paused = false;
+    if (atStart || atEnd || S.idx < STORY){
+      /* 처음 불덩이 바다 4단계부터 */
+      TM.t = 540;
+      App.setTime(null);
+      if (S.idx !== 0) quietCard(0);
+      S.big.phase = 'impact';
+      App.setAnimStage(0);
+      App.playAnim();
+    } else {
+      /* 지금 보고 있는 시점부터 이어서 */
+      S.big.phase = 'time';
+      TM.playing = true;
+      TM.ev = '';
+      App.setTime(TM.t);
+    }
+    syncTimeUI();
+    syncAuto();
+  }
+  function bigImpactDone(){
+    S.big.phase = 'time';
+    TM.t = 540;
+    App.setTime(540);
+    quietCard(STORY);
+    TM.playing = true;
+    TM.ev = '';
+    syncTimeUI();
+    syncAuto();
+  }
+  function bigPause(){
+    S.big.paused = true;
+    if (S.big.phase === 'impact') App.pauseAnim(); else pauseTime();
+    syncAuto();
+  }
+  function bigResume(){
+    S.big.paused = false;
+    if (S.big.phase === 'impact') App.resumeAnim();
+    else { TM.playing = true; syncTimeUI(); }
+    syncAuto();
+  }
+  function bigToggle(){
+    if (!S.big.on) bigStart();
+    else if (S.big.paused) bigResume();
+    else bigPause();
+  }
+
   /* ---------- 전체 연속 읽어주기 (▶) ----------
      지금 보고 있는 장부터 → 그 탭의 끝 → 다음 탭 → 마지막 탭 끝까지 */
   function rdSetUi(){
+    if (S.mode === 'earth'){ syncAuto(); return; }
     var on = S.play.on, paused = S.play.paused;
     els.auto.classList.toggle('on', on && !paused);
     els.auto.setAttribute('aria-pressed', String(on));
@@ -11323,6 +11787,7 @@ var PhotoBox = (function(){
         b.innerHTML = '<b>' + (i+1) + '</b>' + label;
         b.setAttribute('aria-pressed', String(i === an.stage));
         b.addEventListener('click', function(){
+          if (S.big.on) bigStop();
           App.setAnimStage(i);
           setStepper(i);
           S.lastAnimStage = i;
@@ -11641,6 +12106,7 @@ var PhotoBox = (function(){
   function select(i, keepCamera, noCam, quiet){
     var m = MODES[S.mode];
     if (i < 0 || i >= m.steps.length) return;
+    if (S.big.on) bigStop();
     if (S.platePlaying && !keepCamera) stopPlatePlay();
     rdInterrupt();
     hideSite();
@@ -11667,6 +12133,7 @@ var PhotoBox = (function(){
 
   function selectMode(key, idxOpt){
     if (!MODES[key]) return;
+    if (S.big.on) bigStop();
     rdInterrupt();
     stopPlatePlay();
     var was = S.mode;
@@ -11728,6 +12195,7 @@ var PhotoBox = (function(){
   els.prev.addEventListener('click', stepPrev);
   els.next.addEventListener('click', stepNext);
   els.slider.addEventListener('input', function(){
+    if (S.big.on) bigStop();
     var v = Number(els.slider.value);
     if (S.mode !== 'earth'){ select(v, true); return; }
     if (v < STORY){
@@ -11745,26 +12213,7 @@ var PhotoBox = (function(){
     syncTimeUI();
   });
 
-  /* 시대 재생 · 속도 · 교육 사건 칩 · 판 경계 토글 */
-  if (els.timeBtn) els.timeBtn.addEventListener('click', toggleTime);
-  if (els.spd){
-    var spdBtns = els.spd.querySelectorAll('button');
-    for (var si=0; si<spdBtns.length; si++){
-      spdBtns[si].addEventListener('click', function(){ setSpeed(Number(this.dataset.spd)); });
-    }
-  }
-  if (els.evChips && MODES.earth.events){
-    MODES.earth.events.forEach(function(ev){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ev';
-      b.dataset.ev = ev.k;
-      b.textContent = ev.name;
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function(){ goEvent(ev); });
-      els.evChips.appendChild(b);
-    });
-  }
+  /* 판 경계 토글 */
   if (els.pbToggles){
     var pbBtns = els.pbToggles.querySelectorAll('.pbt');
     for (var pi=0; pi<pbBtns.length; pi++){
@@ -11795,17 +12244,22 @@ var PhotoBox = (function(){
     if (tx) tx.addEventListener('click', function(){ els.termCard.hidden = true; SEC.open = null; markTerms(); });
   }
 
-  /* ▶ : 전체 연속 읽어주기 / ❚❚ : 일시정지 / ▶ : 이어 읽기 */
+  /* ▶ : 지구의 역사에서는 불덩이 바다부터 오늘날까지 전체 연속 재생,
+         다른 탭에서는 전체 연속 읽어주기 / ⏸ : 일시정지 */
   els.auto.addEventListener('click', function(){
+    if (S.mode === 'earth'){ bigToggle(); return; }
     if (!S.play.on) rdStart();
     else if (S.play.paused) rdResume();
     else rdPause();
   });
   els.read.addEventListener('click', function(){
+    if (S.big.on) bigStop();
     if (S.play.on || S.speaking){ rdStop(); sCancel(); return; }
     readOnce();
   });
-  if (els.rsStop) els.rsStop.addEventListener('click', function(){ rdStop(); });
+  if (els.rsStop) els.rsStop.addEventListener('click', function(){
+    if (S.mode === 'earth' && S.big.on) bigStop(); else rdStop();
+  });
 
   els.siteBack.addEventListener('click', function(){
     hideSite();
@@ -11844,6 +12298,7 @@ var PhotoBox = (function(){
   }
 
   els.impactPlay.addEventListener('click', function(){
+    if (S.big.on) bigStop();
     var an = App.animInfo();
     if (!an) return;
     if (an.playing){
@@ -11904,8 +12359,15 @@ var PhotoBox = (function(){
       applyTime(TM.t);
     } else if (TM.playing){
       TM.t -= dt*9*TM.speed;
-      if (TM.t <= 0){ TM.t = 0; TM.playing = false; }
+      if (TM.t <= 0){
+        TM.t = 0; TM.playing = false;
+        if (S.big.on){ S.big.on = false; S.big.paused = false; syncAuto(); }
+      }
       applyTime(TM.t);
+    }
+    if (S.big.on && S.big.phase === 'impact' && !S.big.paused){
+      var anB = App.animInfo();
+      if (anB && !anB.playing && anB.stage >= (anB.stages ? anB.stages.length - 1 : 0)) bigImpactDone();
     }
     if (SEC.on && section){
       section.draw(App.timeOn() ? TM.t : 540, now);
