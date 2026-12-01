@@ -10321,43 +10321,57 @@ var App = (function(){
     if (!SECM || st.mode !== 'earth' || window.NOMARK) return;
     var t = PT.on ? PT.t : 540;
     var ll = secMarkLL(t);
-    var p = project(ll[0], ll[1], false);
-    var MINT = [126, 224, 192];
+    var pp = project(ll[0], ll[1], false);
     var mt = performance.now()*0.001;
-    var behind = !(p.z > 0.05);
+    /* 지구 뒤쪽이거나 화면 밖으로 나가면 가장자리에 방향 표시를 남긴다 */
+    var behind = !(pp.z > 0.05);
+    var insX = 18, insTop = 44, insBot = 16;
+    var offView = (pp.x < stageRect.left + insX || pp.x > stageRect.left + stageRect.width - insX ||
+                   pp.y < stageRect.top + insTop || pp.y > stageRect.top + stageRect.height - insBot);
+    var edge = behind || offView;
+    var px = pp.x, py = pp.y, ux = 0, uy = 0;
+    if (edge){
+      var sx = stageRect.left + stageRect.width/2, sy = stageRect.top + stageRect.height/2;
+      var dx = pp.x - sx, dy = pp.y - sy, dl = Math.hypot(dx, dy) || 1;
+      ux = dx/dl; uy = dy/dl;
+      var hw = Math.max(40, stageRect.width/2 - insX);
+      var hh = Math.max(30, Math.min(sy - (stageRect.top + insTop), stageRect.top + stageRect.height - insBot - sy));
+      var kk = Math.min(hw/(Math.abs(ux) || 1e-6), hh/(Math.abs(uy) || 1e-6));
+      px = sx + ux*kk; py = sy + uy*kk;
+    }
     var fs = clamp(11 + Math.log2(Math.max(1, st.zoom))*1.2, 11, 15);
-    var label = (SECM.em || '⛰️') + ' ' + (SECM.name || '') + (behind ? ' · 지구 뒤쪽' : ' · 단면 위치');
+    var tail = behind ? ' · 지구 뒤쪽' : (offView ? ' · 화면 밖' : ' · 단면 위치');
+    var label = (SECM.em || '⛰️') + ' ' + (SECM.name || '') + tail;
     ctx.save();
     ctx.font = '800 ' + fs.toFixed(1) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
     var lw = ctx.measureText(label).width;
     var lh = fs + 9;
-    var r = behind ? 5 : 6.4;
-    var ux = 0, uy = 0;
-    if (behind){
-      var dx = p.x - cx, dy = p.y - cy, dl = Math.hypot(dx, dy) || 1;
-      ux = dx/dl; uy = dy/dl;
-    } else {
-      ctx.beginPath(); ctx.arc(p.x, p.y, r*(1.85 + 0.26*Math.sin(mt*2.6)), 0, TAU);
+    var r = edge ? 5 : 6.4;
+    if (!edge){
+      ctx.beginPath(); ctx.arc(px, py, r*(1.85 + 0.26*Math.sin(mt*2.6)), 0, TAU);
       ctx.strokeStyle = 'rgba(126,224,192,.42)'; ctx.lineWidth = 2; ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(p.x, p.y, r*1.6, 0, TAU);
+    ctx.beginPath(); ctx.arc(px, py, r*1.6, 0, TAU);
     ctx.fillStyle = 'rgba(4,10,18,.72)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.beginPath(); ctx.arc(px, py, r, 0, TAU);
     ctx.fillStyle = 'rgb(126,224,192)'; ctx.fill();
     ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.stroke();
-    if (behind){
-      /* 지구 뒤쪽: 가장자리에서 바깥을 가리키는 화살표 */
+    if (edge){
+      /* 그 자리가 있는 쪽을 가리키는 화살표 */
       ctx.beginPath();
-      ctx.moveTo(p.x + ux*r*1.9, p.y + uy*r*1.9);
-      ctx.lineTo(p.x + ux*r*3.4 - uy*r*0.9, p.y + uy*r*3.4 + ux*r*0.9);
-      ctx.lineTo(p.x + ux*r*3.4 + uy*r*0.9, p.y + uy*r*3.4 - ux*r*0.9);
+      ctx.moveTo(px + ux*r*1.9, py + uy*r*1.9);
+      ctx.lineTo(px + ux*r*3.4 - uy*r*0.9, py + uy*r*3.4 + ux*r*0.9);
+      ctx.lineTo(px + ux*r*3.4 + uy*r*0.9, py + uy*r*3.4 - ux*r*0.9);
       ctx.closePath(); ctx.fillStyle = 'rgba(126,224,192,.9)'; ctx.fill();
     }
     /* 이름표 자리 — 핀 이름표·조작 버튼을 가리지 않게 여러 자리를 살핀다 */
     var cands = [];
-    if (behind){
-      /* 지구 뒤쪽이면 가장자리 안쪽으로 붙인다 */
-      [r*3.0, r*4.6, r*6.4].forEach(function(dd){ cands.push({ dx:-ux*dd, dy:-uy*dd, al:'c' }); });
+    if (edge){
+      [r*3.0, r*4.6, r*6.4, r*8.4].forEach(function(dd){
+        [1, -1].forEach(function(sg){
+          cands.push({ dx:-ux*dd - uy*dd*sg*0.6, dy:-uy*dd + ux*dd*sg*0.6, al:'c' });
+        });
+      });
     }
     [r*2.4, r*3.6, r*5.2, r*7.2].forEach(function(dd){
       [[0,1,'c'],[0,-1,'c'],[1,0,'l'],[-1,0,'r'],[0.75,0.75,'c'],[-0.75,0.75,'c'],
@@ -10366,24 +10380,38 @@ var App = (function(){
       });
     });
     function boxOf(c){
-      var bx = c.al === 'c' ? p.x + c.dx - lw/2 : (c.al === 'l' ? p.x + c.dx : p.x + c.dx - lw);
-      return { x:bx, y:p.y + c.dy - lh/2, w:lw + 16, h:lh };
+      var bx = c.al === 'c' ? px + c.dx - lw/2 : (c.al === 'l' ? px + c.dx : px + c.dx - lw);
+      return { x:bx, y:py + c.dy - lh/2, w:lw + 16, h:lh };
     }
-    var box = null;
+    var box = null, best = null, bestScore = 1e9;
     for (var i=0;i<cands.length;i++){
       var b = boxOf(cands[i]);
       if (secBoxFree(b)) { box = b; box.free = true; break; }
+      var sc = 0;
+      if (uiGuard && !(b.x > uiGuard.right || b.x + b.w < uiGuard.left ||
+                       b.y > uiGuard.bottom || b.y + b.h < uiGuard.top)) sc += 6;
+      for (var j=0;j<secBoxes.length;j++){
+        var q = secBoxes[j];
+        if (!(b.x > q.x + q.w || b.x + b.w < q.x || b.y > q.y + q.h || b.y + b.h < q.y)) sc += 1;
+      }
+      if (b.x < stageRect.left + 4 || b.x + b.w > stageRect.left + stageRect.width - 4) sc += 3;
+      if (b.y < stageRect.top + 34 || b.y + b.h > stageRect.top + stageRect.height - 6) sc += 3;
+      if (sc < bestScore){ bestScore = sc; best = b; }
     }
     if (!box){
-      var b0 = boxOf(cands[0]);
+      var b0 = best || boxOf(cands[0]);
+      if (bestScore > 0){
+        /* 화면 어수선한 가장자리라면 왼쪽 빈 자리에 둔다 */
+        b0 = { x:stageRect.left + 10, y:clamp(py - lh/2, stageRect.top + 34, stageRect.top + stageRect.height - lh - 6), w:lw + 16, h:lh };
+      }
       box = { x:clamp(b0.x, stageRect.left + 4, stageRect.left + stageRect.width - lw - 20),
               y:clamp(b0.y, stageRect.top + 34, stageRect.top + stageRect.height - lh - 6),
               w:lw + 16, h:lh };
     }
     /* 지시선 */
-    var ax = clamp(p.x, box.x, box.x + box.w), ay = clamp(p.y, box.y, box.y + box.h);
-    if (Math.hypot(ax - p.x, ay - p.y) > r*1.6){
-      ctx.beginPath(); ctx.moveTo(p.x + ux*r*2.2, p.y + uy*r*2.2); ctx.lineTo(ax, ay);
+    var ax = clamp(px, box.x, box.x + box.w), ay = clamp(py, box.y, box.y + box.h);
+    if (Math.hypot(ax - px, ay - py) > r*1.6){
+      ctx.beginPath(); ctx.moveTo(px + ux*r*2.2, py + uy*r*2.2); ctx.lineTo(ax, ay);
       ctx.strokeStyle = 'rgba(126,224,192,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
     }
     ctx.beginPath();
@@ -10393,7 +10421,7 @@ var App = (function(){
     ctx.fillStyle = '#062018'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = '800 ' + fs.toFixed(1) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
     ctx.fillText(label, box.x + 8, box.y + box.h/2 + .5);
-    secLabelBox = { x:box.x, y:box.y, w:box.w, h:box.h, free:box.free || false };
+    secLabelBox = { x:box.x, y:box.y, w:box.w, h:box.h, free:box.free || false, edge:edge };
     ctx.restore();
   }
 
@@ -10933,6 +10961,15 @@ var App = (function(){
       return Plate.moveLL(ids[i], s.lat, s.lon, 0, PT.t);
     },
     focus: function(lat, lon, zoom){ focusOn(lat, lon, zoom); },
+    /* 줌은 그대로 두고 화면 중심만 그 자리로 (단면 위치 따라가기) */
+    centerOn: function(lat, lon){
+      if (lat === null || lon === null || lat === undefined) return;
+      st.tLat = clamp(lat, -84, 84);
+      var target = lon;
+      while (target - st.lon > 180) target -= 360;
+      while (target - st.lon < -180) target += 360;
+      st.tLon = target;
+    },
     /* ---------- 땅속 단면 위치 마커 ---------- */
     setSecMark: function(m){ SECM = m || null; },
     secMark: function(){ return SECM; },
@@ -11418,6 +11455,15 @@ var PhotoBox = (function(){
     }
     updateYearBadge();
     syncTimeUI();
+    followSecMark();
+  }
+  /* 단면 지역을 보고 있는 동안에는 지구본이 그 자리를 계속 보여 준다 */
+  function followSecMark(){
+    if (!SEC.on || !window.App || !App.secMarkLL || !App.centerOn) return;
+    var st = App.state || {};
+    if (st.dragging || st.pinching) return;
+    var ll = App.secMarkLL(App.timeOn() ? TM.t : 540);
+    if (ll) App.centerOn(ll[0], ll[1]);
   }
   function pauseTime(){
     TM.playing = false;
@@ -11487,6 +11533,7 @@ var PhotoBox = (function(){
     updateYearBadge();
     syncTimeUI();
     markEvents();
+    followSecMark();
   }
   function goEvent(ev){
     if (S.mode !== 'earth') selectMode('earth', STORY);
@@ -12598,6 +12645,7 @@ var PhotoBox = (function(){
       } else {
         App.setTime(null);
       }
+      followSecMark();
     }
     var hist = (S.mode === 'korea' || S.mode === 'world');
     App.setStep(S.mode, i, { keepCamera: !!keepCamera && !hist, noCam: !!noCam && !hist,
@@ -12688,6 +12736,7 @@ var PhotoBox = (function(){
     if (bi !== S.idx) quietCard(bi);
     updateYearBadge();
     syncTimeUI();
+    followSecMark();
   });
 
   /* 판 경계 토글 */
