@@ -284,16 +284,18 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   margin:2px 8px 10px 0;border-radius:18px;background:var(--panel);border:1px solid var(--line);
   box-shadow:0 14px 38px rgba(0,0,0,.4);backdrop-filter:blur(14px);overflow:hidden}
 #sectionPanel.show{display:flex}
-.sec-head{display:flex;align-items:center;gap:6px;padding:6px 7px 6px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
-.sec-title{font-size:12px;font-weight:900;color:#ffe7b0;letter-spacing:-.01em;white-space:nowrap}
-.sec-tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0}
-.sec-tabs::-webkit-scrollbar{display:none}
-.sec-tabs button{min-height:26px;padding:0 5px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(16,23,40,.7);color:var(--dim);font-size:9.5px;font-weight:800;white-space:nowrap;flex:0 0 auto;letter-spacing:-.03em}
+/* 헤더는 두 줄: 첫 줄에 타이틀 + 닫기, 둘째 줄에 지역 칩 3×2 (가로 스크롤 없음) */
+.sec-head{display:flex;flex-direction:column;gap:8px;padding:9px 10px 9px 12px;
+  border-bottom:1px solid var(--line);flex:0 0 auto}
+.sec-top{display:flex;align-items:center;gap:8px;min-height:24px}
+.sec-title{font-size:13px;font-weight:900;color:#ffe7b0;letter-spacing:-.01em;white-space:nowrap}
+.sec-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sec-tabs button{min-height:32px;padding:0 6px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(16,23,40,.7);color:var(--dim);font-size:11.5px;font-weight:800;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;transition:background .15s,color .15s,border-color .15s}
 .sec-tabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#241000}
-@media (max-width:470px){ .sec-title{display:none} .sec-tabs{gap:1px} .sec-head{padding-right:5px} }
-#secClose{width:24px;height:24px;border-radius:50%;color:var(--dim);font-size:12px;flex:0 0 auto;
-  display:grid;place-items:center}
+#secClose{width:26px;height:26px;border-radius:50%;margin-left:auto;color:var(--dim);font-size:13px;
+  flex:0 0 auto;display:grid;place-items:center;background:rgba(16,23,40,.55);border:1px solid var(--line)}
 .sec-body{position:relative;flex:1 1 auto;min-height:0}
 #section{display:block;width:100%;height:100%}
 .sec-terms{display:flex;gap:4px;padding:5px 8px 3px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
@@ -303,11 +305,11 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
   background:rgba(126,224,192,.10);color:#c9f4e6;font-size:11px;font-weight:800;white-space:nowrap}
 .sec-terms button.on{background:var(--mint);border-color:var(--mint);color:#062018}
 /* 4단계 칩 — 칠채단샤·석림처럼 과정을 따라가는 단면에 쓴다 */
-.sec-steps{display:flex;gap:4px;padding:5px 8px 3px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
-.sec-steps::-webkit-scrollbar{display:none}
+.sec-steps{display:flex;flex-wrap:wrap;gap:6px;padding:9px 11px 11px;overflow:visible;flex:0 0 auto;
+  border-top:1px solid rgba(148,182,255,.10)}
 .sec-steps[hidden]{display:none}
-.sec-steps button{min-height:26px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,212,121,.34);
-  background:rgba(255,212,121,.10);color:#ffe7b0;font-size:11px;font-weight:800;white-space:nowrap;flex:0 0 auto}
+.sec-steps button{min-height:30px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,212,121,.34);
+  background:rgba(255,212,121,.10);color:#ffe7b0;font-size:11.5px;font-weight:800;white-space:nowrap;flex:0 0 auto}
 .sec-steps button b{font-weight:900;margin-right:3px;color:#ffd479}
 .sec-steps button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#241000}
 .sec-steps button[aria-pressed="true"] b{color:#7a3c00}
@@ -344,8 +346,10 @@ input[type="range"]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;b
 main.dual #sectionPanel{display:flex}
 @media (min-width:901px) and (orientation:landscape){
   main.dual #stage{flex:1 1 auto}
-  main.dual #sectionPanel{flex:0 0 30%;min-width:210px;max-width:360px}
+  main.dual #sectionPanel{flex:0 0 clamp(320px,35vw,540px);align-self:flex-start}
   main.dual #card{width:min(330px,31vw);flex:0 0 auto}
+  /* 넓은 화면에서는 단면 그림 아래 단계 칩이 한 줄에 다 들어간다 */
+  main.dual .sec-steps{justify-content:flex-start}
   main.dual #card .card-scroll{padding:13px 14px 10px}
   main.dual #cardTitle{font-size:19px}
   main.dual #cardText{font-size:14px}
@@ -356,6 +360,18 @@ main.dual #sectionPanel{display:flex}
   main.dual #sectionPanel{flex:0 0 34vh;height:34vh;margin:0 8px 6px}
   main.dual #stage{flex:1 1 auto;min-height:30vh}
   main.dual #card.site{max-height:34%}
+  /* 폰에서는 지금처럼 한 줄 헤더 (타이틀 줄을 펼치지 않고 ✕는 칩 줄 끝에 둔다) */
+  .sec-head{flex-direction:row;align-items:center;gap:4px;padding:6px 6px 6px 9px}
+  .sec-top{display:contents}
+  .sec-title{display:none}
+  .sec-tabs{display:flex;flex-wrap:nowrap;gap:2px;min-width:0;flex:1 1 auto;overflow-x:auto;
+    scrollbar-width:none;order:1}
+  .sec-tabs::-webkit-scrollbar{display:none}
+  .sec-tabs button{flex:0 0 auto;min-height:26px;padding:0 5px;border-radius:999px;font-size:9.5px;letter-spacing:-.03em}
+  #secClose{order:2;width:24px;height:24px;font-size:12px;background:transparent;border:0}
+  .sec-steps{flex-wrap:nowrap;gap:3px;padding:5px 7px 4px;overflow-x:auto;scrollbar-width:none;border-top:0}
+  .sec-steps::-webkit-scrollbar{display:none}
+  .sec-steps button{min-height:26px;padding:0 8px;font-size:11px}
 }
 
 /* ---------- responsive ---------- */
@@ -467,6 +483,9 @@ body.lb-open{overflow:hidden}
   .chips{display:none}
   main{flex-direction:row;padding:0 0 0 4px}
   #stage{flex:1 1 auto;min-height:0}
+  /* 가로로 눕힌 폰에서도 단면 칸이 짜부라들지 않게 */
+  main.dual #sectionPanel{flex:0 0 min(46vw,360px);height:auto;align-self:stretch;margin:2px 8px 8px 0}
+  main.dual #stage{flex:1 1 auto;min-height:0}
   #card{flex:0 0 min(48vw,380px);width:min(48vw,380px);max-height:calc(100% - 6px);
     margin:2px 10px 8px 4px;align-self:flex-start}
   #card.site{max-height:calc(100% - 6px)}
@@ -531,7 +550,10 @@ body.lb-open{overflow:hidden}
 
   <section id="sectionPanel" hidden aria-label="지질 단면도">
     <div class="sec-head">
-      <span class="sec-title">⛰️ 땅속 단면</span>
+      <div class="sec-top">
+        <span class="sec-title">⛰️ 땅속 단면</span>
+        <button id="secClose" type="button" aria-label="단면 닫기">✕</button>
+      </div>
       <div class="sec-tabs" id="secTabs" role="tablist" aria-label="단면 지역 고르기">
         <button role="tab" data-sec="himalaya" aria-selected="true">🏔️히말라야</button>
         <button role="tab" data-sec="japan" aria-selected="false">🌋일본해구</button>
@@ -540,7 +562,6 @@ body.lb-open{overflow:hidden}
         <button role="tab" data-sec="danxia" aria-selected="false">🌈칠채단샤</button>
         <button role="tab" data-sec="shilin" aria-selected="false">🪨석림</button>
       </div>
-      <button id="secClose" type="button" aria-label="단면 닫기">✕</button>
     </div>
     <div class="sec-body">
       <canvas id="section"></canvas>
@@ -5921,31 +5942,31 @@ var Plate = (function(){
    stages는 앞에서부터 뒤로(오래된 때 → 오늘) 내려가는 t를 가진다. */
 window.SEC_REGIONS = [
   { k:'himalaya', em:'🏔️', name:'히말라야', full:'히말라야 · 티베트',
-    lat:28.2, lon:86.6, zoom:1.35,
+    lat:28.2, lon:86.6, zoom:1.35, plate:501,
     stages:[ {t:60, lab:'인도판 북상', ac:'인도판이 1년에 몇 cm씩 북쪽으로 달려와 테티스해를 좁혀요.'},
              {t:45, lab:'대륙 충돌', ac:'인도판이 유라시아판과 쿵 부딪혀 두 땅이 한 덩어리가 돼요.'},
              {t:18, lab:'지각 압축·융기', ac:'두꺼워진 지각이 솟아오르고 암석층이 물결처럼 접혀요.'},
              {t:0,  lab:'히말라야·티베트', ac:'세상에서 가장 높은 산맥과 넓은 고원이 지금도 조금씩 자라고 있어요.'} ] },
   { k:'japan', em:'🌋', name:'일본 해구', full:'일본 해구 · 환태평양 섭입대',
-    lat:37.0, lon:143.0, zoom:1.55,
+    lat:37.0, lon:143.0, zoom:1.55, plate:601,
     stages:[ {t:40, lab:'바다판이 들어감'}, {t:15, lab:'동해가 갈라짐'},
              {t:6,  lab:'동해가 넓어짐'}, {t:0,  lab:'오늘날'} ] },
   { k:'ridge', em:'🌊', name:'대서양 해령', full:'대서양 중앙 해령',
-    lat:6.0, lon:-30.0, zoom:1.12,
+    lat:6.0, lon:-30.0, zoom:1.12, plate:301,
     stages:[ {t:180, lab:'판게아가 갈라짐'}, {t:120, lab:'바다가 열림'},
              {t:60,  lab:'넓어지는 중'}, {t:0,   lab:'오늘날'} ] },
   { k:'andes', em:'⛰️', name:'안데스', full:'안데스 산맥',
-    lat:-18.5, lon:-69.2, zoom:1.55,
+    lat:-18.5, lon:-69.2, zoom:1.55, plate:201,
     stages:[ {t:45, lab:'바다판이 들어감'}, {t:20, lab:'습곡·충상'},
              {t:6,  lab:'빠르게 솟음'}, {t:0,  lab:'오늘날'} ] },
   { k:'danxia', em:'🌈', name:'칠채단샤', full:'장예 칠채단샤',
-    lat:38.92, lon:100.13, zoom:2.5,
+    lat:38.92, lon:100.13, zoom:2.5, plate:451,
     stages:[ {t:70, n:'①', lab:'호수에 쌓임', ac:'호수와 강바닥에 붉은 모래와 진흙이 층층이 쌓여요.'},
              {t:20, n:'②', lab:'융기·기울기', ac:'히말라야가 솟을 때의 힘으로 지층이 위로 솟고 비스듬히 기울어요.'},
              {t:6,  n:'③', lab:'깎여 드러남', ac:'비와 바람이 무른 층부터 깎아 내며 알록달록한 줄무늬를 드러내요.'},
              {t:0,  n:'④', lab:'무지개 산', ac:'단단한 층은 볼록하게, 무른 층은 골짜기로 남아 줄무늬 언덕이 되었어요.'} ] },
   { k:'shilin', em:'🪨', name:'석림', full:'윈난 석림',
-    lat:24.81, lon:103.32, zoom:2.5,
+    lat:24.81, lon:103.32, zoom:2.5, plate:6024,
     stages:[ {t:255, n:'①', lab:'바다에 쌓임', ac:'따뜻한 얕은 바다에서 산호와 조개가 쌓여 두꺼운 석회암이 돼요.'},
              {t:200, n:'②', lab:'솟아서 육지', ac:'땅이 융기해 바다가 물러가고 석회암이 땅 위로 드러나요.'},
              {t:25,  n:'③', lab:'빗물이 녹임', ac:'빗물이 갈라진 틈을 오래 녹여 골이 깊어져요(카르스트).'},
@@ -8135,9 +8156,12 @@ var App = (function(){
     measure();
     buildStars();
   }
+  var gctrlEl = null, uiGuard = null;
   function measure(){
     var r = stage.getBoundingClientRect();
     stageRect = { left:r.left, top:r.top, width:r.width, height:r.height };
+    if (!gctrlEl) gctrlEl = document.querySelector('.gctrl');
+    if (gctrlEl) uiGuard = gctrlEl.getBoundingClientRect();
   }
 
   function buildStars(){
@@ -10250,6 +10274,8 @@ var App = (function(){
       if (box){ placed.push(box); if (label) labelN++; }
       hit.push({ x:o.p.x, y:o.p.y, r:Math.max(22, Math.min(R0*0.05, 30)), site:o.s, idx:o.idx });
     });
+    /* 단면 위치 마커의 이름표가 피할 자리 (핀 점·이름표) */
+    secBoxes = placed.concat(dotBoxes);
     if (st.sel){
       var sc0 = liveCoord(st.sel);
       var qs = project(sc0.lat, sc0.lon, true);
@@ -10262,6 +10288,112 @@ var App = (function(){
         ctx.strokeStyle = 'rgba(255,212,121,.26)'; ctx.lineWidth = 6; ctx.stroke();
       }
     }
+    ctx.restore();
+  }
+
+  /* =====================================================================
+     땅속 단면 위치 — 모든 시대에서 같은 자리를 따라가는 강조 마커
+     단면도(⛰️)에서 고른 지역의 오늘 좌표를, 그 땅을 실은 판의 사원수로
+     그 시대 자리로 돌려 찍는다. 지형 핀이 없는 시대에도 계속 남는다.
+     ===================================================================== */
+  var SECM = null, secBoxes = [], secLabelBox = null;
+  function secMarkLL(t){
+    if (!SECM) return null;
+    if (SECM.plate != null && typeof Plate !== 'undefined' && Plate.hasPlate && Plate.hasPlate(SECM.plate)){
+      var tc = t < 0 ? 0 : (t > 540 ? 540 : t);
+      var ll = Plate.rotateLL(SECM.plate, SECM.lat, SECM.lon, tc);
+      if (isFinite(ll[0]) && isFinite(ll[1])) return ll;
+    }
+    return [SECM.lat, SECM.lon];
+  }
+  function secBoxFree(b){
+    if (b.x < stageRect.left + 4 || b.x + b.w > stageRect.left + stageRect.width - 4) return false;
+    if (b.y < stageRect.top + 34 || b.y + b.h > stageRect.top + stageRect.height - 6) return false;
+    if (uiGuard && !(b.x > uiGuard.right + 10 || b.x + b.w < uiGuard.left - 10 ||
+                     b.y > uiGuard.bottom + 10 || b.y + b.h < uiGuard.top - 10)) return false;
+    for (var i=0;i<secBoxes.length;i++){
+      var q = secBoxes[i];
+      if (!(b.x > q.x + q.w || b.x + b.w < q.x || b.y > q.y + q.h || b.y + b.h < q.y)) return false;
+    }
+    return true;
+  }
+  function drawSecMark(){
+    if (!SECM || st.mode !== 'earth' || window.NOMARK) return;
+    var t = PT.on ? PT.t : 540;
+    var ll = secMarkLL(t);
+    var p = project(ll[0], ll[1], false);
+    var MINT = [126, 224, 192];
+    var mt = performance.now()*0.001;
+    var behind = !(p.z > 0.05);
+    var fs = clamp(11 + Math.log2(Math.max(1, st.zoom))*1.2, 11, 15);
+    var label = (SECM.em || '⛰️') + ' ' + (SECM.name || '') + (behind ? ' · 지구 뒤쪽' : ' · 단면 위치');
+    ctx.save();
+    ctx.font = '800 ' + fs.toFixed(1) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    var lw = ctx.measureText(label).width;
+    var lh = fs + 9;
+    var r = behind ? 5 : 6.4;
+    var ux = 0, uy = 0;
+    if (behind){
+      var dx = p.x - cx, dy = p.y - cy, dl = Math.hypot(dx, dy) || 1;
+      ux = dx/dl; uy = dy/dl;
+    } else {
+      ctx.beginPath(); ctx.arc(p.x, p.y, r*(1.85 + 0.26*Math.sin(mt*2.6)), 0, TAU);
+      ctx.strokeStyle = 'rgba(126,224,192,.42)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(p.x, p.y, r*1.6, 0, TAU);
+    ctx.fillStyle = 'rgba(4,10,18,.72)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.fillStyle = 'rgb(126,224,192)'; ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.stroke();
+    if (behind){
+      /* 지구 뒤쪽: 가장자리에서 바깥을 가리키는 화살표 */
+      ctx.beginPath();
+      ctx.moveTo(p.x + ux*r*1.9, p.y + uy*r*1.9);
+      ctx.lineTo(p.x + ux*r*3.4 - uy*r*0.9, p.y + uy*r*3.4 + ux*r*0.9);
+      ctx.lineTo(p.x + ux*r*3.4 + uy*r*0.9, p.y + uy*r*3.4 - ux*r*0.9);
+      ctx.closePath(); ctx.fillStyle = 'rgba(126,224,192,.9)'; ctx.fill();
+    }
+    /* 이름표 자리 — 핀 이름표·조작 버튼을 가리지 않게 여러 자리를 살핀다 */
+    var cands = [];
+    if (behind){
+      /* 지구 뒤쪽이면 가장자리 안쪽으로 붙인다 */
+      [r*3.0, r*4.6, r*6.4].forEach(function(dd){ cands.push({ dx:-ux*dd, dy:-uy*dd, al:'c' }); });
+    }
+    [r*2.4, r*3.6, r*5.2, r*7.2].forEach(function(dd){
+      [[0,1,'c'],[0,-1,'c'],[1,0,'l'],[-1,0,'r'],[0.75,0.75,'c'],[-0.75,0.75,'c'],
+       [0.75,-0.75,'c'],[-0.75,-0.75,'c'],[1,0.7,'l'],[-1,0.7,'r']].forEach(function(d){
+        cands.push({ dx:d[0]*dd, dy:d[1]*dd, al:d[2] });
+      });
+    });
+    function boxOf(c){
+      var bx = c.al === 'c' ? p.x + c.dx - lw/2 : (c.al === 'l' ? p.x + c.dx : p.x + c.dx - lw);
+      return { x:bx, y:p.y + c.dy - lh/2, w:lw + 16, h:lh };
+    }
+    var box = null;
+    for (var i=0;i<cands.length;i++){
+      var b = boxOf(cands[i]);
+      if (secBoxFree(b)) { box = b; box.free = true; break; }
+    }
+    if (!box){
+      var b0 = boxOf(cands[0]);
+      box = { x:clamp(b0.x, stageRect.left + 4, stageRect.left + stageRect.width - lw - 20),
+              y:clamp(b0.y, stageRect.top + 34, stageRect.top + stageRect.height - lh - 6),
+              w:lw + 16, h:lh };
+    }
+    /* 지시선 */
+    var ax = clamp(p.x, box.x, box.x + box.w), ay = clamp(p.y, box.y, box.y + box.h);
+    if (Math.hypot(ax - p.x, ay - p.y) > r*1.6){
+      ctx.beginPath(); ctx.moveTo(p.x + ux*r*2.2, p.y + uy*r*2.2); ctx.lineTo(ax, ay);
+      ctx.strokeStyle = 'rgba(126,224,192,.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    ctx.beginPath();
+    if (ctx.roundRect){ ctx.roundRect(box.x, box.y, box.w, box.h, 9); } else ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.fillStyle = 'rgba(126,224,192,.96)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#062018'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '800 ' + fs.toFixed(1) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.fillText(label, box.x + 8, box.y + box.h/2 + .5);
+    secLabelBox = { x:box.x, y:box.y, w:box.w, h:box.h, free:box.free || false };
     ctx.restore();
   }
 
@@ -10592,6 +10724,7 @@ var App = (function(){
 
     // 핀과 이름표는 다른 것에 가리지 않고, 지구 가장자리에서 잘리지도 않도록 맨 위에 그립니다
     drawMarkers();
+    drawSecMark();
     drawRouteCaption();
     drawHoverTag();
 
@@ -10800,6 +10933,19 @@ var App = (function(){
       return Plate.moveLL(ids[i], s.lat, s.lon, 0, PT.t);
     },
     focus: function(lat, lon, zoom){ focusOn(lat, lon, zoom); },
+    /* ---------- 땅속 단면 위치 마커 ---------- */
+    setSecMark: function(m){ SECM = m || null; },
+    secMark: function(){ return SECM; },
+    secMarkLL: function(t){ return secMarkLL(t === undefined ? (PT.on ? PT.t : 540) : t); },
+    secMarkScreen: function(){
+      if (!SECM) return null;
+      var t = PT.on ? PT.t : 540;
+      var ll = secMarkLL(t);
+      var p = project(ll[0], ll[1], false);
+      return { t:+t.toFixed(2), lat:+ll[0].toFixed(2), lon:+ll[1].toFixed(2),
+               x:Math.round(p.x), y:Math.round(p.y), z:+p.z.toFixed(3), behind:!(p.z > 0.05),
+               box: secLabelBox };
+    },
     setSel: function(site){ st.sel = site || null; st.hover = null; },
     restoreCam: function(){
       var m = MODES[st.mode], step = m.steps[st.idx];
@@ -11430,16 +11576,55 @@ var PhotoBox = (function(){
     var main = document.querySelector('main');
     if (main) main.classList.toggle('dual', !!on);
     if (on){
+      fitSecPanel();
+      syncSecMark();
       requestAnimationFrame(function(){
         if (!section) return;
+        fitSecPanel();
+        syncSecMark();
         section.resize();
         section.draw(App.timeOn() ? TM.t : 540, performance.now());
       });
     } else {
       if (els.termCard) els.termCard.hidden = true;
       SEC.open = null;
+      if (els.secPanel) els.secPanel.style.height = '';
+      if (window.App && App.setSecMark) App.setSecMark(null);
       markTerms();
     }
+  }
+  /* ---------- 넓은 화면: 단면 패널 높이를 설명 카드에 맞춘다 ----------
+     칸 높이가 카드보다 커지거나 단면 그림이 세로로 길게 늘어나지 않도록,
+     카드 높이와 (폭×1.02 + 헤더·단계 칩) 중 작은 값을 쓴다. */
+  function wideDual(){
+    return !!(window.matchMedia && window.matchMedia('(min-width:901px) and (orientation:landscape)').matches);
+  }
+  function fitSecPanel(){
+    if (!els.secPanel || !SEC.on) return;
+    if (!wideDual()){ els.secPanel.style.height = ''; return; }
+    var main = document.querySelector('main');
+    var card = document.getElementById('card');
+    if (!main || !card) return;
+    var pw = els.secPanel.getBoundingClientRect().width || 380;
+    var head = document.querySelector('.sec-head'), steps = els.secSteps;
+    var chrome = (head ? head.getBoundingClientRect().height : 70) +
+                 (steps && !steps.hidden ? steps.getBoundingClientRect().height : 0) + 2;
+    var cardH = card.getBoundingClientRect().height;
+    var avail = main.getBoundingClientRect().height - 12;
+    var cap = chrome + pw*1.02;
+    var h = Math.round(Math.max(300, Math.min(cardH || avail, cap, avail)));
+    var cur = Math.round(els.secPanel.getBoundingClientRect().height);
+    if (Math.abs(cur - h) > 1){
+      els.secPanel.style.height = h + 'px';
+      if (section) section.resize();
+    }
+  }
+  /* 단면 지역을 지구본 위 마커로 잇는다 (모든 시대의 판 좌표를 따라간다) */
+  function syncSecMark(){
+    if (!window.App || !App.setSecMark) return;
+    if (!SEC.on){ App.setSecMark(null); return; }
+    var R = window.SEC_REGION_BY ? window.SEC_REGION_BY(SEC.mode) : null;
+    App.setSecMark(R ? { k:R.k, name:R.name, em:R.em, lat:R.lat, lon:R.lon, plate:R.plate } : null);
   }
   function setSecMode(m, moveCam){
     SEC.mode = m;
@@ -11448,15 +11633,19 @@ var PhotoBox = (function(){
     for (var i=0;i<btns.length;i++) btns[i].setAttribute('aria-selected', String(btns[i].dataset.sec === m));
     if (els.termCard){ els.termCard.hidden = true; SEC.open = null; markTerms(); }
     buildSecSteps();
+    syncSecMark();
     if (moveCam && window.SEC_REGION_BY){
       var R = window.SEC_REGION_BY(m);
       if (R){
-        App.focus(R.lat, R.lon, R.zoom);
+        /* 그 시대에 이 자리가 어디로 갔는지(판 회전)를 먼저 찾아 카메라를 그곳에 둡니다 */
+        var ll = (window.App && App.secMarkLL) ? App.secMarkLL(App.timeOn() ? TM.t : 540) : null;
+        App.focus(ll ? ll[0] : R.lat, ll ? ll[1] : R.lon, R.zoom);
         App.setSpin(false);
         els.spin.classList.remove('on');
         els.spin.setAttribute('aria-pressed', 'false');
       }
     }
+    fitSecPanel();
     if (section){ section.resize(); section.draw(App.timeOn() ? TM.t : 540, performance.now()); }
   }
   /* ---------- 4단계 칩 (칠채단샤·석림 같은 과정 단면) ---------- */
@@ -12631,7 +12820,22 @@ var PhotoBox = (function(){
       else if (SEC.open){ els.termCard.hidden = true; SEC.open = null; }
     });
     setSecMode('himalaya');
+    /* 설명 카드의 높이가 시대마다 달라진다 — 단면 패널 높이를 계속 맞춘다 */
+    if (window.ResizeObserver && els.card){
+      var ro = new ResizeObserver(function(){ fitSecPanel(); });
+      ro.observe(els.card);
+      ro.observe(els.secPanel);
+    }
+    window.addEventListener('resize', function(){ fitSecPanel(); });
   }
+  /* 검증용: 단면 위치 마커가 그 시대 어느 좌표·화면 어디에 있는지 */
+  window.SEC_MARK_STATE = function(){
+    var m = (window.App && App.secMark) ? App.secMark() : null;
+    if (!m) return null;
+    var s = (App.secMarkScreen ? App.secMarkScreen() : null) || {};
+    s.k = m.k; s.name = m.name; s.plate = m.plate; s.on = SEC.on;
+    return s;
+  };
   var tLast = 0;
   function timeLoop(now){
     var dt = tLast ? Math.min(0.12, (now - tLast)/1000) : 0.016;
