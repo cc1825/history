@@ -8948,29 +8948,21 @@ var App = (function(){
     }
   }
 
-  /* ---------- 신생대 전체(0~66 Ma) — 오늘의 정밀 해안선·고도를 판 회전만 적용 ----------
+  /* ---------- 신생대 0~26 Ma — 오늘의 정밀 해안선·고도를 판 회전만 적용 ----------
      Cao 고지리 지도는 이 구간에서 땅 조각이 굵어 오늘날 지도와 모양·색이 크게 달라 보인다.
-     그래서 신생대에는 오늘 지도(Natural Earth 해안선 + ETOPO1 고도) 한 겹만 판 회전해서
-     그린다. 예전처럼 20~26 Ma 사이에 판구조 엔진 그림을 반투명하게 겹쳐 넘기지 않는다 —
-     두 지도가 겹쳐 보이던 자리. 0 Ma 에서는 회전이 0 이라 오늘날 지도와 완전히 같다. */
-  var REC_END = 66;
+     그래서 26 Ma 아래는 오늘 지도(Natural Earth 해안선 + ETOPO1 고도) 한 겹만 판 회전해서
+     그린다. 예전처럼 20~26 Ma 사이에 판구조 엔진 그림을 반투명하게 겹쳐 넘기지 않는다
+     (두 지도가 포개져 보이던 자리). 0 Ma 에서는 회전이 0 이라 오늘날 지도와 같다. */
+  var REC_END = 26;
   function recentQuat(key, t){
     var RO = (typeof PALEO_ROT !== 'undefined') ? PALEO_ROT : null;
     var qt = (RO && RO.today && RO.today[key]) ? RO.today[key] : [1,0,0,0];
     var qc = (RO && RO.cenozoic && RO.cenozoic[key]) ? RO.cenozoic[key] : null;
-    var qk = (RO && RO.cretaceous && RO.cretaceous[key]) ? RO.cretaceous[key] : null;
     if (!qc) return qt;
-    /* 오늘(0) → 3000만 년 전 → 6500만 년 전, 세 지점을 잇는다 */
-    if (t <= 30){
-      var u = clamp(t / 30, 0, 1);
-      if (u <= 0.0001) return qt;
-      if (u >= 0.999) return qc;
-      return qSlerp(qt, qc, u);
-    }
-    if (!qk) return qc;
-    var v = clamp((t - 30) / 35, 0, 1);
-    if (v <= 0.0001) return qc;
-    return qSlerp(qc, qk, v);
+    var u = clamp(t / 30, 0, 1);
+    if (u <= 0.0001) return qt;
+    if (u >= 0.999) return qc;
+    return qSlerp(qt, qc, u);
   }
   function setRecentQuats(t){
     for (var i=0;i<PLATE_KEYS.length;i++){
@@ -8990,7 +8982,7 @@ var App = (function(){
       if (a0 < 0.03) return;
       var tt = PT.t;
       if (tt < REC_END){
-        /* 0~66 Ma — 오늘 지도 한 겹(판 회전) + 판 경계선만. 두 지도를 겹치지 않는다 */
+        /* 0~26 Ma — 오늘 지도 한 겹(판 회전) + 판 경계선만. 두 지도를 겹치지 않는다 */
         setRecentQuats(tt);
         ctx.save();
         ctx.lineJoin = 'round';
