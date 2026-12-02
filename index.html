@@ -663,7 +663,7 @@ body.lb-open{overflow:hidden}
     <button class="nav" id="prevBtn" aria-label="이전 시대">‹</button>
     <input type="range" id="slider" min="0" max="14" step="1" value="0" aria-label="시대 이동">
     <button class="nav" id="nextBtn" aria-label="다음 시대">›</button>
-    <button class="playmode" id="autoBtn" aria-label="자동 넘김" aria-pressed="false">▶</button>
+    <button class="playmode" id="autoBtn" aria-label="전체 연속 읽어주기" aria-pressed="false">▶</button>
   </div>
   <div class="foot-note"><span>오늘의 해안선은 Natural Earth 지도(1:50m·1:110m)를 바탕으로 했고, 옛 대륙과 바다는 실제 지질학 판구조 복원(Merdith et al. 2021 판 회전·판 경계, Cao et al. 2017 고지리)을 그대로 옮겼어요. 옛 나라 영역만 이해를 돕기 위해 단순하게 그린 개략도예요.</span><span>출처: Merdith et al. 2021 · Cao et al. 2017(CC BY 4.0) · Natural Earth · NASA·USGS·Smithsonian·한국민족문화대백과 등 공개 자료 · 사진: Wikimedia Commons(CC0·퍼블릭 도메인·CC BY)</span></div>
 </footer>
@@ -11896,21 +11896,12 @@ var PhotoBox = (function(){
   }
 
   /* =========================================================
-     ▶ 지구의 역사 전체 연속 재생
-     불덩이 바다(달의 탄생) 4단계 → 캄브리아기 → 고생대 → 판게아 →
-     쥐라기 → 백악기 끝 → 신생대 → 빙하기·인류 → 오늘날까지 끊김 없이.
-     재생 중에는 ⏸ 로 바뀌어 언제든 멈출 수 있다.
+     ▶ 하단 읽어주기 버튼 (슬라이더 옆) — 세 탭이 모두 같다
+     지금 보고 있는 장부터 읽고, 다음 장 → 다음 탭 끝까지 이어 간다.
+     읽는 중에는 ■ 로 바뀌어 언제든 멈출 수 있다.
      ========================================================= */
-  function syncAuto(){
-    if (!els.auto) return;
-    if (S.mode !== 'earth') return;
-    var on = S.big.on, paused = S.big.paused;
-    /* 재생 중에도 버튼 모양은 그대로 — 안의 하얀 세모만 하얀 네모로 바뀐다 */
-    els.auto.setAttribute('aria-pressed', String(on));
-    els.auto.textContent = (on && !paused) ? '■' : '▶';
-    els.auto.setAttribute('aria-label',
-      !on ? '지구의 역사 전체 연속 재생' : (paused ? '이어서 재생' : '재생 일시정지'));
-  }
+  var rdUiKey = '';
+  function syncAuto(){ rdSetUi(); }
   function bigStop(){
     if (!S.big.on && !S.big.paused){ syncAuto(); return; }
     S.big.on = false; S.big.paused = false; S.big.phase = 'time';
@@ -11974,14 +11965,19 @@ var PhotoBox = (function(){
   }
 
   /* ---------- 전체 연속 읽어주기 (▶) ----------
-     지금 보고 있는 장부터 → 그 탭의 끝 → 다음 탭 → 마지막 탭 끝까지 */
+     지금 보고 있는 장부터 → 그 탭의 끝 → 다음 탭 → 마지막 탭 끝까지.
+     지구의 역사 탭도 한국사·세계사 탭과 똑같은 버튼·똑같은 동작이다. */
   function rdSetUi(){
-    if (S.mode === 'earth'){ syncAuto(); return; }
+    if (!els.auto) return;
     var on = S.play.on, paused = S.play.paused;
+    var playing = (on && !paused) || S.speaking;
+    var key = (on ? (paused ? 'p' : 'r') : 'o') + (S.speaking ? 's' : '') + (playing ? '1' : '0');
+    if (key === rdUiKey) return;
+    rdUiKey = key;
     els.auto.setAttribute('aria-pressed', String(on));
-    els.auto.textContent = (on && !paused) ? '■' : '▶';
+    els.auto.textContent = playing ? '■' : '▶';
     els.auto.setAttribute('aria-label', on ? (paused ? '이어서 읽어 주기' : '읽어 주기 일시정지') : '전체 연속 읽어주기');
-    els.read.classList.toggle('playing', (on && !paused) || S.speaking);
+    els.read.classList.toggle('playing', !!playing);
   }
 
   function rdSayCurrent(){
@@ -12773,10 +12769,9 @@ var PhotoBox = (function(){
     if (tx) tx.addEventListener('click', function(){ els.termCard.hidden = true; SEC.open = null; markTerms(); });
   }
 
-  /* ▶ : 지구의 역사에서는 불덩이 바다부터 오늘날까지 전체 연속 재생,
-         다른 탭에서는 전체 연속 읽어주기 / ⏸ : 일시정지 */
+  /* ▶ : 지금 보고 있는 장부터 이어 읽기 · ■ : 멈추기
+     지구의 역사·한국사·세계사 세 탭 모두 같은 읽어주기 버튼이다 */
   els.auto.addEventListener('click', function(){
-    if (S.mode === 'earth'){ bigToggle(); return; }
     if (!S.play.on) rdStart();
     else if (S.play.paused) rdResume();
     else rdPause();
