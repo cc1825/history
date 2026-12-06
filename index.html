@@ -247,6 +247,18 @@ main{position:relative;z-index:2;flex:1;min-height:0;display:flex;padding:0 0 0 
 .pinchip.sel{background:var(--gold);border-color:var(--gold);color:#241000}
 .pinchip.sel b{color:#241000}
 
+/* 계절 고르기 (살아있는 지구 · 계절과 공전) */
+.seasonrow{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.seasonrow[hidden]{display:none}
+.seasonrow button{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,212,121,.32);
+  background:rgba(255,212,121,.08);color:#ffe7b0;font-size:13px;font-weight:800;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s,transform .12s}
+.seasonrow button:active{transform:scale(.97)}
+.seasonrow button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#241000}
+.seasonnote{font-size:12.5px;line-height:1.5;color:#cfe0f6;background:rgba(143,214,255,.08);
+  border:1px solid rgba(143,214,255,.22);border-radius:12px;padding:8px 11px;margin:0 0 10px}
+.seasonnote[hidden]{display:none}
+
 /* ---------- timeline ---------- */
 footer{position:relative;z-index:5;padding:4px 14px calc(10px + env(safe-area-inset-bottom));
   background:linear-gradient(0deg,rgba(4,6,13,.96),rgba(4,6,13,.35))}
@@ -524,8 +536,8 @@ body.lb-open{overflow:hidden}
   <nav class="modes" role="tablist" aria-label="탐험 모드">
     <button class="mode" role="tab" data-mode="earth" aria-selected="true"><span class="ico">🌍</span>지구의 역사</button>
     <span class="navsep" aria-hidden="true"></span>
-    <button class="mode hist" role="tab" data-mode="korea" aria-selected="false"><span class="ico">🏛</span>한국사</button>
     <button class="mode hist" role="tab" data-mode="world" aria-selected="false"><span class="ico">🌏</span>세계사</button>
+    <button class="mode hist" role="tab" data-mode="korea" aria-selected="false"><span class="ico">🏛</span>한국사</button>
     <span class="navsep" aria-hidden="true"></span>
     <button class="mode" role="tab" data-mode="alive" aria-selected="false"><span class="ico">🌤</span>살아있는 지구</button>
   </nav>
@@ -589,6 +601,13 @@ body.lb-open{overflow:hidden}
         <div class="evcard" id="evCard" hidden><b id="evName"></b><p id="evText"></p></div>
         <h2 id="cardTitle">제목</h2>
         <p id="cardText">설명</p>
+        <div class="seasonrow" id="seasonRow" hidden>
+          <button type="button" data-season="춘분" data-dec="0" aria-pressed="false">🌱 춘분</button>
+          <button type="button" data-season="하지" data-dec="23.4" aria-pressed="true">☀️ 하지</button>
+          <button type="button" data-season="추분" data-dec="0" aria-pressed="false">🍂 추분</button>
+          <button type="button" data-season="동지" data-dec="-23.4" aria-pressed="false">❄️ 동지</button>
+        </div>
+        <div class="seasonnote" id="seasonNote" hidden></div>
         <div id="impact">
           <div class="stepper" id="stepper"></div>
           <button class="playbtn" id="impactPlay">▶ 네 단계 이어 보기</button>
@@ -722,7 +741,7 @@ function G(o){
   var base = { seaT:[46,132,188], seaB:[4,26,52], land:[92,136,92], atm:[130,205,250],
                magma:0, ice:0, cratons:0, continents:1, clouds:.2, moon:.4,
                bands:0, night:0, drift:3, routes:0, markers:0,
-               lat:0, axis:0, atmRing:0 };
+               lat:0, axis:0, atmRing:0, tilt:0, seasons:0 };
   for (var k in o) base[k] = o[k];
   return base;
 }
@@ -751,17 +770,17 @@ var MODES = {
         stats:[{k:'자전', v:'24시간'},{k:'도는 방향', v:'서→동'},{k:'상하이-뉴욕', v:'13시간 차'}],
         legend:[{c:'#ffd479', t:'해가 비치는 낮'},{c:'#2b3f6b', t:'밤'}],
         cam:{ lat:12, lon:80, zoom:1 },
-        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:1, moon:0 }) },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, bands:0, night:1, tilt:23.4, axis:1, moon:0 }) },
 
-      /* ---------- 3. 계절과 공전 (자전축 23.5°) ---------- */
+      /* ---------- 3. 계절과 공전 (자전축 23.4°) ---------- */
       { short:'계절·공전', time:'오늘의 지구', title:'기울어진 채 돌아서 사계절이 생겨요',
-        text:'지구는 태양 둘레를 1년에 한 바퀴 돌아요. 이것을 공전이라고 해요. 지구의 자전축은 똑바로 서 있지 않고 23.5도쯤 기울어진 채로 공전해요. 그래서 계절마다 태양이 비추는 각도와 낮의 길이가 달라져요. 북반구가 태양 쪽으로 기울면 하지가 되어 낮이 가장 길고, 반대쪽으로 기울면 동지가 되어 밤이 가장 길어요. 낮과 밤의 길이가 꼭 같아지는 날이 춘분과 추분이에요. 극지방에서는 여름에 해가 지지 않는 백야, 겨울에 해가 뜨지 않는 극야가 이어져요.',
+        text:'지구는 태양 둘레를 1년에 한 바퀴 돌아요. 이것을 공전이라고 해요. 지구의 자전축은 똑바로 서 있지 않고 23.4도쯤 기울어진 채로 공전해요. 자전축이 가리키는 방향은 우주 공간에서 거의 그대로이고, 지구가 태양 둘레를 돌면서 햇빛이 비스듬히 들어오는 각도만 달라져요. 그래서 계절마다 태양이 비추는 각도와 낮의 길이가 달라져요. 북반구가 태양 쪽으로 기울면 하지가 되어 낮이 가장 길고, 반대쪽으로 기울면 동지가 되어 밤이 가장 길어요. 낮과 밤의 길이가 꼭 같아지는 날이 춘분과 추분이에요. 극지방에서는 여름에 해가 지지 않는 백야, 겨울에 해가 뜨지 않는 극야가 이어져요.',
         fact:'상하이의 하지 낮은 약 14시간, 동지 낮은 약 10시간이에요. 자전축이 기울지 않았다면 지금처럼 사계절이 없었을 거예요.',
         ask:'남반구에 사는 친구는 지금 무슨 계절일까요?',
-        stats:[{k:'자전축', v:'23.5° 기울음'},{k:'공전', v:'1년'},{k:'하지', v:'낮이 가장 길다'},{k:'동지', v:'밤이 가장 길다'}],
-        legend:[{c:'#ffd479', t:'햇빛'},{c:'#8fd6ff', t:'자전축 23.5°'},{c:'#ffffff', t:'명암 경계선'}],
+        stats:[{k:'자전축', v:'23.4° 기울음'},{k:'공전', v:'1년'},{k:'하지', v:'북극 백야'},{k:'동지', v:'북극 극야'}],
+        legend:[{c:'#ffd479', t:'햇빛'},{c:'#8fd6ff', t:'자전축 23.4°'},{c:'#ffffff', t:'명암 경계선'}],
         cam:{ lat:14, lon:60, zoom:0.98 },
-        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, night:1, axis:1, lat:1, moon:0 }) },
+        g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[90,140,96], drift:3, night:1, axis:1, lat:1, tilt:23.4, seasons:1, moon:0 }) },
 
       /* ---------- 4. 대기권과 온실효과 ---------- */
       { short:'대기권·온실', time:'오늘의 지구', title:'공기 담요가 지구를 따뜻하게 해요',
@@ -1678,7 +1697,7 @@ var HIST = [
         text:'세종 때 최윤덕이 여진을 물리치고 세운 4군의 하나예요. 압록강 상류에 성을 쌓았어요.',
         fact:'4군은 압록강 상류의 여연·자성·우예·무창이에요. 세종은 이곳에 사람들을 옮겨 살게 했어요.',
         visit:'지금은 압록강 상류에 옛 성터가 남아 있어요.' },
-      { name:'온성 (6진)', lat:42.44, lon:129.63, kind:'북방 개척', tags:['김종서','두만강'],
+      { name:'온성 (6진)', lat:42.96, lon:129.85, kind:'북방 개척', tags:['김종서','두만강'],
         text:'김종서가 두만강 가에 세운 6진의 하나예요. 오늘날 우리나라 북쪽 끝 경계가 이때 만들어졌어요.',
         visit:'지금은 두만강 건너 온성에 옛 성이 남아 있어요.',
         fact:'김종서는 "땅을 얻는 것보다 백성을 지키는 것이 먼저"라고 말했어요.' },
@@ -2430,7 +2449,9 @@ var WORLD_HIST = [
       { name:'통일신라', c:'#7ee0c0', baked:1, pts:[[[36.05,129.4],[36.05,129.56],[35.95,129.56],[35.5,129.42],[35.18,129.21],[35.1,128.51],[35.02,128.42],[34.87,128.44],[34.93,128.09],[35.02,128.04],[34.95,127.71],[34.89,127.64],[34.72,127.72],[34.69,127.63],[34.84,127.52],[34.82,127.4],[34.63,127.48],[34.46,127.32],[34.55,127.17],[34.76,127.25],[34.44,126.9],[34.51,126.75],[34.45,126.69],[34.49,126.48],[34.56,126.4],[34.68,126.39],[34.7,126.52],[34.76,126.47],[34.82,126.59],[34.82,126.42],[34.95,126.37],[35.23,126.35],[35.57,126.61],[35.65,126.49],[35.77,126.72],[35.87,126.75],[35.92,126.65],[36.01,126.69],[36.17,126.54],[36.69,126.49],[36.69,126.35],[36.92,126.37],[37.01,126.49],[36.95,126.78],[36.82,126.87],[36.94,126.98],[36.98,126.87],[37.19,126.75],[37.29,126.79],[37.6,126.63],[37.62,126.64],[37.7,126.71],[37.76,126.78],[37.78,126.85],[37.8,126.88],[37.82,126.95],[37.85,127],[37.9,127.05],[38.1,127.11],[38.15,127.15],[38.16,127.18],[38.18,127.21],[38.18,127.24],[38.19,127.28],[38.18,127.31],[38.18,127.42],[38.17,127.45],[38.17,127.48],[38.2,127.57],[38.26,127.63],[38.31,127.66],[38.34,127.67],[38.39,127.71],[38.42,127.72],[38.44,127.74],[38.45,127.77],[38.47,127.79],[38.49,127.88],[38.49,128],[38.5,128.04],[38.5,128.07],[38.53,128.15],[38.56,128.26],[38.55,128.36],[38.53,128.39],[38.51,128.44],[37.06,129.42],[36.74,129.47]],[[34.8,128.74],[34.74,128.65],[34.87,128.49],[35.01,128.72]],[[34.92,127.92],[34.88,128.04],[34.81,128.07],[34.7,127.98],[34.81,127.84]]] },
       { name:'이슬람', c:'#c9a6ff', baked:1, pts:[[[25.65,57.8],[25.79,57.33],[26.37,57.1],[26.8,57.04],[27.13,56.73],[27.2,56.36],[27.14,56.12],[26.98,55.65],[26.77,55.42],[26.79,55.29],[26.51,54.64],[26.7,54.25],[26.73,53.71],[26.94,53.45],[27.32,52.69],[27.62,52.48],[27.82,52.03],[27.86,51.59],[28.13,51.28],[28.73,51.06],[28.87,50.87],[29.06,50.88],[29.15,50.68],[29.42,50.65],[29.92,50.17],[30.2,50.07],[30.03,49.55],[30.33,49.03],[30.41,49.25],[30.47,49.22],[30.51,49],[30.04,48.83],[29.94,48.45],[30.01,47.98],[29.57,48.14],[29.62,47.97],[29.39,47.72],[29.36,48.05],[28.98,48.18],[27.9,48.81],[27.72,48.8],[27.49,49.24],[27.44,49.18],[27.18,49.41],[26.66,50.15],[26.68,50.01],[26.53,50.03],[26.31,50.21],[26.1,50.16],[26.11,50.03],[25.62,50.24],[25.42,50.46],[25.09,50.56],[24.87,50.73],[24.79,50.8],[24.89,50.85],[25.4,50.75],[25.98,51],[26.15,51.26],[25.9,51.54],[25.52,51.49],[25.05,51.61],[24.67,51.43],[24.61,51.27],[24.53,51.42],[24.34,51.31],[24.34,51.61],[24.25,51.77],[24.01,51.84],[23.97,52.12],[24.15,52.65],[24.07,53.8],[24.17,54.15],[24.28,54.4],[24.81,54.75],[25.79,55.94],[26.21,56.16],[26.35,56.41],[25.65,56.3],[25.57,56.36],[25.02,56.37],[24.47,56.64],[23.92,57.22],[23.62,58.32],[23.64,58.58],[23.52,58.77],[23.1,59.1],[22.99,58.98],[22.92,58.92],[22.86,58.85],[22.5,58.49],[22.34,58.31],[22.09,58.06],[21.93,57.87],[21.69,57.63],[21.55,57.53],[21.48,57.47],[21.4,57.42],[21.34,57.36],[21.28,57.32],[21.02,57.08],[20.85,56.91],[20.78,56.85],[20.72,56.78],[20.6,56.66],[20.5,56.54],[20.43,56.48],[20.37,56.41],[20.23,56.3],[20.18,56.25],[20.11,56.2],[19.98,56.07],[19.93,56],[19.83,55.88],[19.73,55.73],[19.56,55.52],[19.47,55.39],[19.36,55.25],[19.19,55.06],[19.13,55.01],[18.91,54.85],[18.85,54.79],[18.73,54.69],[18.55,54.48],[18.38,54.31],[18.1,54.07],[17.92,53.92],[17.56,53.68],[17.42,53.57],[17.25,53.37],[17.16,53.24],[16.98,53.03],[16.87,52.92],[16.64,52.65],[16.52,52.54],[16.47,52.48],[16.33,52.36],[16.22,52.23],[16.18,52.16],[16.13,52.1],[16.01,51.86],[15.95,51.72],[15.87,51.56],[15.77,51.4],[15.65,51.19],[15.55,51.03],[15.45,50.89],[15.32,50.67],[15.24,50.5],[15.18,50.35],[15.01,50.04],[14.96,49.97],[14.88,49.83],[14.71,49.51],[14.68,49.44],[14.69,49.38],[14.65,49.31],[14.56,49.2],[14.39,48.8],[14.36,48.71],[14.28,48.56],[14.13,48.25],[14.06,48.13],[14.05,48.1],[14.05,47.99],[13.84,47.67],[13.59,47.18],[13.47,46.79],[13.34,45.66],[13.07,45.39],[13,45.16],[12.82,45.04],[12.82,44.62],[12.67,44.36],[12.62,43.93],[12.74,43.63],[12.7,43.49],[13.27,43.23],[13.69,43.28],[14.01,43.09],[14.94,42.94],[15.13,42.86],[15.23,42.66],[15.33,42.7],[15.27,42.79],[15.33,42.8],[15.65,42.72],[16.03,42.84],[16.45,42.79],[16.74,42.7],[17.12,42.38],[17.43,42.29],[18.01,41.66],[18.68,41.23],[19.08,41.12],[19.76,40.76],[20.27,40.08],[20.39,39.73],[20.97,39.28],[21.31,39.09],[21.52,39.15],[21.88,38.99],[22.59,39.06],[23.71,38.46],[24.19,37.92],[24.29,37.54],[24.82,37.18],[24.96,37.27],[25.29,37.15],[28.03,35.18],[28.13,34.72],[28.06,34.62],[29.56,34.97],[29.27,34.74],[28.02,34.4],[27.76,34.22],[28.05,33.76],[28.57,33.25],[28.98,33.13],[29.52,32.72],[29.97,32.57],[29.93,32.47],[29.63,32.36],[29.32,32.6],[28.93,32.66],[28.21,33.2],[27.9,33.55],[27.61,33.55],[27.18,33.85],[26.65,33.96],[24.48,35.19],[23.94,35.78],[23.92,35.54],[23.78,35.5],[23.44,35.52],[22.95,35.7],[22.74,35.91],[22.63,36.23],[22.02,36.87],[21.59,36.93],[21.11,37.26],[21.04,37.26],[21.1,37.15],[20.98,37.14],[20.56,37.23],[20.12,37.19],[19.58,37.25],[18.82,37.47],[18.56,37.92],[18.25,38.2],[18.29,38.28],[18.07,38.57],[17.43,38.91],[15.92,39.3],[15.53,39.51],[15.45,39.63],[15.12,39.79],[15.47,39.86],[15.33,40.04],[15.01,40.2],[14.62,41.18],[13.98,41.66],[13.59,42.25],[13.21,42.4],[13.22,42.52],[12.86,42.8],[12.81,42.97],[12.9,43],[12.82,43.08],[12.37,43.35],[12.23,43.4],[12.44,42.8],[12.58,42.45],[12.64,42.27],[12.71,42.1],[12.77,41.92],[12.97,41.39],[13.09,41.05],[13.15,40.89],[13.22,40.73],[13.28,40.55],[13.7,39.51],[13.86,39.16],[14.07,38.66],[14.25,38.16],[14.49,37.44],[14.56,37.27],[14.68,36.91],[14.75,36.73],[14.87,36.38],[14.93,36.22],[15,36.07],[15.23,35.81],[15.52,35.57],[15.79,35.33],[16.06,35.07],[16.31,34.8],[16.57,34.54],[16.83,34.32],[16.96,34.2],[17.1,34.09],[17.38,33.85],[17.81,33.51],[18.69,32.86],[18.95,32.64],[19.08,32.51],[19.78,31.91],[20.23,31.58],[20.52,31.36],[20.66,31.24],[20.8,31.14],[21.06,30.92],[21.2,30.81],[21.62,30.45],[21.76,30.32],[21.89,30.19],[22.14,29.9],[22.38,29.6],[22.63,29.33],[23.01,28.95],[23.15,28.82],[23.41,28.54],[23.55,28.41],[23.81,28.13],[23.95,28],[24.08,27.86],[24.35,27.59],[24.96,26.92],[25.23,26.65],[25.37,26.52],[25.52,26.39],[25.96,26.03],[26.63,25.41],[26.76,25.28],[27.18,24.89],[27.31,24.75],[27.58,24.48],[27.97,24.06],[28.23,23.8],[28.9,23.17],[29.29,22.75],[29.43,22.61],[29.82,22.19],[29.95,22.06],[30.44,21.53],[30.58,21.4],[30.84,21.12],[31.12,20.86],[31.39,20.59],[31.67,20.33],[31.99,20.01],[32.03,20.03],[32.48,20.48],[32.58,20.62],[32.78,21.06],[32.8,21.42],[32.94,21.64],[32.92,22.19],[32.62,23.09],[32.33,23.11],[32.21,23.29],[32.16,23.8],[32.01,24.13],[31.98,24.88],[31.53,25.23],[31.62,25.89],[31.47,26.77],[31.1,27.97],[31.05,28.51],[30.83,29.07],[30.93,29.43],[31.23,29.93],[31.26,30.22],[31.46,30.4],[31.57,30.92],[31.42,30.56],[31.46,31],[31.6,31.08],[31.46,31.52],[31.54,31.89],[31.34,32.14],[31.48,31.89],[31.29,31.77],[31.22,32.01],[31.09,32.1],[31.2,32.28],[31.29,32.25],[31.07,32.6],[31.18,33.9],[31.3,34.18],[31.59,34.48],[31.9,34.68],[34.25,35.65],[34.55,35.98],[34.95,35.89],[35.42,35.9],[35.57,35.76],[36,35.96],[36.31,35.81],[36.66,36.19],[36.81,36.18],[36.91,36.05],[36.58,35.39],[36.82,34.7],[36.18,33.69],[36.04,32.79],[36.18,32.38],[36.54,32.02],[36.82,31.24],[36.87,30.64],[36.27,30.45],[36.31,30.23],[36.16,29.69],[36.32,29.22],[36.72,28.97],[36.68,28.82],[36.81,28.3],[36.65,28.11],[36.63,28.02],[36.75,28.08],[36.68,27.54],[36.75,27.47],[36.83,28.01],[37.03,28.24],[36.98,27.26],[37.1,27.29],[37.15,27.43],[37.16,27.54],[37.18,27.54],[37.53,28.58],[37.88,29.73],[37.96,29.96],[38.02,30.18],[38.1,30.41],[38.17,30.64],[38.65,32.02],[38.89,32.68],[39.05,33.15],[39.21,33.58],[39.36,34.05],[39.44,34.28],[39.58,34.73],[39.74,35.19],[39.91,35.64],[39.97,35.88],[39.99,36.13],[39.96,36.37],[39.92,36.6],[39.87,36.83],[39.69,37.55],[39.51,38.23],[39.23,39.16],[39.15,39.4],[38.94,40.08],[38.82,40.55],[38.72,41.02],[38.48,41.96],[38.22,42.88],[38.1,43.35],[37.96,43.8],[37.87,44.01],[37.77,44.19],[37.52,44.55],[37.28,44.94],[37.08,45.33],[36.86,45.74],[36.64,46.13],[35.78,47.44],[35.41,47.99],[35.28,48.17],[34.9,48.73],[34.55,49.3],[34.07,50.06],[33.95,50.24],[33.39,51.17],[33.08,51.74],[32.97,51.93],[32.87,52.13],[32.67,52.5],[32.47,52.9],[32.11,53.71],[31.92,54.1],[31.72,54.49],[31.41,55.07],[31.04,55.87],[30.85,56.26],[30.76,56.47],[30.57,56.86],[30.49,57.06],[30.21,57.67],[30.11,57.86],[29.98,58.01],[29.81,58.11],[29.62,58.19],[29.25,58.29],[29.07,58.35],[28.88,58.4],[28.69,58.46],[27.76,58.76],[27.59,58.82],[27.22,58.93],[27.03,59],[26.67,59.12],[26.49,59.17],[26.12,59.3],[25.76,59.41],[25.6,59.47],[25.47,59.51],[25.48,59.46],[25.42,59.05],[25.55,58.8]],[[35.29,33.94],[35.2,33.91],[34.99,34.05],[34.97,33.7],[34.75,33.41],[34.67,33.06],[34.57,33.01],[34.73,32.45],[35.08,32.3],[35.18,32.88],[35.39,32.94],[35.35,33.61],[35.66,34.56],[35.59,34.46]],[[35.26,23.59],[35.53,23.57],[35.51,23.67],[35.66,23.74],[35.56,23.79],[35.54,23.85],[35.6,24.17],[35.54,24.2],[35.5,24.11],[35.36,24.35],[35.42,24.72],[35.31,25.48],[35.35,25.73],[35.12,25.79],[35.32,26.32],[35.04,26.24],[35.02,26.17],[34.93,24.8],[35.09,24.71],[35.16,24.46]],[[26.7,55.95],[26.59,55.34],[26.66,55.3],[26.81,55.76],[26.95,55.76],[26.95,56.28],[26.92,56.19]],[[35.96,27.72],[36.17,27.72],[36.28,27.82],[36.43,28.23],[36.07,28.09],[36.05,27.97],[35.93,27.84]],[[29.78,48.35],[29.69,48.34],[29.62,48.28],[29.61,48.18],[29.8,48.08],[29.96,48.16]],[[15.7,40.14],[15.63,40.41],[15.61,39.98],[15.7,39.95],[15.68,40.07],[15.74,39.94],[15.89,39.96],[15.8,40.13]],[[26.19,50.45],[26.24,50.59],[26,50.62],[25.88,50.61],[25.81,50.57],[25.97,50.47]],[[16.75,41.95],[16.72,41.99],[16.71,42.07],[16.8,42.06],[16.71,42.17],[16.57,42.16],[16.78,41.8],[16.99,41.92]],[[25.41,36.95],[25.38,36.9],[25.6,36.53],[25.69,36.53]],[[35.48,27.23],[35.46,27.1],[35.6,27.07],[35.82,27.22],[35.63,27.16]]] }
     ],
-    paths:[ { c:'255,212,121', pts:[[34.27,108.94],[40.04,94.81],[39.65,66.96],[36,58],[33.3,44.4],[35.7,51.4],[33.6,73.0]] },
+    /* 비단길은 늘 동쪽(장안)에서 서쪽(지중해)으로 — 마지막 두 점이 동쪽으로
+       되돌아가던 오류를 지우고 지중해 연안(안티오크·콘스탄티노플)까지 잇는다. */
+    paths:[ { c:'255,212,121', label:'비단길 · 동 → 서', pts:[[34.27,108.94],[40.04,94.81],[39.65,66.96],[36,58],[33.1,44.6],[36.2,36.2],[41.0,29.0]] },
              { c:'126,224,192', pts:[[24.7,84.99],[21.5,88.0],[12,80.3],[6,80.0],[1.3,103.8],[15,109],[23,113],[30,121],[34.68,135.8]] } ],
     cam:{ lat:33, lon:76, zoom:1.2 },
     g:G({ seaT:[52,138,198], seaB:[4,26,58], land:[94,140,96], atm:[140,206,248], drift:3, continents:1 })
@@ -7735,6 +7756,13 @@ var App = (function(){
       var r = Math.hypot(x, y2) || 1;
       sx = x/r; sy = y2/r;
     }
+    /* 자전축 기울기(roll) — 지구본 전체를 화면에서 돌려 그린다.
+       핀·영역·해안선이 모두 같은 변환을 쓰므로 서로 어긋나지 않는다. */
+    if (vis.tilt > 0.01){
+      var tr = vis.tilt*D2R, ct = Math.cos(tr), stt = Math.sin(tr);
+      var rx = sx*ct - sy*stt, ry = sx*stt + sy*ct;
+      sx = rx; sy = ry;
+    }
     return { x: cx + R*sx, y: cy - R*sy, z: z2, v: z2 > 0 };
   }
 
@@ -8282,7 +8310,7 @@ var App = (function(){
     var g = step.g;
     tgt.seaT = g.seaT.slice(); tgt.seaB = g.seaB.slice();
     tgt.land = g.land.slice(); tgt.atm = g.atm.slice();
-    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','drift','meteor','markers','lat','axis','atmRing'].forEach(function(k){
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','drift','meteor','markers','lat','axis','atmRing','tilt','seasons'].forEach(function(k){
       tgt[k] = g[k] === undefined ? 0 : g[k];
     });
     if (immediate){
@@ -8624,11 +8652,12 @@ var App = (function(){
   function landViewPath(){
     var key = st.zoom.toFixed(3) + '|' + st.lat.toFixed(3) + '|' + st.lon.toFixed(3) +
               '|' + cx.toFixed(1) + '|' + cy.toFixed(1) + '|' + R.toFixed(1) +
-              '|' + stageRect.width.toFixed(0) + 'x' + stageRect.height.toFixed(0);
+              '|' + stageRect.width.toFixed(0) + 'x' + stageRect.height.toFixed(0) +
+              '|' + (st.settled ? 'f' : 'c');
     if (LAND_VIEW.key === key) return LAND_VIEW.path;
     var p = new Path2D();
     var m = camMat();
-    var polys = (st.zoom < 1.35) ? GEOC.polys : GEO.polys;
+    var polys = (st.zoom < 1.35 || ((st.mode === 'korea' || st.mode === 'world') && !st.settled)) ? GEOC.polys : GEO.polys;
     var mV = [Math.cos(st.lat*D2R)*Math.sin(st.lon*D2R), Math.sin(st.lat*D2R),
               Math.cos(st.lat*D2R)*Math.cos(st.lon*D2R)];
     var viewHalf = Math.asin(clamp(Math.max(stageRect.width, stageRect.height)*0.62 / R, 0, 1)) + 0.02;
@@ -8913,6 +8942,10 @@ var App = (function(){
   }
   /* 오늘의 해안선 위 — 판이 하나(제자리) */
   function drawReliefGeo(a){
+    /* 역사 지도에서 카메라가 움직이는 동안에는 지형 색을 건너뛴다 —
+       음영(등고선)을 매 프레임 다시 계산하느라 기기가 버벅이던 부분.
+       멈추면 한 번에 제대로 그리고 그 화면을 재사용한다. */
+    if ((st.mode === 'korea' || st.mode === 'world') && !st.settled) return;
     var key = reliefKey(a, false);
     if (key !== RLKEY){
       var c2 = reliefTarget(st.zoom > 2.2 ? .8 : .7);
@@ -9034,7 +9067,7 @@ var App = (function(){
      판끼리 맞닿은 자리의 실금은 땅 색 이음매로 메운다. */
   function drawGeoLand(a, rotate){
     var lg = landGradient();
-    var polys = (st.zoom < 1.35) ? GEOC.polys : GEO.polys;
+    var polys = (st.zoom < 1.35 || ((st.mode === 'korea' || st.mode === 'world') && !st.settled)) ? GEOC.polys : GEO.polys;
     var m = camMat();
     var mV = [Math.cos(st.lat*D2R)*Math.sin(st.lon*D2R), Math.sin(st.lat*D2R),
               Math.cos(st.lat*D2R)*Math.cos(st.lon*D2R)];
@@ -9564,8 +9597,8 @@ var App = (function(){
      기후대와 계절을 볼 때 숫자까지 함께 보여 준다. */
   var LAT_LINES = [
     { la:0,    t:'적도 0°',        c:'255,236,180' },
-    { la:23.5, t:'북회귀선 23.5°',  c:'255,205,110' },
-    { la:-23.5,t:'남회귀선 23.5°',  c:'255,205,110' },
+    { la:23.5, t:'북회귀선 23.4°',  c:'255,205,110' },
+    { la:-23.5,t:'남회귀선 23.4°',  c:'255,205,110' },
     { la:66.5, t:'북극권 66.5°',    c:'150,205,255' },
     { la:-66.5,t:'남극권 66.5°',    c:'150,205,255' }
   ];
@@ -9606,20 +9639,34 @@ var App = (function(){
     ctx.restore();
   }
 
-  /* ---------- 자전축 23.5° 와 햇빛 ----------
-     계절 코너에서 기울어진 자전축과 태양에서 오는 빛을 함께 보여 준다. */
+  /* ---------- 자전축 23.4° · 태양 빛 · 명암 경계선 ----------
+     지구본을 자전축 23.4°만큼 화면에서 기울여(roll) 그리고, 태양은 화면면
+     안에서 적위(δ)만큼 움직인다. 밤 지역은 구면 법선과 햇빛 벡터의 내적
+     dot(n, S) < 0 인 쪽 — 직교 투영에서는 정확히 대원(직선) 경계선이 된다.
+     하지 δ=+23.4°(북극 백야) · 춘추분 δ=0°(남북 같은 낮) · 동지 δ=-23.4°(북극 극야). */
+  var SUN = { dec:23.4, cur:23.4 };
+  function sunDir(){
+    var ang = (vis.tilt + SUN.cur) * D2R;   // 수평선 위로 올라온 각도
+    return { x: Math.cos(ang), y: Math.sin(ang) };
+  }
   function sunPos(){
-    var axisMode = vis.axis > 0.05;
-    return axisMode
-      ? { x: cx + R*1.3, y: cy, ax: axisMode }
-      : { x: cx + R*1.02, y: cy - R*0.94, ax: axisMode };
+    var s = sunDir();
+    var d = R*1.3;
+    var x = cx + s.x*d, y = cy - s.y*d;
+    var m = R*0.16;
+    x = clamp(x, stageRect.left + m, stageRect.left + stageRect.width - m);
+    y = clamp(y, stageRect.top + m, stageRect.top + stageRect.height - m);
+    return { x:x, y:y, ax: vis.axis > 0.05 };
   }
   function drawAxis(){
     var a = vis.axis;
     if (a < 0.03) return;
-    var ang = -23.5*D2R;                 // 위로 갈수록 오른쪽으로 기운다
-    var dx = Math.sin(ang), dy = -Math.cos(ang);
-    var L = R*1.2;
+    /* 실제 지리적 북극·남극을 화면에 투영해 그 축을 그대로 잇는다.
+       (지구본 자체가 기울어 그려지므로 축도 같은 각도로 기운다) */
+    var np = project(90, 0, true), sp = project(-90, 0, true);
+    var vx = np.x - sp.x, vy = np.y - sp.y, vl = Math.hypot(vx, vy) || 1;
+    var dx = vx/vl, dy = vy/vl;              // 화면 좌표(아래가 +y)
+    var L = R*1.16;
     ctx.save();
     ctx.globalAlpha = a;
     ctx.beginPath();
@@ -9630,12 +9677,11 @@ var App = (function(){
     ctx.setLineDash([R0*0.03, R0*0.02]);
     ctx.stroke();
     ctx.setLineDash([]);
-    // 기울기 이름표
     var fs = Math.max(10, Math.min(R0*0.045, 15));
     ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var lx = cx + dx*L*0.82, ly = cy + dy*L*0.82;
-    var lbl = '자전축 23.5°';
+    var lx = cx + dx*L*0.86, ly = cy + dy*L*0.86;
+    var lbl = '자전축 23.4°';
     var w = ctx.measureText(lbl).width;
     ctx.fillStyle = 'rgba(6,16,32,.82)';
     ctx.beginPath();
@@ -9644,29 +9690,111 @@ var App = (function(){
     ctx.strokeStyle = 'rgba(143,214,255,.45)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = '#d9edff';
     ctx.fillText(lbl, lx, ly);
-    // 북극·남극
     ctx.font = '800 ' + Math.max(9, fs-2) + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
     ctx.fillStyle = 'rgba(200,228,255,.92)';
     ctx.fillText('북극', cx + dx*L*1.04, cy + dy*L*1.04);
     ctx.fillText('남극', cx - dx*L*1.04, cy - dy*L*1.04);
-    // 태양에서 오는 빛 살
-    var sp = sunPos();
-    var vx = cx - sp.x, vy = cy - sp.y, vl = Math.hypot(vx, vy) || 1;
-    vx /= vl; vy /= vl;
-    var px = -vy, py = vx;
+    /* 태양에서 오는 빛 살 — 태양 → 지구 중심 방향과 나란히 */
+    var sp2 = sunPos();
+    var ux = cx - sp2.x, uy = cy - sp2.y, ul = Math.hypot(ux, uy) || 1;
+    ux /= ul; uy /= ul;
+    var px = -uy, py = ux;
     ctx.lineCap = 'round';
     [-0.34, 0, 0.34].forEach(function(off){
-      var ox = sp.x + px*R*off, oy = sp.y + py*R*off;
-      var x1 = ox + vx*R*0.18, y1 = oy + vy*R*0.18;
-      var x2 = ox + vx*R*0.52, y2 = oy + vy*R*0.52;
+      var ox = sp2.x + px*R*off, oy = sp2.y + py*R*off;
+      var x1 = ox + ux*R*0.18, y1 = oy + uy*R*0.18;
+      var x2 = ox + ux*R*0.5, y2 = oy + uy*R*0.5;
       ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
       ctx.strokeStyle = 'rgba(255,212,121,.85)'; ctx.lineWidth = Math.max(2, R0*0.008); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - vx*R*0.05 + px*R*0.028, y2 - vy*R*0.05 + py*R*0.028);
-      ctx.lineTo(x2 - vx*R*0.05 - px*R*0.028, y2 - vy*R*0.05 - py*R*0.028);
+      ctx.lineTo(x2 - ux*R*0.05 + px*R*0.028, y2 - uy*R*0.05 + py*R*0.028);
+      ctx.lineTo(x2 - ux*R*0.05 - px*R*0.028, y2 - uy*R*0.05 - py*R*0.028);
       ctx.closePath();
       ctx.fillStyle = 'rgba(255,212,121,.95)'; ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  /* 계절마다 태양의 적위(δ)를 바꾼다 — 자전축 방향은 그대로 */
+  function setSunDec(dec, snap){
+    SUN.dec = dec;
+    if (snap) SUN.cur = dec;
+  }
+  function stepSunDec(){
+    var step = curStepDef();
+    if (!step || !step.g) return 0;
+    if (step.g.seasons) return SUN.dec;  // 계절 코너: 고른 계절
+    return 0;                            // 자전 코너·다른 코너: 춘추분(남북 같은 낮)
+  }
+
+  /* 지구의 공전 — 태양 둘레 네 자리에서 자전축은 늘 같은 방향 */
+  function drawOrbitInset(){
+    if (!curStepDef() || !curStepDef().g || !curStepDef().g.seasons) return;
+    var narrow = stageRect.width < 560;
+    var w = Math.min(300, stageRect.width * (narrow ? 0.45 : 0.40));
+    var hgt = w*(narrow ? 0.78 : 0.62);
+    var bx = stageRect.left + 10, by = stageRect.top + stageRect.height - hgt - (narrow ? 74 : 58);
+    var ox = bx + w/2, oy = by + hgt*(narrow ? 0.44 : 0.5);
+    var rx = w*0.32, ry = hgt*(narrow ? 0.20 : 0.24);
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = 'rgba(6,12,22,.74)';
+    ctx.beginPath();
+    if (ctx.roundRect){ ctx.roundRect(bx, by, w, hgt, 14); ctx.fill(); }
+    else ctx.fillRect(bx, by, w, hgt);
+    ctx.strokeStyle = 'rgba(143,214,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
+    var fs = Math.max(10, Math.min(w*0.045, 13));
+    ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(215,238,255,.92)';
+    ctx.fillText(narrow ? '지구의 공전 · 축은 늘 같은 방향' : '지구의 공전 · 자전축은 늘 같은 방향', bx+12, by+fs+6);
+    /* 궤도 */
+    ctx.beginPath(); ctx.ellipse(ox, oy, rx, ry, 0, 0, TAU);
+    ctx.strokeStyle = 'rgba(180,205,240,.34)'; ctx.lineWidth = 1.2;
+    ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+    /* 태양 */
+    var sg = ctx.createRadialGradient(ox, oy, 0, ox, oy, Math.max(14, w*0.06));
+    sg.addColorStop(0,'rgba(255,248,220,.98)');
+    sg.addColorStop(.35,'rgba(255,214,130,.82)');
+    sg.addColorStop(1,'rgba(255,190,90,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(ox, oy, Math.max(14, w*0.06), 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(ox, oy, Math.max(4.5, w*0.016), 0, TAU);
+    ctx.fillStyle = '#fffaea'; ctx.fill();
+    /* 네 자리 — 오른쪽 하지 · 위 추분 · 왼쪽 동지 · 아래 춘분 */
+    var er = Math.max(8, w*0.036);
+    var spots = [
+      { a:0,          lab:'하지', dec:23.4 },
+      { a:Math.PI/2,  lab:'추분', dec:0 },
+      { a:Math.PI,    lab:'동지', dec:-23.4 },
+      { a:Math.PI*1.5,lab:'춘분', dec:0 }
+    ];
+    var curDec = SUN.dec;
+    spots.forEach(function(sp, i){
+      var ex = ox + Math.cos(sp.a)*rx, ey = oy - Math.sin(sp.a)*ry;
+      var on = (Math.abs(sp.dec - curDec) < 0.5) && (sp.dec !== 0 || i === 1 || i === 3);
+      /* 태양 쪽(중심)이 밝은 반쪽 */
+      var ddx = ox - ex, ddy = oy - ey, dl = Math.hypot(ddx, ddy) || 1;
+      ddx /= dl; ddy /= dl;
+      var lit = ctx.createLinearGradient(ex - ddx*er, ey - ddy*er, ex + ddx*er, ey + ddy*er);
+      lit.addColorStop(0,'#22314f'); lit.addColorStop(.5,'#22314f');
+      lit.addColorStop(.5,'#9fd7a8'); lit.addColorStop(1,'#eaf7e6');
+      ctx.beginPath(); ctx.arc(ex, ey, er, 0, TAU);
+      ctx.fillStyle = lit; ctx.fill();
+      if (on){ ctx.beginPath(); ctx.arc(ex, ey, er+3.5, 0, TAU);
+        ctx.strokeStyle = 'rgba(255,212,121,.95)'; ctx.lineWidth = 2; ctx.stroke(); }
+      /* 자전축 — 늘 같은 방향(위로 살짝 왼쪽) */
+      var ax2 = -Math.sin(23.4*D2R), ay2 = -Math.cos(23.4*D2R);
+      ctx.beginPath();
+      ctx.moveTo(ex - ax2*er*1.9, ey - ay2*er*1.9);
+      ctx.lineTo(ex + ax2*er*1.9, ey + ay2*er*1.9);
+      ctx.strokeStyle = on ? 'rgba(255,236,180,.95)' : 'rgba(143,214,255,.7)';
+      ctx.lineWidth = on ? 1.8 : 1.2; ctx.stroke();
+      ctx.font = (on ? '800 ' : '700 ') + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = on ? '#ffe6ae' : 'rgba(200,222,244,.8)';
+      ctx.fillText(sp.lab, ex, ey + er + fs*1.05);
     });
     ctx.restore();
   }
@@ -10065,6 +10193,34 @@ var App = (function(){
         ctx.lineDashOffset = -t*26;
         ctx.stroke();
         ctx.setLineDash([]);
+        /* 어느 쪽으로 가는 길인지 — 점선 흐름과 같은 방향(앞 점 → 뒷 점)에 화살표를 둔다 */
+        var tot = 0, cum = [0];
+        for (var q=1;q<seg.length;q++){
+          tot += Math.hypot(seg[q].x-seg[q-1].x, seg[q].y-seg[q-1].y);
+          cum.push(tot);
+        }
+        if (tot > Math.max(60, R*0.35)){
+          [0.5, 0.84].forEach(function(fr){
+            var want = tot*fr, k = 1;
+            while (k < seg.length-1 && cum[k] < want) k++;
+            var a0 = seg[k-1], a1 = seg[k];
+            var run = (cum[k] - cum[k-1]) || 1, f = clamp((want-cum[k-1])/run, 0, 1);
+            var ax = a0.x + (a1.x-a0.x)*f, ay = a0.y + (a1.y-a0.y)*f;
+            var vx = a1.x-a0.x, vy = a1.y-a0.y, vl = Math.hypot(vx, vy) || 1;
+            vx /= vl; vy /= vl;
+            var sz = Math.max(5, Math.min(R*0.016, 10));
+            ctx.beginPath();
+            ctx.moveTo(ax + vx*sz, ay + vy*sz);
+            ctx.lineTo(ax - vx*sz*0.45 - vy*sz*0.62, ay - vy*sz*0.45 + vx*sz*0.62);
+            ctx.lineTo(ax - vx*sz*0.45 + vy*sz*0.62, ay - vy*sz*0.45 - vx*sz*0.62);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba('+rgbc+',.96)';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, sz*0.16);
+            ctx.strokeStyle = 'rgba(8,14,26,.5)';
+            ctx.stroke();
+          });
+        }
       });
     });
     ctx.restore();
@@ -10130,8 +10286,12 @@ var App = (function(){
     }
     var sp = MODES[st.mode].steps[st.idx];
     var kind = (st.mode === 'korea' || st.mode === 'world') ? '유적' : '지구 마을';
-    var baked = (typeof PALEO_PINS !== 'undefined') ? PALEO_PINS[String(st.idx)] : null;
-    var ids = (typeof PLATE_PIN_IDS !== 'undefined') ? PLATE_PIN_IDS[String(st.idx)] : null;
+    /* 고지리·판 회전 좌표는 '지구의 역사' 단계 번호에만 붙어 있다.
+       한국사·세계사도 단계 번호가 겹치므로 모드를 반드시 확인한다
+       (예전에는 세계사 로마 제국(5번)이 판게아 5번 핀 좌표로 덮여 엉뚱한 곳에 찍혔다). */
+    var isEarth = (st.mode === 'earth');
+    var baked = (isEarth && typeof PALEO_PINS !== 'undefined') ? PALEO_PINS[String(st.idx)] : null;
+    var ids = (isEarth && typeof PLATE_PIN_IDS !== 'undefined') ? PLATE_PIN_IDS[String(st.idx)] : null;
     var usePlate = (st.mode === 'earth' && PT.on);
     return (sp.pins || []).map(function(s, i){
       var o = Object.assign({ kind: s.animal ? '동물' : (s.made ? '지형' : kind) }, s, { time: sp.time });
@@ -10512,22 +10672,53 @@ var App = (function(){
     ctx.restore();
   }
 
-  /* ---------- 해와 밤 ---------- */
+  /* ---------- 해와 밤 (실제 명암 경계선) ----------
+     구면 위 점의 법선 n 과 태양 방향 S 의 내적 dot(n,S) 로 밝기를 정한다.
+     직교 투영에서는 경계가 정확한 대원이라 화면에서 곧은 선이 되고,
+     그 선을 경계로 밤 쪽을 그라데이션으로 채운다. */
   function drawNight(){
     var a = vis.night;
     if (a < 0.02) return;
-    var axisMode = vis.axis > 0.05;
-    var sx = axisMode ? cx + R*1.15 : cx + R*0.55, sy = axisMode ? cy : cy - R*0.5;
-    var nx = axisMode ? cx - R*1.15 : cx - R*0.55, ny = axisMode ? cy : cy + R*0.5;
+    var sd = sunDir();
+    var gx = sd.x, gy = -sd.y;                 // 화면(캔버스)에서 밝은 쪽 방향
+    var x0 = cx - gx*R, y0 = cy - gy*R;
+    var x1 = cx + gx*R, y1 = cy + gy*R;
     ctx.save();
-    var g = ctx.createLinearGradient(sx, sy, nx, ny);
-    g.addColorStop(0,'rgba(255,248,225,'+(0.14*a)+')');
-    g.addColorStop(.34,'rgba(10,18,38,0)');
-    g.addColorStop(.47,'rgba(6,11,26,'+(0.55*a)+')');
-    g.addColorStop(.56,'rgba(3,6,18,'+(0.9*a)+')');
-    g.addColorStop(1,'rgba(1,3,10,'+(0.97*a)+')');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.clip();
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0,   'rgba(2,4,12,'+(0.96*a)+')');
+    g.addColorStop(0.44,'rgba(3,7,18,'+(0.95*a)+')');
+    g.addColorStop(0.48,'rgba(5,10,24,'+(0.86*a)+')');
+    g.addColorStop(0.50,'rgba(8,15,32,'+(0.45*a)+')');
+    g.addColorStop(0.52,'rgba(11,20,38,'+(0.06*a)+')');
+    g.addColorStop(0.56,'rgba(12,22,40,0)');
+    g.addColorStop(1,   'rgba(12,22,40,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx,cy,R,0,TAU); ctx.fill();
+    ctx.fillRect(stageRect.left, stageRect.top, stageRect.width, stageRect.height);
+    /* 명암 경계선 — 대원이 화면에서 곧게 보인다 */
+    var px = -gy, py = gx;
+    ctx.beginPath();
+    ctx.moveTo(cx - px*R*1.02, cy - py*R*1.02);
+    ctx.lineTo(cx + px*R*1.02, cy + py*R*1.02);
+    ctx.strokeStyle = 'rgba(255,252,236,'+(0.62*a)+')';
+    ctx.lineWidth = Math.max(1.4, R*0.006);
+    ctx.setLineDash([R*0.052, R*0.03]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* 낮·밤 이름표 */
+    var fs = Math.max(11, Math.min(R0*0.05, 16));
+    ctx.font = '800 ' + fs + 'px system-ui, -apple-system, "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [[0.62,'낮','rgba(255,236,180,'],[-0.62,'밤','rgba(190,214,255,']].forEach(function(it){
+      var lx = cx + gx*R*it[0], ly = cy + gy*R*it[0];
+      var w = ctx.measureText(it[1]).width;
+      ctx.fillStyle = 'rgba(6,12,22,'+(0.55*a)+')';
+      ctx.beginPath();
+      if (ctx.roundRect){ ctx.roundRect(lx-w/2-9, ly-fs*0.9, w+18, fs*1.8, 10); ctx.fill(); }
+      else ctx.fillRect(lx-w/2-9, ly-fs*0.9, w+18, fs*1.8);
+      ctx.fillStyle = it[2] + (0.95*a) + ')';
+      ctx.fillText(it[1], lx, ly+1);
+    });
     ctx.restore();
   }
 
@@ -10691,7 +10882,7 @@ var App = (function(){
         mm = { lat: ml[0], lon: ml[1] };
       }
     } else {
-      var pm = (typeof PALEO_METEOR !== 'undefined') ? PALEO_METEOR[String(st.idx)] : null;
+      var pm = (st.mode === 'earth' && typeof PALEO_METEOR !== 'undefined') ? PALEO_METEOR[String(st.idx)] : null;
       if (pm) mm = { lat:pm[0], lon:pm[1] };
     }
     var p = project(mm.lat, mm.lon, true);
@@ -10721,7 +10912,7 @@ var App = (function(){
   function smooth(dt){
     var k = clamp(dt/1000*7, 0, 1);
     var kSlow = clamp(dt/1000*0.9, 0, 1);
-    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','meteor','markers','lat','axis','atmRing'].forEach(function(f){
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','meteor','markers','lat','axis','atmRing','tilt','seasons'].forEach(function(f){
       vis[f] += (tgt[f]-vis[f])*k;
     });
     vis.drift += (tgt.drift-vis.drift)*kSlow;
@@ -10731,19 +10922,43 @@ var App = (function(){
   }
 
   var last = 0;
+  var CACHE = { key:null, canvas:null, reuse:0, build:0 };
+  function visKey(){
+    var out = [];
+    ['magma','ice','cratons','continents','clouds','moon','bands','night','routes','meteor','markers','lat','axis','atmRing','tilt','seasons','drift'].forEach(function(f){
+      out.push(vis[f].toFixed(3));
+    });
+    ['seaT','seaB','land','atm'].forEach(function(f){
+      out.push(vis[f][0].toFixed(1) + ',' + vis[f][1].toFixed(1) + ',' + vis[f][2].toFixed(1));
+    });
+    return out.join(',');
+  }
+
   function frame(now){
+    try {
     var dt = Math.min(60, now - (last||now)); last = now;
     var t = now*0.001;
     smooth(dt);
+    /* 계절 코너에서 고른 계절로 태양 적위를 부드럽게 옮긴다 */
+    var wantDec = stepSunDec();
+    SUN.cur += (wantDec - SUN.cur) * clamp(dt/1000*4, 0, 1);
+    if (Math.abs(wantDec - SUN.cur) < 0.01) SUN.cur = wantDec;
     if (TOUR) updateTour(dt); else updatePlates(dt, false);
     updateLandMix(dt);
     if (st.fade < 1) st.fade = Math.min(1, st.fade + dt/(st.mode === 'earth' ? 780 : 380));
 
     // 카메라
-    if (st.spin && !st.dragging && !st.pinching) st.tLon += dt*0.0022;
-    st.lon += (st.tLon - st.lon)*0.16;
-    st.lat += (st.tLat - st.lat)*0.16;
-    st.zoom += (st.tZoom - st.zoom)*0.18;
+    /* 지구는 서→동으로 돈다. 화면에서는 지형이 오른쪽(동)으로 흐르도록
+       시선(중심 경도)을 서쪽으로 조금씩 옮긴다. */
+    if (st.spin && !st.dragging && !st.pinching) st.tLon -= dt*0.0022;
+    /* 목표에 거의 다 왔으면 딱 맞춰 멈춘다 — 끝없이 미세하게 움직이며
+       매 프레임 지구본을 다시 그리던 것을 막는다(기기 발열·깜박임) */
+    if (Math.abs(st.tLon - st.lon) < 0.002) st.lon = st.tLon;
+    else st.lon += (st.tLon - st.lon)*0.16;
+    if (Math.abs(st.tLat - st.lat) < 0.002) st.lat = st.tLat;
+    else st.lat += (st.tLat - st.lat)*0.16;
+    if (Math.abs(st.tZoom - st.zoom) < 0.0015) st.zoom = st.tZoom;
+    else st.zoom += (st.tZoom - st.zoom)*0.18;
 
     measure();
     var padW = stageRect.width < 700 ? 0.43 : 0.45;
@@ -10754,6 +10969,28 @@ var App = (function(){
 
     ctx.setTransform(DPR,0,0,DPR,0,0);
     ctx.clearRect(0,0,W,H);
+
+    /* ---------- 정지 화면 재사용 ----------
+       한국사는 카메라가 멈춘 뒤 지구본 그림이 매 프레임 똑같다.
+       넓게 보는 일제강점기 ①·②처럼 해안선을 많이 그리는 시대에 기기에서
+       프레임이 길어져 화면이 깜빡이던 문제를 줄이려고, 지구본 레이어를
+       한 번만 그려 두고 다음 프레임부터는 그림만 복사한다. 핀·이름표는
+       아래에서 늘 새로 그리므로 점의 깜박임은 그대로다. */
+    var cacheKey = null;
+    st.settled = (st.fade >= 0.999 &&
+        Math.abs(st.tLon - st.lon) < 0.002 && Math.abs(st.tLat - st.lat) < 0.002 &&
+        Math.abs(st.tZoom - st.zoom) < 0.0015);
+    if (st.mode === 'korea' && st.settled && !st.animPlaying && !TOUR){
+      cacheKey = st.idx + '|' + st.lon.toFixed(2) + '|' + st.lat.toFixed(2) + '|' + st.zoom.toFixed(3) +
+        '|' + stageRect.width.toFixed(0) + 'x' + stageRect.height.toFixed(0) + '|' + DPR +
+        '|' + visKey();
+    }
+    var useCached = !!(cacheKey && CACHE.key === cacheKey && CACHE.canvas);
+    if (useCached){
+      CACHE.reuse++;
+      ctx.drawImage(CACHE.canvas, 0, 0, W, H);
+    } else {
+    CACHE.build++;
 
     // 대기 글로우
     var atm = vis.atm;
@@ -10814,13 +11051,33 @@ var App = (function(){
     drawAxis();
     drawAtmRing();
 
+    if (cacheKey){
+      if (!CACHE.canvas) CACHE.canvas = document.createElement('canvas');
+      if (CACHE.canvas.width !== cvs.width || CACHE.canvas.height !== cvs.height){
+        CACHE.canvas.width = cvs.width; CACHE.canvas.height = cvs.height;
+      }
+      var cc = CACHE.canvas.getContext('2d');
+      cc.setTransform(1,0,0,1,0,0);
+      cc.clearRect(0,0,CACHE.canvas.width, CACHE.canvas.height);
+      cc.drawImage(cvs, 0, 0);
+      CACHE.key = cacheKey;
+    } else {
+      CACHE.key = null;
+    }
+    }
+
     // 핀과 이름표는 다른 것에 가리지 않고, 지구 가장자리에서 잘리지도 않도록 맨 위에 그립니다
     drawMarkers();
     drawSecMark();
+    drawOrbitInset();
     drawRouteCaption();
     drawHoverTag();
-
-    requestAnimationFrame(frame);
+    } catch(e){
+      /* 한 프레임이 잘못돼도 화면이 검게 멈추지 않도록 루프는 계속 돈다 */
+      window.__globeFrameErr = String(e && e.stack || e);
+    } finally {
+      requestAnimationFrame(frame);
+    }
   }
 
   /* ---------- 상호작용 ---------- */
@@ -11018,6 +11275,7 @@ var App = (function(){
     },
     /* 핀·지형을 판 위에서 옮긴 좌표 (검증용) */
     pinLL: function(i){
+      if (st.mode !== 'earth') return null;
       var ids = (typeof PLATE_PIN_IDS !== 'undefined') ? PLATE_PIN_IDS[String(st.idx)] : null;
       var sp = MODES[st.mode].steps[st.idx];
       var s = (sp.pins || [])[i];
@@ -11048,6 +11306,8 @@ var App = (function(){
                box: secLabelBox };
     },
     setSel: function(site){ st.sel = site || null; st.hover = null; },
+    setSeason: function(dec){ setSunDec(dec); },
+    season: function(){ return { dec: SUN.dec, cur: SUN.cur, tilt: vis.tilt }; },
     restoreCam: function(){
       var m = MODES[st.mode], step = m.steps[st.idx];
       var cam = step.cam || m.start;
@@ -11079,7 +11339,7 @@ var App = (function(){
     },
     hits: function(){ return hit.map(function(h){ return { x:Math.round(h.x), y:Math.round(h.y), name:h.site.name }; }); },
     view: function(){ return { cx:Math.round(cx), cy:Math.round(cy), R:Math.round(R), zoom:st.zoom, tZoom:st.tZoom, stage:stageRect }; },
-    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), anim: st.animStage, map: (curStepDef().map || 'geo'), dot: dotR(1), zoomMax: maxZoom(), moonFade: moonFade() }; },
+    debug: function(){ return { markers: hit.length, sites: activeMarkers().length, vis: JSON.parse(JSON.stringify(vis)), anim: st.animStage, map: (curStepDef().map || 'geo'), dot: dotR(1), zoomMax: maxZoom(), moonFade: moonFade(), cache:{ reuse:CACHE.reuse, build:CACHE.build, key:CACHE.key } }; },
     state: st
   };
 })();
@@ -11409,6 +11669,7 @@ var PhotoBox = (function(){
     siteSize: $('#siteSize'), szTitle: $('#szTitle'), szAName: $('#szAName'),
     szABar: $('#szABar'), szALen: $('#szALen'), szHBar: $('#szHBar'), szKBar: $('#szKBar'), szNote: $('#szNote'),
     cityBrowse: $('#cityBrowse'), cbSearch: $('#cbSearch'), cbRegions: $('#cbRegions'),
+    seasonRow: $('#seasonRow'), seasonNote: $('#seasonNote'),
     cbCountry: $('#cbCountry'), cbCity: $('#cbCity'), cbGo: $('#cbGo'), cbCount: $('#cbCount'),
     platePlay: $('#platePlay'), platePlayBtn: $('#platePlayBtn'),
     plateTour: $('#plateTour'), ptYear: $('#ptYear'), ptEra: $('#ptEra'),
@@ -11427,8 +11688,9 @@ var PhotoBox = (function(){
     stepper: $('#stepper'), impactPlay: $('#impactPlay')
   };
 
-  var ORDER = ['earth', 'korea', 'world', 'alive'];
+  var ORDER = ['earth', 'world', 'korea', 'alive'];
   var S = { mode:'earth', idx:0, site:null, speaking:false, animKey:'', lastAnimStage:-1,
+            season:'하지', seasonDec:23.4,
             lastAnimPlaying:false, platePlaying:false, cardScroll:0, rdAdvancing:false,
             play:{ on:false, paused:false, timer:null },
             big:{ on:false, paused:false, phase:'time' } };
@@ -12230,6 +12492,38 @@ var PhotoBox = (function(){
     }
   }
 
+  var SEASON_NOTE = {
+    '춘분':'춘분에는 태양이 적도 바로 위에 있어요. 어디서나 낮과 밤이 12시간씩 같아요.',
+    '하지':'하지에는 태양이 북회귀선(23.4°N) 바로 위에 있어요. 북극은 하루 종일 해가 지지 않는 백야, 남극은 극야가 돼요.',
+    '추분':'추분에는 태양이 다시 적도 위로 와요. 춘분처럼 어디서나 낮과 밤이 12시간씩 같아요.',
+    '동지':'동지에는 태양이 남회귀선(23.4°S) 바로 위에 있어요. 북극은 극야, 남극은 백야가 돼요.'
+  };
+  function renderSeason(){
+    var st = MODES[S.mode].steps[S.idx];
+    var on = !!(st && st.g && st.g.seasons);
+    if (els.seasonRow){
+      els.seasonRow.hidden = !on;
+      var btns = els.seasonRow.querySelectorAll('button');
+      for (var i=0;i<btns.length;i++){
+        btns[i].setAttribute('aria-pressed', String(btns[i].dataset.season === S.season));
+      }
+    }
+    if (els.seasonNote){
+      els.seasonNote.hidden = !on;
+      if (on) els.seasonNote.textContent = SEASON_NOTE[S.season] || '';
+    }
+    /* 좁은 화면에서는 공전 그림이 안내 문구 자리를 쓰도록 안내를 잠시 숨긴다 */
+    if (els.hint){
+      els.hint.style.display = (on && window.innerWidth < 560) ? 'none' : '';
+    }
+    if (on && window.App && App.setSeason) App.setSeason(S.seasonDec);
+  }
+  function pickSeason(name, dec){
+    S.season = name; S.seasonDec = dec;
+    if (window.App && App.setSeason) App.setSeason(dec);
+    renderSeason();
+  }
+
   function renderPins(){
     var st = MODES[S.mode].steps[S.idx];
     var pins = st.pins || [];
@@ -12321,6 +12615,7 @@ var PhotoBox = (function(){
     updateYearBadge();
     updateAreaLegend();
     updateCompare();
+    renderSeason();
     renderPins();
     renderAnim();
     renderPlatePlay();
@@ -12782,6 +13077,13 @@ var PhotoBox = (function(){
   els.modes.forEach(function(b){
     b.addEventListener('click', function(){ selectMode(b.dataset.mode); });
   });
+  if (els.seasonRow){
+    els.seasonRow.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('button[data-season]') : null;
+      if (!b) return;
+      pickSeason(b.dataset.season, Number(b.dataset.dec) || 0);
+    });
+  }
   els.prev.addEventListener('click', stepPrev);
   els.next.addEventListener('click', stepNext);
   els.slider.addEventListener('input', function(){
