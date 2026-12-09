@@ -537,7 +537,7 @@ body.lb-open{overflow:hidden}
     <button class="mode" role="tab" data-mode="earth" aria-selected="true"><span class="ico">🌍</span>지구의 역사</button>
     <span class="navsep" aria-hidden="true"></span>
     <button class="mode hist" role="tab" data-mode="world" aria-selected="false"><span class="ico">🌏</span>세계사</button>
-    <button class="mode hist" role="tab" data-mode="korea" aria-selected="false"><span class="ico">🏛</span>한국사</button>
+    <button class="mode hist" role="tab" data-mode="korea" aria-selected="false"><span class="ico">🇰🇷</span>한국사</button>
     <span class="navsep" aria-hidden="true"></span>
     <button class="mode" role="tab" data-mode="alive" aria-selected="false"><span class="ico">🌤</span>살아있는 지구</button>
   </nav>
@@ -2192,7 +2192,7 @@ var KOREA_YEARS = [-10000, -1400, -100, -37, 400, 700, 918, 1100, 1400, 1600, 17
     };
   }
   MODES.korea = {
-    name:'한국사', icon:'🏛', accent:'#ffcf6e',
+    name:'한국사', icon:'🇰🇷', accent:'#ffcf6e',
     track:'linear-gradient(90deg,#c9a24a,#eac98a,#8fe0c8,#8fd6ff,#5aa9ff)',
     start:{ lon:127.6, lat:36.4, zoom:6.4 },
     steps: HIST.map(function(h, i){ return makeStep(h, i); })
@@ -2773,7 +2773,7 @@ var WORLD_HIST = [
         areas: h.areas || [],
         paths: h.paths || [],
         koreaLabel: h.koreaLabel || '',
-        compare: { lab:'🏛 이때 한반도는', text:h.kNote, go:'korea', goLabel:'한국사로 보기 →' },
+        compare: { lab:'🇰🇷 이때 한반도는', text:h.kNote, go:'korea', goLabel:'한국사로 보기 →' },
         cam: h.cam || { lat:20, lon:40, zoom:1 },
         forceCam: true,
         g: h.g
@@ -3464,7 +3464,7 @@ function beastPin(id, pos, pl){
       anim:{ kind:'routes', stages:['아프리카에서 출발','유라시아·호주로','베링 육교','아메리카까지'] },
       map:{ kind:'plates', era:'today', iceage:true },
       t:0.02, band:[2.6,0.02],
-      compare:{ lab:'🏛 이때 한반도는', text:'한반도에도 사람이 살기 시작했어요. 강가에서 뗀석기를 만들고, 뒤에는 곡식을 심고 움집에 모여 살았어요. 한국사·세계사의 첫 시대와 이어집니다.', go:'korea' },
+      compare:{ lab:'🇰🇷 이때 한반도는', text:'한반도에도 사람이 살기 시작했어요. 강가에서 뗀석기를 만들고, 뒤에는 곡식을 심고 움집에 모여 살았어요. 한국사·세계사의 첫 시대와 이어집니다.', go:'korea' },
       pins: SITES_HUMAN.map(function(s){
         return { name:s.name, lat:s.lat, lon:s.lon, kind:'인류 유적', tags:s.tags, text:s.text,
                  fact:null, visit:null };
@@ -12433,7 +12433,7 @@ var PhotoBox = (function(){
       var target = MODES[c.go];
       var gi = nearestYearIdx(c.go, st.yearNum || 0);
       var tn = target ? target.steps[gi].short : '';
-      els.cmpGo.textContent = (c.go === 'world' ? '🌏 세계사' : '🏛 한국사') + ' · ' + tn + ' →';
+      els.cmpGo.textContent = (c.go === 'world' ? '🌏 세계사' : '🇰🇷 한국사') + ' · ' + tn + ' →';
       els.cmpGo.dataset.go = c.go;
       els.cmpGo.dataset.idx = String(gi);
     } else {
